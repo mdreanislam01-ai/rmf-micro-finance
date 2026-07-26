@@ -1,0 +1,235 @@
+"use client";
+import { useEffect, useState } from "react";
+
+/** দৈনিক কালেকশন — এন্ট্রি + এডিট + ডিলিট + PDF ডাউনলোড */
+export default function CollectionPage() {
+  const [customers, setCustomers] = useState<any[]>([]);
+  const [collections, setCollections] = useState<any[]>([]);
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [total, setTotal] = useState(0);
+  const [form, setForm] = useState({ customerId: "", loanAmount: "", savingAmount: "", method: "CASH", note: "" });
+  const [edit, setEdit] = useState<any>(null);
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
+  const [busyPdf, setBusyPdf] = useState(false);
+
+  const loadCustomers = () =>
+    fetch("/api/admin/customers").then((r) => r.json()).then((d) => setCustomers(d.customers || []));
+  const loadCollections = () =>
+    fetch("/api/admin/collections?date=" + date).then((r) => r.json()).then((d) => {
+      setCollections(d.collections || []);
+      setTotal(d.total || 0);
+    });
+
+  useEffect(() => { loadCustomers(); }, []);
+  useEffect(() => { loadCollections(); setEdit(null); /* eslint-disable-next-line */ }, [date]);
+
+  const t = (n: number) => "৳ " + (Number(n) || 0).toLocaleString();
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setErr(""); setMsg("");
+    const res = await fetch("/api/admin/collections", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        customerId: form.customerId,
+        loanAmount: Number(form.loanAmount) || 0,
+        savingAmount: Number(form.savingAmount) || 0,
+        method: form.method,
+        note: form.note,
+      }),
+    });
+    const d = await res.json();
+    if (!res.ok) setErr(d.error);
+    else {
+      setMsg(`✅ কালেকশন সফল — ${d.collection.customer.name} থেকে মোট ${t((Number(form.loanAmount) || 0) + (Number(form.savingAmount) || 0))}`);
+      setForm({ customerId: "", loanAmount: "", savingAmount: "", method: "CASH", note: "" });
+      loadCollections();
+    }
+  }
+
+  function startEdit(c: any) {
+    setEdit({ id: c.id, loanAmount: String(c.loanAmount), savingAmount: String(c.savingAmount), method: c.method || "CASH", note: c.note || "" });
+    setErr(""); setMsg("");
+  }
+
+  async function saveEdit() {
+    setErr(""); setMsg("");
+    const res = await fetch(`/api/admin/collections/${edit.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        loanAmount: Number(edit.loanAmount) || 0,
+        savingAmount: Number(edit.savingAmount) || 0,
+        method: edit.method,
+        note: edit.note,
+      }),
+    });
+    const d = await res.json();
+    if (!res.ok) setErr(d.error);
+    else { setMsg("✅ কালেকশন আপডেট হয়েছে (লোন/সঞ্চয় ব্যালেন্স স্বয়ংক্রিয়ভাবে সমন্বিত)"); setEdit(null); loadCollections(); }
+  }
+
+  async function del(id: string) {
+    if (!confirm("এই কালেকশন এন্ট্রি মুছে ফেলবেন? (লোন কিস্তি ও সঞ্চয় ব্যালেন্স উল্টে যাবে)")) return;
+    setErr(""); setMsg("");
+    const res = await fetch(`/api/admin/collections/${id}`, { method: "DELETE" });
+    const d = await res.json();
+    if (!res.ok) setErr(d.error);
+    else { setMsg("✅ এন্ট্রি মুছে ফেলা হয়েছে"); setEdit(null); loadCollections(); }
+  }
+
+  async function downloadPDF() {
+    setBusyPdf(true);
+    try {
+      const { default: html2canvas } = await import("html2canvas");
+      const { jsPDF } = await import("jspdf");
+      const wrap = document.createElement("div");
+      Object.assign(wrap.style, {
+        position: "fixed", left: "-10000px", top: "0", width: "820px",
+        background: "#fff", padding: "18px", color: "#111",
+        fontFamily: "Noto Sans Bengali, Hind Siliguri, system-ui, sans-serif",
+      });
+      const cell = "border:1px solid #bbb;padding:6px;";
+      const rows = collections
+        .map(
+          (c) =>
+            `<tr><td style="${cell}">${new Date(c.date).toLocaleString()}</td>` +
+            `<td style="${cell}">${c.customer?.name || ""}<br><small style="color:#555">${c.customer?.mobile || ""}</small></td>` +
+            `<td style="${cell}text-align:right">${t(c.loanAmount)}</td>` +
+            `<td style="${cell}text-align:right">${t(c.savingAmount)}</td>` +
+            `<td style="${cell}text-align:right;font-weight:bold">${t(c.loanAmount + c.savingAmount)}</td>` +
+            `<td style="${cell}">${c.method || ""}</td>` +
+            `<td style="${cell}">${c.staff?.name || "-"}</td>` +
+            `<td style="${cell}">${c.note || ""}</td></tr>`
+        )
+        .join("");
+      wrap.innerHTML =
+        `<h2 style="margin:0 0 2px;font-size:18px">দৈনিক কালেকশন রিপোর্ট</h2>` +
+        `<div style="margin:0 0 10px;font-size:12px">তারিখ: <b>${date}</b> &nbsp;|&nbsp; মোট: <b>${t(total)}</b> &nbsp;|&nbsp; এন্ট্রি: <b>${collections.length}</b></div>` +
+        `<table style="border-collapse:collapse;width:100%;font-size:11px"><thead><tr style="background:#eef2ff">` +
+        `<th style="${cell}">সময়</th><th style="${cell}">কাস্টমার</th><th style="${cell}">লোন কিস্তি</th>` +
+        `<th style="${cell}">সঞ্চয়</th><th style="${cell}">মোট</th><th style="${cell}">মাধ্যম</th>` +
+        `<th style="${cell}">অফিসার</th><th style="${cell}">নোট</th></tr></thead><tbody>` +
+        (rows || `<tr><td colspan="8" style="${cell}text-align:center">কোনো এন্ট্রি নেই</td></tr>`) +
+        `</tbody></table>`;
+      document.body.appendChild(wrap);
+      const canvas = await html2canvas(wrap, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+      document.body.removeChild(wrap);
+      const img = canvas.toDataURL("image/png");
+      const pdf = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+      const pw = pdf.internal.pageSize.getWidth();
+      const ph = pdf.internal.pageSize.getHeight();
+      const iw = pw - 32;
+      const ih = (canvas.height * iw) / canvas.width;
+      const usable = ph - 32;
+      let heightLeft = ih;
+      let position = 16;
+      pdf.addImage(img, "PNG", 16, position, iw, ih);
+      heightLeft -= usable;
+      while (heightLeft > 0) {
+        position = heightLeft - ih + 16;
+        pdf.addPage();
+        pdf.addImage(img, "PNG", 16, position, iw, ih);
+        heightLeft -= usable;
+      }
+      pdf.save(`daily-collection-${date}.pdf`);
+    } catch (e: any) {
+      setErr("PDF তৈরি হয়নি: " + (e?.message || e));
+    } finally {
+      setBusyPdf(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-extrabold text-slate-800">🧾 দৈনিক কালেকশন</h1>
+
+      <form onSubmit={submit} className="card space-y-4">
+        <h2 className="font-bold">নতুন কালেকশন এন্ট্রি</h2>
+        {err && <div className="rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3">{err}</div>}
+        {msg && <div className="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm px-4 py-3">{msg}</div>}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label className="label">কাস্টমার *</label>
+            <select className="input" required value={form.customerId} onChange={(e) => setForm({ ...form, customerId: e.target.value })}>
+              <option value="">— নির্বাচন করুন —</option>
+              {customers.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({c.mobile}) {c.totalDue > 0 ? `— বকেয়া ${t(c.totalDue)}` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div><label className="label">লোনের কিস্তি (৳)</label>
+            <input className="input" type="number" value={form.loanAmount} onChange={(e) => setForm({ ...form, loanAmount: e.target.value })} placeholder="0" /></div>
+          <div><label className="label">সঞ্চয় জমা (৳)</label>
+            <input className="input" type="number" value={form.savingAmount} onChange={(e) => setForm({ ...form, savingAmount: e.target.value })} placeholder="0" /></div>
+          <div><label className="label">মাধ্যম</label>
+            <select className="input" value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })}>
+              <option value="CASH">নগদ</option><option value="BKASH">বিকাশ</option><option value="NAGAD">নগদ</option><option value="BANK">ব্যাংক</option><option value="ONLINE">অনলাইন</option>
+            </select></div>
+          <div className="lg:col-span-2"><label className="label">নোট</label>
+            <input className="input" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} /></div>
+        </div>
+        <button className="btn-primary">✅ কালেকশন এন্ট্রি করুন</button>
+      </form>
+
+      {edit && (
+        <div className="card border-amber-300 bg-amber-50 space-y-3">
+          <h3 className="font-bold">✏️ কালেকশন এডিট</h3>
+          <div className="grid md:grid-cols-4 gap-3">
+            <div><label className="label">লোনের কিস্তি (৳)</label>
+              <input className="input" type="number" value={edit.loanAmount} onChange={(e) => setEdit({ ...edit, loanAmount: e.target.value })} /></div>
+            <div><label className="label">সঞ্চয় জমা (৳)</label>
+              <input className="input" type="number" value={edit.savingAmount} onChange={(e) => setEdit({ ...edit, savingAmount: e.target.value })} /></div>
+            <div><label className="label">মাধ্যম</label>
+              <select className="input" value={edit.method} onChange={(e) => setEdit({ ...edit, method: e.target.value })}>
+                <option value="CASH">নগদ</option><option value="BKASH">বিকাশ</option><option value="NAGAD">নগদ</option><option value="BANK">ব্যাংক</option><option value="ONLINE">অনলাইন</option>
+              </select></div>
+            <div><label className="label">নোট</label>
+              <input className="input" value={edit.note} onChange={(e) => setEdit({ ...edit, note: e.target.value })} /></div>
+          </div>
+          <div className="flex gap-2">
+            <button className="btn-primary" onClick={saveEdit}>💾 সংরক্ষণ</button>
+            <button className="btn-ghost" onClick={() => setEdit(null)}>বাতিল</button>
+            <button className="btn-danger" onClick={() => del(edit.id)}>🗑 এই এন্ট্রি মুছুন</button>
+          </div>
+        </div>
+      )}
+
+      <div className="card">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 className="font-bold">কালেকশন রিপোর্ট</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <input type="date" className="input w-44" value={date} onChange={(e) => setDate(e.target.value)} />
+            <span className="badge bg-brand-100 text-brand-800">মোট: {t(total)}</span>
+            <button className="btn-ghost" onClick={downloadPDF} disabled={busyPdf}>📄 {busyPdf ? "তৈরি হচ্ছে..." : "PDF ডাউনলোড"}</button>
+            <button type="button" className="btn-ghost" onClick={() => { const NL=String.fromCharCode(10); const esc=(v:any)=>{const s=String(v==null?"":v).replace(/"/g,'""');return /[",]/.test(s)?('"'+s+'"'):s;}; const cols:[string,(r:any)=>string][]=[["সময়",(r)=>new Date(r.date).toLocaleString()],["কাস্টমার",(r)=>r.customer?.name||""],["মোবাইল",(r)=>r.customer?.mobile||""],["লোন কিস্তি",(r)=>String(r.loanAmount)],["সঞ্চয়",(r)=>String(r.savingAmount)],["মোট",(r)=>String(r.loanAmount+r.savingAmount)],["মাধ্যম",(r)=>r.method||""],["অফিসার",(r)=>r.staff?.name||""],["নোট",(r)=>r.note||""]]; const head=cols.map(c=>esc(c[0])).join(","); const body=collections.map(r=>cols.map(c=>esc(c[1](r))).join(",")).join(NL); const blob=new Blob([String.fromCharCode(0xfeff)+head+NL+body],{type:"text/csv;charset=utf-8;"}); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download=`collection-${date}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }}>⬇️ CSV</button>
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-slate-50"><tr><th className="th">সময়</th><th className="th">কাস্টমার</th><th className="th">লোন কিস্তি</th><th className="th">সঞ্চয়</th><th className="th">মোট</th><th className="th">মাধ্যম</th><th className="th">অফিসার</th><th className="th">অ্যাকশন</th></tr></thead>
+            <tbody>
+              {collections.map((c) => (
+                <tr key={c.id} className={`border-t border-slate-100 hover:bg-slate-50 ${edit?.id === c.id ? "bg-amber-50" : ""}`}>
+                  <td className="td">{new Date(c.date).toLocaleTimeString()}</td>
+                  <td className="td font-semibold">{c.customer?.name}<div className="text-xs text-slate-400">{c.customer?.mobile}</div></td>
+                  <td className="td text-blue-600">{t(c.loanAmount)}</td>
+                  <td className="td text-emerald-600">{t(c.savingAmount)}</td>
+                  <td className="td font-bold">{t(c.loanAmount + c.savingAmount)}</td>
+                  <td className="td">{c.method}</td>
+                  <td className="td">{c.staff?.name || "—"}</td>
+                  <td className="td"><button onClick={() => startEdit(c)} className="text-brand-700 font-semibold hover:underline text-sm">✏️ এডিট</button></td>
+                </tr>
+              ))}
+              {collections.length === 0 && <tr><td colSpan={8} className="td text-center py-8 text-slate-400">এই দিনে কোনো কালেকশন নেই</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}

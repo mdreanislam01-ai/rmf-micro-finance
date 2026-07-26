@@ -1,0 +1,31 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+import ErrorCatcher from "@/components/ErrorCatcher";
+import LastErrNote from "@/components/LastErrNote";
+
+export const metadata: Metadata = {
+  title: "RMF Micro Finance",
+  description: "RMF Micro Finance — Loan & Savings Management System",
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/logo.png", apple: "/logo.png" },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "RMF Micro Finance" },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  themeColor: "#065f46",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="bn">
+      <body>
+        <ErrorCatcher />
+        <LastErrNote />
+        {children}
+      </body>
+    </html>
+  );
+}

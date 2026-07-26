@@ -1,0 +1,108 @@
+# ═══════════════════════════════════════════════════════════════
+#  RMF Micro Finance — Automatic Android APK Build
+#
+#  প্রতিবার main ব্রাঞ্চ নতুন কোড push করলেই এই workflow:
+#    1. ওয়েব অ্যাপ বিল্ড করবে
+#    2. Capacitor দিয়ে Android প্রজেক্ট তৈরি/সিঙ্ক করবে
+#    3. Gradle দিয়ে APK বিল্ড করবে
+#    4. APK ফাইলটি GitHub Actions → Artifacts-এ আপলোড করবে
+#    5. (ট্যাগ push করলে) একটি GitHub Release তৈরি করবে
+# ═══════════════════════════════════════════════════════════════
+
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch: {} # ম্যানুয়ালি রান করার সুবিধা
+
+jobs:
+  build-apk:
+    name: 🔨 Build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: 📦 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: ☕ Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: 🤖 Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: 📥 Install dependencies
+        run: npm install --no-audit --no-fund
+
+      # Prisma client generate করা দরকার (TypeScript টাইপের জন্য)
+      - name: 🗄️ Generate Prisma client
+        run: npx prisma generate
+        env:
+          DATABASE_URL: "file:./dev.db"
+
+      # ওয়েব অ্যাপ বিল্ড — নিশ্চিত করে কোডে কোনো error নেই
+      - name: 🌐 Build web app
+        run: npm run build
+        env:
+          DATABASE_URL: "file:./dev.db"
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SPV_API_KEY: ${{ secrets.SPV_API_KEY }}
+          SPV_MERCHANT_ID: ${{ secrets.SPV_MERCHANT_ID }}
+          APP_URL: ${{ secrets.APP_URL }}
+
+      # Android platform যোগ করো (প্রথমবার) + ওয়েব অ্যাপ সিঙ্ক করো
+      - name: 📱 Capacitor — add & sync Android
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          APP_URL="${{ secrets.APP_URL }}" npx cap sync android
+
+      # APK-এর নাম ও ভার্সন সেট
+      - name: ✏️ Set APK version
+        run: |
+          VERSION_NAME="${GITHUB_REF_NAME//\//-}"
+          echo "VERSION_NAME=$VERSION_NAME" >> $GITHUB_ENV
+          # AndroidManifest-এ versionName আপডেট (ঐচ্ছিক)
+          sed -i "s|android:versionName=\"[^\"]*\"|android:versionName=\"$VERSION_NAME\"|" android/app/src/main/AndroidManifest.xml || true
+
+      # Debug APK বিল্ড
+      - name: 🏗️ Build APK (Gradle)
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: 📤 Rename APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk RMF-Micro-Finance-${VERSION_NAME}.apk
+
+      # APK → GitHub Actions Artifacts (৯০ দিন সংরক্ষিত)
+      - name: 💾 Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rmf-micro-finance-apk
+          path: RMF-Micro-Finance-*.apk
+          if-no-files-found: error
+
+      # ট্যাগ push করলে (যেমন: v1.0.0) অটোমেটিক GitHub Release তৈরি
+      - name: 🚀 Create GitHub Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: RMF-Micro-Finance-*.apk
+          generate_release_notes: true
+          name: RMF Micro Finance ${{ env.VERSION_NAME }}
