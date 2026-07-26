@@ -1,0 +1,178 @@
+// Prisma schema — RMF Micro Finance
+// Database: SQLite (zero-config, file based).
+// Easily switch to PostgreSQL/MySQL later by changing the provider + DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("POSTGRES_PRISMA_URL")
+  directUrl = env("POSTGRES_URL_NON_POOLING")
+}
+
+// ─────────────────────────────────────────────
+// Admin / Marketing Officer accounts
+// (Admin portal login = email + password)
+// ─────────────────────────────────────────────
+model Staff {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  phone        String?
+  role         String   @default("OFFICER") // "ADMIN" | "OFFICER"
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  customers    Customer[]
+  collections  Collection[]
+}
+
+// ─────────────────────────────────────────────
+// Customers (Customer portal login = mobile + PIN)
+// ─────────────────────────────────────────────
+model Customer {
+  id         String    @id @default(cuid())
+  name       String
+  mobile     String    @unique
+  pinHash    String // bcrypt hash of the 4-digit PIN
+  address    String?
+  nid        String? // National ID
+  guardian   String? // father/husband name
+  photoUrl   String?
+  isActive   Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+
+  officerId  String?
+  officer    Staff?    @relation(fields: [officerId], references: [id])
+
+  loans      Loan[]
+  savings    Saving[]
+  savingTx   SavingTransaction[]
+  collections Collection[]
+  notifications Notification[]
+}
+
+// ─────────────────────────────────────────────
+// Loans
+// ─────────────────────────────────────────────
+model Loan {
+  id                 String   @id @default(cuid())
+  customerId         String
+  customer           Customer @relation(fields: [customerId], references: [id])
+
+  principal          Float // মূল লোনের পরিমাণ
+  serviceChargePct   Float    @default(0) // সার্ভিস চার্জ %
+  installmentCount   Int // মোট কিস্তি সংখ্যা
+  installmentAmount  Float // প্রতি কিস্তির পরিমাণ
+  totalReceivable    Float // মোট পরিশোধযোগ্য (principal + service charge)
+  frequency          String   @default("WEEKLY") // DAILY | WEEKLY | MONTHLY
+  startDate          DateTime @default(now())
+  purpose            String?
+  status             String   @default("ACTIVE") // ACTIVE | PAID | CLOSED
+  createdAt          DateTime @default(now())
+
+  payments           LoanPayment[]
+}
+
+model LoanPayment {
+  id         String   @id @default(cuid())
+  loanId     String
+  loan       Loan     @relation(fields: [loanId], references: [id])
+  amount     Float
+  method     String   @default("CASH") // CASH | ONLINE | BANK
+  note       String?
+  paidAt     DateTime @default(now())
+}
+
+// ─────────────────────────────────────────────
+// Savings (সঞ্চয়)
+// ─────────────────────────────────────────────
+model Saving {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  balance    Float    @default(0)
+  updatedAt  DateTime @updatedAt
+}
+
+model SavingTransaction {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  type       String // DEPOSIT | WITHDRAW
+  amount     Float
+  method     String   @default("CASH") // CASH | ONLINE | BANK
+  note       String?
+  createdAt  DateTime @default(now())
+  collection Collection?
+}
+
+// ─────────────────────────────────────────────
+// Daily collection entries (field officers)
+// ─────────────────────────────────────────────
+model Collection {
+  id            String   @id @default(cuid())
+  customerId    String
+  customer      Customer @relation(fields: [customerId], references: [id])
+  loanAmount    Float    @default(0) // লোনের কিস্তি বাবদ
+  savingAmount  Float    @default(0) // সঞ্চয় বাবদ
+  method        String   @default("CASH")
+  date          DateTime @default(now())
+  staffId       String?
+  staff         Staff?   @relation(fields: [staffId], references: [id])
+  loanPaymentId       String? // linked LoanPayment
+  savingTransactionId String?  @unique
+  savingTx            SavingTransaction? @relation(fields: [savingTransactionId], references: [id])
+  note                String?
+}
+
+// ─────────────────────────────────────────────
+// Company payments / expenses
+// ─────────────────────────────────────────────
+model Payment {
+  id          String   @id @default(cuid())
+  type        String // LOAN_DISBURSE | EXPENSE | SALARY | OTHER
+  amount      Float
+  description String
+  customerId  String?
+  date        DateTime @default(now())
+}
+
+// ─────────────────────────────────────────────
+// Online payments (SPV gateway)
+// ─────────────────────────────────────────────
+model OnlinePayment {
+  id          String   @id @default(cuid())
+  customerId  String
+  purpose     String // LOAN_INSTALLMENT | SAVING_DEPOSIT
+  amount      Float
+  method      String   @default("BKASH") // BKASH | NAGAD | ROCKET | CARD
+  trxId       String?
+  status      String   @default("PENDING") // PENDING | SUCCESS | FAILED
+  createdAt   DateTime @default(now())
+  paidAt      DateTime?
+}
+
+// ─────────────────────────────────────────────
+// Notifications
+// ─────────────────────────────────────────────
+model Notification {
+  id         String   @id @default(cuid())
+  title      String
+  body       String
+  type       String   @default("GENERAL") // DUE | TARGET | GENERAL
+  customerId String? // null = global (all customers / staff)
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+// ─────────────────────────────────────────────
+// App settings (key/value) — About page etc.
+// ─────────────────────────────────────────────
+model Setting {
+  key   String @id
+  value String
+}

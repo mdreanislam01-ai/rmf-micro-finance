@@ -1,0 +1,136 @@
+"use client";
+import { useEffect, useState } from "react";
+
+export default function SettingsPage() {
+  const [settings, setSettings] = useState<any>({});
+  const [staff, setStaff] = useState<any[]>([]);
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
+  const [officer, setOfficer] = useState({ name: "", email: "", password: "", phone: "" });
+
+  const load = () => {
+    fetch("/api/admin/settings").then((r) => r.json()).then((d) => setSettings(d.settings || {}));
+    fetch("/api/admin/staff").then((r) => r.json()).then((d) => setStaff(d.staff || []));
+  };
+  useEffect(load, []);
+
+  async function saveSettings(e: React.FormEvent) {
+    e.preventDefault();
+    setErr(""); setMsg("");
+    const res = await fetch("/api/admin/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(settings),
+    });
+    const d = await res.json();
+    if (!res.ok) setErr(d.error);
+    else setMsg("✅ সেটিংস সংরক্ষিত হয়েছে — কাস্টমার পোর্টালের About পেজ আপডেট হয়েছে");
+  }
+
+  async function addOfficer(e: React.FormEvent) {
+    e.preventDefault();
+    setErr(""); setMsg("");
+    const res = await fetch("/api/admin/staff", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(officer),
+    });
+    const d = await res.json();
+    if (!res.ok) setErr(d.error);
+    else {
+      setMsg(`✅ মার্কেটিং অফিসার "${officer.name}" যোগ হয়েছে — ইনি ${officer.email} দিয়ে এডমিন পোর্টালে লগইন করতে পারবেন`);
+      setOfficer({ name: "", email: "", password: "", phone: "" });
+      load();
+    }
+  }
+
+  async function resetPassword(id: string) {
+    const password = prompt("নতুন পাসওয়ার্ড দিন (কমপক্ষে ৬ অক্ষর):");
+    if (!password) return;
+    const res = await fetch(`/api/admin/staff/${id}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    });
+    if (res.ok) setMsg("✅ পাসওয়ার্ড রিসেট হয়েছে");
+    else setErr((await res.json()).error);
+  }
+
+  async function removeOfficer(id: string, name: string) {
+    if (!confirm(`"${name}" অফিসারকে মুছে ফেলবেন?`)) return;
+    const res = await fetch(`/api/admin/staff/${id}`, { method: "DELETE" });
+    if (res.ok) load();
+    else setErr((await res.json()).error);
+  }
+
+  const set = (k: string) => (e: any) => setSettings({ ...settings, [k]: e.target.value });
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-extrabold text-slate-800">⚙️ সেটিংস ও ইউজার ম্যানেজমেন্ট</h1>
+      {msg && <div className="card bg-emerald-50 border-emerald-200 text-emerald-700 text-sm">{msg}</div>}
+      {err && <div className="card bg-red-50 border-red-200 text-red-700 text-sm">{err}</div>}
+
+      {/* About page control */}
+      <form onSubmit={saveSettings} className="card space-y-4">
+        <h2 className="font-bold">📝 About পেজ কন্ট্রোল (কাস্টমার পোর্টালে দেখানো হবে)</h2>
+        <div className="grid md:grid-cols-2 gap-4">
+          <div><label className="label">কোম্পানির নাম</label>
+            <input className="input" value={settings.company_name || ""} onChange={set("company_name")} /></div>
+          <div><label className="label">About টাইটেল</label>
+            <input className="input" value={settings.about_title || ""} onChange={set("about_title")} /></div>
+          <div className="md:col-span-2"><label className="label">কোম্পানির বিস্তারিত বিবরণ</label>
+            <textarea className="input" rows={5} value={settings.about_text || ""} onChange={set("about_text")}
+              placeholder="কোম্পানি সম্পর্কে বিস্তারিত লিখুন..." /></div>
+          <div><label className="label">ঠিকানা</label>
+            <input className="input" value={settings.company_address || ""} onChange={set("company_address")} /></div>
+          <div><label className="label">ফোন</label>
+            <input className="input" value={settings.company_phone || ""} onChange={set("company_phone")} /></div>
+          <div><label className="label">ইমেইল</label>
+            <input className="input" value={settings.company_email || ""} onChange={set("company_email")} /></div>
+          <div><label className="label">দৈনিক কালেকশন টার্গেট (৳)</label>
+            <input className="input" value={settings.daily_target || ""} onChange={set("daily_target")} /></div>
+          <div><label className="label">সাপোর্ট WhatsApp নম্বর (কাস্টমার পোর্টালের চ্যাট বাটন)</label>
+            <input className="input" value={settings.company_whatsapp || ""} onChange={set("company_whatsapp")} placeholder="01XXXXXXXXX" /></div>
+        </div>
+        <button className="btn-primary">💾 সংরক্ষণ করুন</button>
+      </form>
+
+      {/* Staff management */}
+      <div className="card space-y-4">
+        <h2 className="font-bold">👨‍💼 মার্কেটিং অফিসার ম্যানেজমেন্ট</h2>
+        <form onSubmit={addOfficer} className="grid md:grid-cols-5 gap-3 items-end">
+          <div><label className="label">নাম *</label><input className="input" required value={officer.name} onChange={(e) => setOfficer({ ...officer, name: e.target.value })} /></div>
+          <div><label className="label">ইমেইল *</label><input className="input" type="email" required value={officer.email} onChange={(e) => setOfficer({ ...officer, email: e.target.value })} /></div>
+          <div><label className="label">পাসওয়ার্ড *</label><input className="input" type="password" required value={officer.password} onChange={(e) => setOfficer({ ...officer, password: e.target.value })} /></div>
+          <div><label className="label">ফোন</label><input className="input" value={officer.phone} onChange={(e) => setOfficer({ ...officer, phone: e.target.value })} /></div>
+          <button className="btn-primary">+ যোগ করুন</button>
+        </form>
+
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-slate-50"><tr><th className="th">নাম</th><th className="th">ইমেইল</th><th className="th">রোল</th><th className="th">কাস্টমার</th><th className="th">স্ট্যাটাস</th><th className="th">অ্যাকশন</th></tr></thead>
+            <tbody>
+              {staff.map((s) => (
+                <tr key={s.id} className="border-t border-slate-100">
+                  <td className="td font-semibold">{s.name}</td>
+                  <td className="td">{s.email}</td>
+                  <td className="td"><span className={`badge ${s.role === "ADMIN" ? "bg-purple-100 text-purple-700" : "bg-sky-100 text-sky-700"}`}>{s.role === "ADMIN" ? "এডমিন" : "অফিসার"}</span></td>
+                  <td className="td">{s._count?.customers || 0} জন</td>
+                  <td className="td"><span className={`badge ${s.isActive ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600"}`}>{s.isActive ? "সক্রিয়" : "নিষ্ক্রিয়"}</span></td>
+                  <td className="td flex gap-2">
+                    <button onClick={() => resetPassword(s.id)} className="text-xs font-semibold text-brand-700 hover:underline">🔑 পাসওয়ার্ড</button>
+                    {s.role !== "ADMIN" && <button onClick={() => removeOfficer(s.id, s.name)} className="text-xs font-semibold text-red-500 hover:underline">🗑 মুছুন</button>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-slate-400">
+          অফিসাররা তাদের ইমেইল + পাসওয়ার্ড দিয়ে <b>এডমিন পোর্টালে</b> লগইন করে শুধু কালেকশন, কাস্টমার, লোন ও সঞ্চয়ের কাজ করতে পারবেন — সেটিংস তাদের জন্য বন্ধ থাকবে।
+        </p>
+      </div>
+    </div>
+  );
+}
