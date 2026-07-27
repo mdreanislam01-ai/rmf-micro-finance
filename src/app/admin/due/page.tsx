@@ -1,0 +1,80 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+/** বকেয়ার বিস্তারিত রিপোর্ট — কে কে বকেয়া রেখেছে, কার কত টাকা বকেয়া */
+export default function DueReport() {
+  const [data, setData] = useState<any>(null);
+
+  useEffect(() => {
+    fetch("/api/admin/stats").then((r) => r.json()).then(setData);
+  }, []);
+
+  const list = data?.dueList || [];
+  const total = list.reduce((s: number, d: any) => s + d.due, 0);
+  const t = (n: number) => "৳ " + (n || 0).toLocaleString();
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-extrabold text-slate-800">⚠️ বকেয়া রিপোর্ট</h1>
+        <Link href="/admin" className="btn-ghost text-sm">← ড্যাশবোর্ড</Link>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div className="card">
+          <div className="text-xs font-bold text-slate-500">মোট বকেয়া</div>
+          <div className="text-2xl font-extrabold text-red-600 mt-1">{t(total)}</div>
+        </div>
+        <div className="card">
+          <div className="text-xs font-bold text-slate-500">বকেয়া কাস্টমার</div>
+          <div className="text-2xl font-extrabold mt-1">{new Set(list.map((d: any) => d.customerId)).size} জন</div>
+        </div>
+        <div className="card">
+          <div className="text-xs font-bold text-slate-500">বকেয়া লোন</div>
+          <div className="text-2xl font-extrabold mt-1">{list.length}টি</div>
+        </div>
+      </div>
+
+      <div className="card p-0 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-slate-50">
+              <tr>
+                <th className="th">কাস্টমার</th>
+                <th className="th">মোবাইল</th>
+                <th className="th">মূল লোন</th>
+                <th className="th">মোট প্রাপ্য</th>
+                <th className="th">পরিশোধিত</th>
+                <th className="th">বকেয়া</th>
+                <th className="th">বাকি কিস্তি</th>
+                <th className="th">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((d: any) => (
+                <tr key={d.loanId} className="border-t border-slate-100 hover:bg-red-50/40">
+                  <td className="td font-semibold">{d.customerName}</td>
+                  <td className="td">{d.mobile}</td>
+                  <td className="td">{t(d.principal)}</td>
+                  <td className="td">{t(d.totalReceivable)}</td>
+                  <td className="td text-emerald-600">{t(d.paid)}</td>
+                  <td className="td font-bold text-red-600">{t(d.due)}</td>
+                  <td className="td">{d.installmentsLeft}টি (৳{d.installmentAmount}/কিস্তি)</td>
+                  <td className="td">
+                    <Link href={`/admin/customers/${d.customerId}`} className="text-brand-700 font-semibold hover:underline">
+                      প্রোফাইল →
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+              {list.length === 0 && (
+                <tr><td colSpan={8} className="td text-center py-8 text-slate-400">🎉 কোনো বকেয়া নেই!</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
