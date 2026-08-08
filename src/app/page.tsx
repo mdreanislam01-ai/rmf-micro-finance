@@ -78,7 +78,7 @@ export default async function Home() {
                 <div className="grid gap-3.5">
                   <Link href="/customer/login" className="group relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 p-4 text-white shadow-[0_12px_26px_rgba(37,99,235,.4)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_rgba(37,99,235,.5)]">
                     <div className="relative z-10 flex items-center gap-3">
-                      <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/20 text-xl font-black text-white">👤</span>
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-blue-900/90 border border-blue-400/40 text-2xl font-black text-amber-300 shadow-md">👥</span>
                       <span className="flex-1">
                         <span className="block text-base font-black text-white">কাস্টমার পোর্টাল</span>
                         <span className="block text-[11px] font-bold text-blue-100">হিসাব, কিস্তি, সঞ্চয় ও রসিদ চেক</span>
