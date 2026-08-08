@@ -105,7 +105,9 @@ export default async function Home() {
 
                 <div className="flex items-center justify-between gap-3">
                   <Link href="/customer/about" className="text-xs font-bold text-slate-300 transition hover:text-blue-400">আমাদের সম্পর্কে</Link>
-                  <Link href="/admin/login" className="rounded-xl border border-red-500/40 bg-red-950/60 px-3.5 py-2 text-[10px] font-black text-red-400 transition hover:bg-red-900/80">Admin RMF</Link>
+                  <Link href="/admin/login" className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-red-700 via-rose-600 to-amber-600 px-4 py-2 text-xs font-black text-white shadow-md transition hover:scale-105 hover:shadow-lg">
+                    <span>🔐</span> Admin RMF
+                  </Link>
                 </div>
 
                 <div className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-[#071324] px-3 py-2 text-[10px] font-bold text-slate-400 border border-blue-900">
