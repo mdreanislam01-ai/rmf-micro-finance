@@ -1,18 +1,22 @@
-import PageHero from "@/components/PageHero";
+"use client";
 
-const FAQS = [
-  { q: "What does MOQ mean?", a: "MOQ stands for Minimum Order Quantity — the fewest number of pieces you must order per SKU. Most Gardenia products have an MOQ of 6 pieces." },
-  { q: "How does tiered pricing work?", a: "The price per piece drops as you order more. Each product lists its price tiers; the correct rate is applied automatically at checkout based on quantity." },
-  { q: "How long does B2B verification take?", a: "Most applications are reviewed and approved within 24 working hours." },
-  { q: "What payment methods do you accept?", a: "We accept bKash, Nagad, bank transfer and card payments for wholesale orders." },
-  { q: "Do you deliver outside Dhaka?", a: "Yes — we deliver to all 64 districts of Bangladesh." },
-  { q: "Is there free shipping?", a: "Wholesale orders over ৳20,000 qualify for free nationwide delivery." },
-];
+import PageHero from "@/components/PageHero";
+import { useI18n } from "@/lib/i18n";
 
 export default function FaqPage() {
+  const { t } = useI18n();
+  const FAQS = [
+    { q: t("faq.q1"), a: t("faq.a1") },
+    { q: t("faq.q2"), a: t("faq.a2") },
+    { q: t("faq.q3"), a: t("faq.a3") },
+    { q: t("faq.q4"), a: t("faq.a4") },
+    { q: t("faq.q5"), a: t("faq.a5") },
+    { q: t("faq.q6"), a: t("faq.a6") },
+  ];
+
   return (
     <>
-      <PageHero eyebrow="FAQ" title="Frequently Asked Questions" subtitle="Quick answers to common questions from our wholesale partners." />
+      <PageHero eyebrow={t("footer.faq")} title={t("faq.title")} subtitle={t("faq.sub")} />
       <section className="py-14">
         <div className="container-x max-w-3xl space-y-3">
           {FAQS.map((f, i) => (

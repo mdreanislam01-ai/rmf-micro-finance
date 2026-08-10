@@ -5,7 +5,7 @@ import type { Product } from "@/lib/data";
 
 export type CartLine = {
   id: string;
-  title: string;
+  title: { bn: string; en: string };
   sku: string;
   image: string;
   qty: number;
@@ -27,15 +27,19 @@ type CartCtx = {
 
 const Ctx = createContext<CartCtx | null>(null);
 
+const priceFor = (p: Product, qty: number) => {
+  const tier = [...p.tiers].reverse().find((t) => qty >= t.minQty);
+  return tier ? tier.price : p.tiers[0].price;
+};
+
+// product lookup for re-pricing on qty change (keeps context self-contained)
+import { PRODUCTS } from "@/lib/data";
+const PRODUCT_REF: Record<string, Product> = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [open, setOpen] = useState(false);
   const [lastAdded, setLastAdded] = useState<string | null>(null);
-
-  const priceFor = (p: Product, qty: number) => {
-    const tier = [...p.tiers].reverse().find((t) => qty >= t.minQty);
-    return tier ? tier.price : p.tiers[0].price;
-  };
 
   const add = useCallback((p: Product, qty = p.moq) => {
     setLines((prev) => {
@@ -55,21 +59,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setTimeout(() => setLastAdded(null), 1500);
   }, []);
 
-  const setQty = useCallback(
-    (id: string, qty: number) => {
-      setLines((prev) =>
-        prev
-          .map((l) => {
-            const prod = PRODUCT_REF[id];
-            if (!prod) return l;
-            const safeQty = Math.max(prod.moq, qty);
-            return { ...l, qty: safeQty, unitPrice: priceFor(prod, safeQty) };
-          })
-          .filter((l) => l.qty > 0)
-      );
-    },
-    []
-  );
+  const setQty = useCallback((id: string, qty: number) => {
+    setLines((prev) =>
+      prev
+        .map((l) => {
+          const prod = PRODUCT_REF[id];
+          if (!prod) return l;
+          const safeQty = Math.max(prod.moq, qty);
+          return { ...l, qty: safeQty, unitPrice: priceFor(prod, safeQty) };
+        })
+        .filter((l) => l.qty > 0)
+    );
+  }, []);
 
   const remove = useCallback((id: string) => {
     setLines((prev) => prev.filter((l) => l.id !== id));
@@ -91,10 +92,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     </Ctx.Provider>
   );
 }
-
-// product lookup for re-pricing on qty change (keeps context self-contained)
-import { PRODUCTS } from "@/lib/data";
-const PRODUCT_REF: Record<string, Product> = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
 
 export function useCart() {
   const ctx = useContext(Ctx);

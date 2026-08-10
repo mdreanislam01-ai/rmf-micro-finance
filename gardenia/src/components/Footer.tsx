@@ -1,94 +1,64 @@
 "use client";
 
 import Link from "next/link";
-
-const NAV = {
-  Company: [
-    { label: "About Us", href: "/about" },
-    { label: "Wholesale Policy", href: "/wholesale-policy" },
-    { label: "Shipping & Returns", href: "/shipping-returns" },
-    { label: "Contact", href: "/contact" },
-  ],
-  Shop: [
-    { label: "All Products", href: "/shop" },
-    { label: "Apparel", href: "/shop?cat=apparel" },
-    { label: "Cosmetics", href: "/shop?cat=cosmetics" },
-    { label: "Jewelry", href: "/shop?cat=jewelry" },
-    { label: "Bags & Shoes", href: "/shop?cat=bags-shoes" },
-  ],
-  Support: [
-    { label: "B2B Login / Register", href: "/wholesale-register" },
-    { label: "Track Order", href: "/track-order" },
-    { label: "FAQs", href: "/faq" },
-    { label: "Privacy Policy", href: "/privacy" },
-  ],
-};
+import { useI18n } from "@/lib/i18n";
 
 export default function Footer() {
+  const { t } = useI18n();
+
+  const NAV = {
+    [t("footer.company")]: [
+      { label: t("footer.aboutUs"), href: "/about" },
+      { label: t("nav.policy"), href: "/wholesale-policy" },
+      { label: t("footer.shippingReturns"), href: "/shipping-returns" },
+      { label: t("nav.contact"), href: "/contact" },
+    ],
+    [t("footer.shop")]: [
+      { label: t("footer.allProducts"), href: "/shop" },
+      { label: t("common.apparel",), href: "/shop?cat=apparel" },
+      { label: t("common.cosmetics"), href: "/shop?cat=cosmetics" },
+      { label: t("common.jewelry"), href: "/shop?cat=jewelry" },
+      { label: t("common.bags"), href: "/shop?cat=bags-shoes" },
+    ],
+    [t("footer.support")]: [
+      { label: t("footer.login"), href: "/wholesale-register" },
+      { label: t("footer.track"), href: "/track-order" },
+      { label: t("footer.faq"), href: "/faq" },
+      { label: t("footer.privacy"), href: "/privacy" },
+    ],
+  };
+
   return (
     <footer className="relative overflow-hidden bg-ink-900 text-white">
       <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[40rem] -translate-x-1/2 rounded-full bg-blush-600/20 blur-3xl" aria-hidden="true" />
 
-      {/* Newsletter */}
       <div className="relative border-b border-white/10">
         <div className="container-x flex flex-col items-start justify-between gap-5 py-10 md:flex-row md:items-center">
           <div>
-            <h3 className="font-display text-2xl font-bold">Join our B2B newsletter</h3>
-            <p className="mt-1 text-sm text-white/70">
-              New arrivals, restock alerts and exclusive wholesale offers — straight to your inbox.
-            </p>
+            <h3 className="font-display text-2xl font-bold">{t("footer.newsTitle")}</h3>
+            <p className="mt-1 text-sm text-white/70">{t("footer.newsSub")}</p>
           </div>
-          <form
-            onSubmit={(e) => e.preventDefault()}
-            className="flex w-full max-w-md items-center gap-2 rounded-full bg-white/10 p-1.5 ring-1 ring-white/15 backdrop-blur"
-          >
-            <input
-              type="email"
-              required
-              placeholder="your@business.com"
-              className="w-full bg-transparent px-4 py-2.5 text-sm text-white placeholder:text-white/50 outline-none"
-            />
-            <button className="rounded-full bg-blush-500 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blush-400">
-              Subscribe
-            </button>
+          <form onSubmit={(e) => e.preventDefault()} className="flex w-full max-w-md items-center gap-2 rounded-full bg-white/10 p-1.5 ring-1 ring-white/15 backdrop-blur">
+            <input type="email" required placeholder={t("footer.email")} className="w-full bg-transparent px-4 py-2.5 text-sm text-white placeholder:text-white/50 outline-none" />
+            <button className="rounded-full bg-blush-500 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blush-400">{t("footer.subscribe")}</button>
           </form>
         </div>
       </div>
 
-      {/* Main */}
-      <div className="container-x grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="container-x relative grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
           <img src="/gardenia/logo.svg" alt="Gardenia" className="h-9 w-auto brightness-0 invert" />
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">
-            Gardenia is Bangladesh&apos;s B2B wholesale marketplace for premium women&apos;s fashion,
-            cosmetics, jewelry, bags and shoes — built for retailers who demand quality and value.
-          </p>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">{t("footer.aboutShort")}</p>
 
           <div className="mt-5 space-y-2 text-sm text-white/80">
-            <p className="flex items-start gap-2.5">
-              <span className="mt-0.5">📍</span>
-              <span>House 12, Road 5, Dhanmondi, Dhaka 1205, Bangladesh</span>
-            </p>
-            <p className="flex items-center gap-2.5">
-              <span>📞</span>
-              <a href="tel:+8809649997742" className="hover:text-blush-300">+880 9649 997 742</a>
-            </p>
-            <p className="flex items-center gap-2.5">
-              <span>✉️</span>
-              <a href="mailto:wholesale@gardenia.com.bd" className="hover:text-blush-300">wholesale@gardenia.com.bd</a>
-            </p>
+            <p className="flex items-start gap-2.5"><span className="mt-0.5">📍</span><span>House 12, Road 5, Dhanmondi, Dhaka 1205, Bangladesh</span></p>
+            <p className="flex items-center gap-2.5"><span>📞</span><a href="tel:+8809649997742" className="hover:text-blush-300">+880 9649 997 742</a></p>
+            <p className="flex items-center gap-2.5"><span>✉️</span><a href="mailto:wholesale@gardenia.com.bd" className="hover:text-blush-300">wholesale@gardenia.com.bd</a></p>
           </div>
 
           <div className="mt-5 flex gap-2">
             {["facebook", "instagram", "whatsapp", "youtube"].map((s) => (
-              <a
-                key={s}
-                href={`https://${s}.com`}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={s}
-                className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white transition hover:bg-blush-500"
-              >
+              <a key={s} href={`https://${s}.com`} target="_blank" rel="noreferrer" aria-label={s} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white transition hover:bg-blush-500">
                 <SocialIcon name={s} />
               </a>
             ))}
@@ -101,9 +71,7 @@ export default function Footer() {
             <ul className="mt-4 space-y-2.5">
               {links.map((l) => (
                 <li key={l.label}>
-                  <Link href={l.href} className="text-sm text-white/75 transition hover:text-white hover:translate-x-0.5 inline-block">
-                    {l.label}
-                  </Link>
+                  <Link href={l.href} className="text-sm text-white/75 transition hover:text-white inline-block">{l.label}</Link>
                 </li>
               ))}
             </ul>
@@ -111,16 +79,13 @@ export default function Footer() {
         ))}
       </div>
 
-      {/* Bottom bar */}
       <div className="relative border-t border-white/10">
         <div className="container-x flex flex-col items-center justify-between gap-2 py-5 text-xs text-white/60 sm:flex-row">
-          <p>© {new Date().getFullYear()} Gardenia (gardenia.com.bd). All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Gardenia (gardenia.com.bd). {t("footer.rights")}</p>
           <div className="flex items-center gap-4">
-            <Link href="/privacy" className="hover:text-white">Privacy</Link>
-            <Link href="/terms" className="hover:text-white">Terms</Link>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-green-400" /> Secure B2B Checkout
-            </span>
+            <Link href="/privacy" className="hover:text-white">{t("footer.privacy")}</Link>
+            <Link href="/terms" className="hover:text-white">{t("footer.terms")}</Link>
+            <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-green-400" />{t("footer.secure")}</span>
           </div>
         </div>
       </div>

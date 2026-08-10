@@ -1,6 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { useI18n } from "@/lib/i18n";
 
 export default function Hero() {
+  const { t } = useI18n();
+
   return (
     <section className="relative overflow-hidden">
       {/* Background decorations */}
@@ -16,31 +21,30 @@ export default function Hero() {
         <div className="animate-fade-up text-center lg:text-left">
           <span className="eyebrow">
             <span className="h-1.5 w-1.5 rounded-full bg-blush-500" />
-            Bangladesh&apos;s B2B Wholesale Marketplace
+            {t("hero.eyebrow")}
           </span>
 
           <h1 className="mt-5 font-display text-4xl font-bold leading-[1.1] tracking-tight text-ink-900 sm:text-5xl lg:text-6xl text-balance">
-            Premium Ladies Collection at{" "}
+            {t("hero.title1")}{" "}
             <span className="bg-gradient-to-r from-blush-600 via-blush-500 to-peach-500 bg-clip-text text-transparent">
-              Wholesale Prices
+              {t("hero.title2")}
             </span>
           </h1>
 
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink-700 sm:text-lg lg:mx-0">
-            Register as a B2B partner for exclusive bulk discounts on apparel, cosmetics, jewelry,
-            bags &amp; shoes — with transparent tiered pricing and nationwide delivery.
+            {t("hero.sub")}
           </p>
 
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
             <Link href="/wholesale-register" className="btn-primary w-full px-7 py-3.5 text-base sm:w-auto">
-              Apply for Wholesale Account
+              {t("hero.cta")}
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="5" y1="12" x2="19" y2="12" />
                 <polyline points="12 5 19 12 12 19" />
               </svg>
             </Link>
             <Link href="/shop" className="btn-outline w-full px-7 py-3.5 text-base sm:w-auto">
-              Browse Catalog
+              {t("hero.browse")}
             </Link>
           </div>
 
@@ -48,15 +52,15 @@ export default function Hero() {
           <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs font-semibold text-ink-700 lg:justify-start">
             <span className="inline-flex items-center gap-2">
               <span className="grid h-7 w-7 place-items-center rounded-full bg-white shadow-sm">✅</span>
-              Verified Resellers
+              {t("hero.verified")}
             </span>
             <span className="inline-flex items-center gap-2">
               <span className="grid h-7 w-7 place-items-center rounded-full bg-white shadow-sm">💰</span>
-              MOQ from 6 pcs
+              {t("hero.moq")}
             </span>
             <span className="inline-flex items-center gap-2">
               <span className="grid h-7 w-7 place-items-center rounded-full bg-white shadow-sm">🔒</span>
-              Secure B2B Portal
+              {t("hero.secure")}
             </span>
           </div>
         </div>
@@ -75,17 +79,17 @@ export default function Hero() {
 
             {/* Floating price card */}
             <div className="absolute -bottom-5 -left-3 hidden animate-float rounded-2xl border border-blush-100 bg-white/95 p-4 shadow-card backdrop-blur sm:block">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-blush-500">Bulk Price</p>
-              <p className="font-display text-2xl font-bold text-ink-900">৳180<span className="text-sm font-medium text-ink-700">/pc</span></p>
-              <p className="text-[11px] text-ink-700">50+ pcs · Scarves</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-blush-500">{t("hero.bulkPrice")}</p>
+              <p className="font-display text-2xl font-bold text-ink-900">৳১৮০<span className="text-sm font-medium text-ink-700">/{t("prod.pcs").toLowerCase()}</span></p>
+              <p className="text-[11px] text-ink-700">{t("hero.scarves")}</p>
             </div>
 
             {/* Floating MOQ badge */}
             <div className="absolute -right-3 top-6 hidden animate-float [animation-delay:1.5s] rounded-2xl border border-peach-100 bg-white/95 p-3.5 shadow-card backdrop-blur sm:block">
               <p className="flex items-center gap-1.5 text-xs font-bold text-ink-900">
-                <span className="text-peach-500">📦</span> MOQ 6 Pcs
+                <span className="text-peach-500">📦</span> {t("hero.moqBadge")}
               </p>
-              <p className="mt-0.5 text-[11px] text-ink-700">Start small, scale fast</p>
+              <p className="mt-0.5 text-[11px] text-ink-700">{t("hero.startSmall")}</p>
             </div>
           </div>
         </div>

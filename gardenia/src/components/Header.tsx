@@ -4,16 +4,11 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useCart } from "@/components/CartContext";
 import { CartDrawer } from "@/components/CartDrawer";
-
-const NAV = [
-  { label: "Home", href: "/" },
-  { label: "Shop", href: "/shop" },
-  { label: "Categories", href: "/#categories" },
-  { label: "Wholesale Policy", href: "/wholesale-policy" },
-  { label: "Contact", href: "/contact" },
-];
+import { useI18n } from "@/lib/i18n";
+import LanguageToggle from "@/components/LanguageToggle";
 
 export default function Header() {
+  const { t } = useI18n();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -26,15 +21,23 @@ export default function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const NAV = [
+    { label: t("nav.home"), href: "/" },
+    { label: t("nav.shop"), href: "/shop" },
+    { label: t("nav.categories"), href: "/#categories" },
+    { label: t("nav.policy"), href: "/wholesale-policy" },
+    { label: t("nav.contact"), href: "/contact" },
+  ];
+
   return (
     <>
       {/* Announcement bar */}
       <div className="bg-gradient-to-r from-blush-600 via-blush-500 to-peach-500 text-white">
         <div className="container-x flex h-9 items-center justify-center gap-2 text-center text-[11px] font-semibold tracking-wide sm:text-xs">
-          <span className="hidden sm:inline">🚚 Free delivery on wholesale orders over ৳20,000</span>
-          <span className="sm:hidden">🚚 Free delivery over ৳20,000</span>
+          <span className="hidden sm:inline">🚚 {t("announce.freeShip")}</span>
+          <span className="sm:hidden">🚚 {t("announce.freeShip")}</span>
           <span className="opacity-60">•</span>
-          <span className="hidden md:inline">Register as a B2B partner & unlock tiered pricing</span>
+          <span className="hidden md:inline">{t("announce.register")}</span>
         </div>
       </div>
 
@@ -92,20 +95,21 @@ export default function Header() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search for products, SKUs or categories…"
+                placeholder={t("search.placeholder")}
                 className="w-full rounded-full border border-ink-200 bg-blush-50/60 py-2.5 pl-11 pr-24 text-sm outline-none transition focus:border-blush-400 focus:bg-white focus:ring-4 focus:ring-blush-100"
               />
               <button
                 type="submit"
                 className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-blush-600 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-blush-700"
               >
-                Search
+                {t("search.btn")}
               </button>
             </form>
           </div>
 
           {/* Right actions */}
           <div className="ml-auto flex items-center gap-1.5 lg:gap-2">
+            <LanguageToggle />
             <Link
               href="/wholesale-register"
               className="hidden items-center gap-2 rounded-full border border-blush-200 px-4 py-2 text-sm font-semibold text-blush-700 transition hover:border-blush-300 hover:bg-blush-50 sm:inline-flex"
@@ -114,7 +118,7 @@ export default function Header() {
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                 <circle cx="12" cy="7" r="4" />
               </svg>
-              B2B Login / Register
+              {t("b2b.login")}
             </Link>
 
             <button
@@ -152,7 +156,7 @@ export default function Header() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search products…"
+              placeholder={t("search.placeholder")}
               className="w-full rounded-full border border-ink-200 bg-white py-2.5 pl-11 pr-4 text-sm outline-none focus:border-blush-400 focus:ring-4 focus:ring-blush-100"
             />
           </form>
@@ -172,7 +176,7 @@ export default function Header() {
             ))}
             <span className="ml-auto chip bg-blush-50 text-blush-700 ring-1 ring-blush-100">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-500" />
-              B2B Wholesale Portal
+              {t("b2b.portal")}
             </span>
           </div>
         </nav>
@@ -191,12 +195,16 @@ export default function Header() {
                   {item.label}
                 </Link>
               ))}
+              <div className="my-2 flex items-center justify-between px-3">
+                <span className="text-xs font-bold text-ink-700">🌐 ভাষা / Language</span>
+                <LanguageToggle />
+              </div>
               <Link
                 href="/wholesale-register"
                 onClick={() => setMobileOpen(false)}
                 className="mt-2 btn-primary"
               >
-                B2B Login / Register
+                {t("b2b.login")}
               </Link>
             </nav>
           </div>

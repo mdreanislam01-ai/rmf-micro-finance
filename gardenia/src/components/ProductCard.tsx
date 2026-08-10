@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useCart, formatBDT } from "@/components/CartContext";
+import { useI18n, bnDigits } from "@/lib/i18n";
 import type { Product } from "@/lib/data";
 
 function Stars({ rating }: { rating: number }) {
@@ -23,6 +24,7 @@ function Stars({ rating }: { rating: number }) {
 
 export default function ProductCard({ product }: { product: Product }) {
   const { add, lastAdded } = useCart();
+  const { t, lang } = useI18n();
   const [added, setAdded] = useState(false);
   const fromPrice = product.tiers[0].price;
   const isJustAdded = lastAdded === product.id;
@@ -39,16 +41,16 @@ export default function ProductCard({ product }: { product: Product }) {
       <div className="relative aspect-square overflow-hidden bg-blush-50">
         <img
           src={product.image}
-          alt={product.title}
+          alt={product.title[lang]}
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
         {product.badge && (
           <span className="absolute left-3 top-3 chip bg-white/95 text-blush-700 shadow-sm backdrop-blur">
-            {product.badge}
+            {product.badge[lang]}
           </span>
         )}
         <span className="absolute right-3 top-3 chip bg-blush-600 text-white shadow-sm">
-          MOQ {product.moq} Pcs
+          {t("prod.moq")} {bnDigits(product.moq, lang)} {t("prod.pcs")}
         </span>
       </div>
 
@@ -56,7 +58,7 @@ export default function ProductCard({ product }: { product: Product }) {
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-bold uppercase tracking-wider text-blush-500">
-            {product.category}
+            {product.category[lang]}
           </span>
           <div className="flex items-center gap-1">
             <Stars rating={product.rating} />
@@ -65,24 +67,21 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
 
         <h3 className="mt-1.5 line-clamp-1 font-display text-lg font-bold text-ink-900">
-          {product.title}
+          {product.title[lang]}
         </h3>
         <p className="text-xs text-ink-700">SKU: {product.sku}</p>
 
         {/* Tiered pricing */}
         <div className="mt-3 space-y-1.5 rounded-2xl bg-blush-50/70 p-3 ring-1 ring-blush-100">
           <p className="text-[10px] font-bold uppercase tracking-widest text-blush-600">
-            Tiered Wholesale Pricing
+            {t("prod.tiered")}
           </p>
-          {product.tiers.map((t, idx) => (
-            <div
-              key={idx}
-              className="flex items-center justify-between text-xs"
-            >
-              <span className="font-medium text-ink-700">{t.label}:</span>
+          {product.tiers.map((ti, idx) => (
+            <div key={idx} className="flex items-center justify-between text-xs">
+              <span className="font-medium text-ink-700">{ti.label[lang]}:</span>
               <span className="font-bold text-ink-900">
-                {formatBDT(t.price)}
-                <span className="font-medium text-ink-700">/pc</span>
+                {formatBDT(ti.price)}
+                <span className="font-medium text-ink-700">{t("prod.perPc")}</span>
               </span>
             </div>
           ))}
@@ -91,10 +90,10 @@ export default function ProductCard({ product }: { product: Product }) {
         {/* Price + CTA */}
         <div className="mt-4 flex items-end justify-between gap-3 pt-1">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-700">From</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-700">{t("prod.from")}</p>
             <p className="font-display text-2xl font-bold text-blush-700">
               {formatBDT(fromPrice)}
-              <span className="text-xs font-medium text-ink-700">/pc</span>
+              <span className="text-xs font-medium text-ink-700">{t("prod.perPc")}</span>
             </p>
           </div>
           <button
@@ -104,14 +103,14 @@ export default function ProductCard({ product }: { product: Product }) {
                 ? "bg-green-600 text-white"
                 : "bg-ink-900 text-white hover:bg-blush-600"
             }`}
-            aria-label={`Quick add ${product.title} to cart`}
+            aria-label={`Quick add ${product.title[lang]} to cart`}
           >
             {added || isJustAdded ? (
               <>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                Added
+                {t("prod.added")}
               </>
             ) : (
               <>
@@ -120,7 +119,7 @@ export default function ProductCard({ product }: { product: Product }) {
                   <circle cx="20" cy="21" r="1" />
                   <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
                 </svg>
-                Quick Add
+                {t("prod.quickAdd")}
               </>
             )}
           </button>

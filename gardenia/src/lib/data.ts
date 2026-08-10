@@ -1,22 +1,30 @@
-export type Tier = { minQty: number; maxQty: number | null; price: number; label: string };
+import type { Lang } from "./i18n";
+
+export type Tier = {
+  minQty: number;
+  maxQty: number | null;
+  price: number;
+  label: { bn: string; en: string };
+};
 
 export type Product = {
   id: string;
-  title: string;
+  title: { bn: string; en: string };
   sku: string;
-  category: string;
+  category: { bn: string; en: string };
+  categoryId: string;
   image: string;
   moq: number;
   rating: number;
   reviews: number;
   tiers: Tier[];
-  badge?: string;
+  badge?: { bn: string; en: string };
 };
 
 export type Category = {
   id: string;
-  name: string;
-  blurb: string;
+  name: { bn: string; en: string };
+  blurb: { bn: string; en: string };
   image: string;
   count: number;
   href: string;
@@ -25,32 +33,32 @@ export type Category = {
 export const CATEGORIES: Category[] = [
   {
     id: "apparel",
-    name: "Apparel",
-    blurb: "Dresses, tops & ethnic wear",
+    name: { bn: "পোশাক", en: "Apparel" },
+    blurb: { bn: "ড্রেস, টপস ও এথনিক পোশাক", en: "Dresses, tops & ethnic wear" },
     image: "/gardenia/cat-apparel.jpg",
     count: 320,
     href: "/shop?cat=apparel",
   },
   {
     id: "cosmetics",
-    name: "Cosmetics",
-    blurb: "Makeup, skincare & fragrance",
+    name: { bn: "প্রসাধনী", en: "Cosmetics" },
+    blurb: { bn: "মেকআপ, স্কিনকেয়ার ও পারফিউম", en: "Makeup, skincare & fragrance" },
     image: "/gardenia/cat-cosmetics.jpg",
     count: 248,
     href: "/shop?cat=cosmetics",
   },
   {
     id: "jewelry",
-    name: "Jewelry",
-    blurb: "Necklaces, earrings & sets",
+    name: { bn: "গহনা", en: "Jewelry" },
+    blurb: { bn: "নেকলেস, কানের দুল ও সেট", en: "Necklaces, earrings & sets" },
     image: "/gardenia/cat-jewelry.jpg",
     count: 186,
     href: "/shop?cat=jewelry",
   },
   {
     id: "bags-shoes",
-    name: "Bags & Shoes",
-    blurb: "Handbags, heels & flats",
+    name: { bn: "ব্যাগ ও জুতা", en: "Bags & Shoes" },
+    blurb: { bn: "হ্যান্ডব্যাগ, হিল ও ফ্ল্যাট", en: "Handbags, heels & flats" },
     image: "/gardenia/cat-bags.jpg",
     count: 152,
     href: "/shop?cat=bags-shoes",
@@ -60,93 +68,81 @@ export const CATEGORIES: Category[] = [
 export const PRODUCTS: Product[] = [
   {
     id: "p-001",
-    title: "Floral Silk Scarf — Blush",
+    title: { bn: "ফ্লোরাল সিল্ক স্কার্ফ — ব্লাশ", en: "Floral Silk Scarf — Blush" },
     sku: "GDN-SCF-001",
-    category: "Apparel",
+    category: { bn: "পোশাক", en: "Apparel" },
+    categoryId: "apparel",
     image: "/gardenia/prod-1.jpg",
     moq: 6,
     rating: 4.8,
     reviews: 124,
-    badge: "Bestseller",
+    badge: { bn: "বেস্টসেলার", en: "Bestseller" },
     tiers: [
-      { minQty: 6, maxQty: 49, price: 200, label: "6–49 pcs" },
-      { minQty: 50, maxQty: 199, price: 180, label: "50–199 pcs" },
-      { minQty: 200, maxQty: null, price: 160, label: "200+ pcs" },
+      { minQty: 6, maxQty: 49, price: 200, label: { bn: "৬–৪৯ পিস", en: "6–49 pcs" } },
+      { minQty: 50, maxQty: 199, price: 180, label: { bn: "৫০–১৯৯ পিস", en: "50–199 pcs" } },
+      { minQty: 200, maxQty: null, price: 160, label: { bn: "২০০+ পিস", en: "200+ pcs" } },
     ],
   },
   {
     id: "p-002",
-    title: "Matte Lipstick Set (6 Shades)",
+    title: { bn: "ম্যাট লিপস্টিক সেট (৬ শেড)", en: "Matte Lipstick Set (6 Shades)" },
     sku: "GDN-COS-014",
-    category: "Cosmetics",
+    category: { bn: "প্রসাধনী", en: "Cosmetics" },
+    categoryId: "cosmetics",
     image: "/gardenia/prod-2.jpg",
     moq: 6,
     rating: 4.9,
     reviews: 208,
-    badge: "New In",
+    badge: { bn: "নতুন", en: "New In" },
     tiers: [
-      { minQty: 6, maxQty: 50, price: 320, label: "6–50 pcs" },
-      { minQty: 51, maxQty: null, price: 285, label: "51+ pcs" },
+      { minQty: 6, maxQty: 50, price: 320, label: { bn: "৬–৫০ পিস", en: "6–50 pcs" } },
+      { minQty: 51, maxQty: null, price: 285, label: { bn: "৫১+ পিস", en: "51+ pcs" } },
     ],
   },
   {
     id: "p-003",
-    title: "Pearl Pendant Necklace",
+    title: { bn: "পার্ল পেন্ডেন্ট নেকলেস", en: "Pearl Pendant Necklace" },
     sku: "GDN-JWL-027",
-    category: "Jewelry",
+    category: { bn: "গহনা", en: "Jewelry" },
+    categoryId: "jewelry",
     image: "/gardenia/prod-3.jpg",
     moq: 6,
     rating: 4.7,
     reviews: 96,
     tiers: [
-      { minQty: 6, maxQty: 23, price: 450, label: "6–23 pcs" },
-      { minQty: 24, maxQty: 99, price: 410, label: "24–99 pcs" },
-      { minQty: 100, maxQty: null, price: 375, label: "100+ pcs" },
+      { minQty: 6, maxQty: 23, price: 450, label: { bn: "৬–২৩ পিস", en: "6–23 pcs" } },
+      { minQty: 24, maxQty: 99, price: 410, label: { bn: "২৪–৯৯ পিস", en: "24–99 pcs" } },
+      { minQty: 100, maxQty: null, price: 375, label: { bn: "১০০+ পিস", en: "100+ pcs" } },
     ],
   },
   {
     id: "p-004",
-    title: "Quilted Crossbody Bag — Rose",
+    title: { bn: "কুইল্টেড ক্রসবডি ব্যাগ — রোজ", en: "Quilted Crossbody Bag — Rose" },
     sku: "GDN-BAG-009",
-    category: "Bags & Shoes",
+    category: { bn: "ব্যাগ ও জুতা", en: "Bags & Shoes" },
+    categoryId: "bags-shoes",
     image: "/gardenia/prod-4.jpg",
     moq: 6,
     rating: 4.8,
     reviews: 151,
-    badge: "Trending",
+    badge: { bn: "ট্রেন্ডিং", en: "Trending" },
     tiers: [
-      { minQty: 6, maxQty: 50, price: 680, label: "6–50 pcs" },
-      { minQty: 51, maxQty: null, price: 610, label: "51+ pcs" },
+      { minQty: 6, maxQty: 50, price: 680, label: { bn: "৬–৫০ পিস", en: "6–50 pcs" } },
+      { minQty: 51, maxQty: null, price: 610, label: { bn: "৫১+ পিস", en: "51+ pcs" } },
     ],
   },
 ];
 
 export const PERKS = [
-  {
-    icon: "🏷️",
-    title: "Tiered Bulk Pricing",
-    text: "The more you order, the less you pay per piece — transparent volume discounts.",
-  },
-  {
-    icon: "🚚",
-    title: "Nationwide Delivery",
-    text: "Reliable shipping across all 64 districts with tracked wholesale consignments.",
-  },
-  {
-    icon: "✅",
-    title: "Quality Assured",
-    text: "Every batch is quality-checked so your store receives only shelf-ready stock.",
-  },
-  {
-    icon: "💬",
-    title: "Dedicated B2B Support",
-    text: "A personal account manager plus live chat for fast reorders and quotations.",
-  },
+  { icon: "🏷️", titleKey: "perks.tieredTitle", textKey: "perks.tieredText" },
+  { icon: "🚚", titleKey: "perks.shipTitle", textKey: "perks.shipText" },
+  { icon: "✅", titleKey: "perks.qualityTitle", textKey: "perks.qualityText" },
+  { icon: "💬", titleKey: "perks.supportTitle", textKey: "perks.supportText" },
 ];
 
 export const STATS = [
-  { value: "12K+", label: "Registered Retailers" },
-  { value: "900+", label: "Wholesale SKUs" },
-  { value: "64", label: "Districts Served" },
-  { value: "24h", label: "Dispatch Time" },
+  { value: "12K+", labelKey: "stats.retailers" },
+  { value: "900+", labelKey: "stats.skus" },
+  { value: "64", labelKey: "stats.districts" },
+  { value: "24h", labelKey: "stats.dispatch" },
 ];
