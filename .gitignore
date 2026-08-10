@@ -45,3 +45,9 @@ next-env.d.ts
 .idea
 *.apk
 _vdeploy.py
+
+# nested Gardenia Next.js app
+gardenia/node_modules
+gardenia/.next
+gardenia/out
+gardenia/build
