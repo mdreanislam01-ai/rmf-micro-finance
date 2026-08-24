@@ -5,13 +5,14 @@
   "description": "RMF Micro Finance - Loan & Savings Management System (Admin + Customer Portal)",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "node --env-file=.env scripts/seed.mjs",
-    "setup": "prisma generate && prisma db push && node --env-file=.env scripts/seed.mjs"
+    "setup": "prisma generate && prisma db push && node --env-file=.env scripts/seed.mjs",
+    "postinstall": "prisma generate"
   },
   "prisma": {
     "seed": "node --env-file=.env scripts/seed.mjs"
