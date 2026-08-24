@@ -181,17 +181,17 @@ export default function AdminPaymentsPage() {
                 </p>
               </div>
 
-              {/* bKash Card with Real Logo */}
+              {/* bKash Card */}
               <button
                 onClick={() => selectMethod("bkash")}
                 className="w-full text-left p-4 rounded-2xl border border-[#ffdbe7] bg-white hover:bg-[#fff7fa] transition flex items-center justify-between group shadow-xs"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-14 h-14 rounded-2xl overflow-hidden bg-[#e2136e] flex items-center justify-center p-1 shadow-xs border border-[#ffdbe7]">
+                  <div className="w-14 h-12 rounded-xl bg-[#e2136e]/10 border border-[#ffdbe7] flex items-center justify-center p-1.5 shadow-xs overflow-hidden">
                     <img
-                      src="/bkash-logo.png"
+                      src="/bkash.png"
                       alt="bKash"
-                      className="w-full h-full object-contain rounded-xl"
+                      className="w-full h-full object-contain rounded-md"
                     />
                   </div>
                   <div>
@@ -208,17 +208,17 @@ export default function AdminPaymentsPage() {
                 </span>
               </button>
 
-              {/* Nagad Card with Real Logo */}
+              {/* Nagad Card */}
               <button
                 onClick={() => selectMethod("nagad")}
                 className="w-full text-left p-4 rounded-2xl border border-[#ffe5db] bg-white hover:bg-[#fff7f4] transition flex items-center justify-between group shadow-xs"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-14 h-14 rounded-2xl overflow-hidden bg-white flex items-center justify-center p-1 shadow-xs border border-[#ffe5db]">
+                  <div className="w-14 h-12 rounded-xl bg-[#f35d22]/10 border border-[#ffe5db] flex items-center justify-center p-1.5 shadow-xs overflow-hidden">
                     <img
-                      src="/nagad-logo.png"
+                      src="/nagad.jpg"
                       alt="Nagad"
-                      className="w-full h-full object-contain rounded-xl"
+                      className="w-full h-full object-contain rounded-md"
                     />
                   </div>
                   <div>
@@ -276,11 +276,11 @@ export default function AdminPaymentsPage() {
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl overflow-hidden bg-white border border-[#e4eee9] flex items-center justify-center p-0.5 shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-white border border-[#dfe9e5] p-1 flex items-center justify-center overflow-hidden">
                       <img
-                        src={method === "bkash" ? "/bkash-logo.png" : "/nagad-logo.png"}
+                        src={method === "bkash" ? "/bkash.png" : "/nagad.jpg"}
                         alt={method}
-                        className="w-full h-full object-contain rounded-lg"
+                        className="w-full h-full object-contain rounded-md"
                       />
                     </div>
                     <div>
@@ -432,7 +432,7 @@ export default function AdminPaymentsPage() {
             </div>
           )}
 
-          {/* Footer Card with Logos */}
+          {/* Footer Card */}
           <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-3.5">
             <h3 className="text-xs font-black text-center text-[#17352d]">
               আমার পার্সোনাল পেমেন্ট নাম্বার সমূহ
@@ -440,12 +440,8 @@ export default function AdminPaymentsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-2 border-t border-b border-[#edf3f0]">
               <div className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-2xl overflow-hidden bg-[#e2136e] flex items-center justify-center p-1 border border-[#ffdbe7] shrink-0">
-                  <img
-                    src="/bkash-logo.png"
-                    alt="bKash"
-                    className="w-full h-full object-contain rounded-xl"
-                  />
+                <div className="w-11 h-11 rounded-xl bg-white border border-[#ffdbe7] p-1.5 flex items-center justify-center shadow-xs overflow-hidden shrink-0">
+                  <img src="/bkash.png" alt="bKash" className="w-full h-full object-contain rounded-md" />
                 </div>
                 <div className="space-y-1">
                   <strong className="text-xs font-black text-[#e2136e] block">
@@ -461,12 +457,8 @@ export default function AdminPaymentsPage() {
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-2xl overflow-hidden bg-white flex items-center justify-center p-1 border border-[#ffe5db] shrink-0">
-                  <img
-                    src="/nagad-logo.png"
-                    alt="Nagad"
-                    className="w-full h-full object-contain rounded-xl"
-                  />
+                <div className="w-11 h-11 rounded-xl bg-white border border-[#ffe5db] p-1.5 flex items-center justify-center shadow-xs overflow-hidden shrink-0">
+                  <img src="/nagad.jpg" alt="Nagad" className="w-full h-full object-contain rounded-md" />
                 </div>
                 <div className="space-y-1">
                   <strong className="text-xs font-black text-[#f35d22] block">
@@ -570,9 +562,9 @@ export default function AdminPaymentsPage() {
           >
             <div className="flex items-center justify-between pb-2 border-b border-[#edf3f0]">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-lg overflow-hidden flex items-center justify-center">
+                <div className="w-7 h-7 rounded-lg overflow-hidden flex items-center justify-center">
                   <img
-                    src={method === "bkash" ? "/bkash-logo.png" : "/nagad-logo.png"}
+                    src={method === "bkash" ? "/bkash.png" : "/nagad.jpg"}
                     alt={method}
                     className="w-full h-full object-contain"
                   />

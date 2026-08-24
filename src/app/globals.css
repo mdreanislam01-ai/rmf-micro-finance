@@ -102,6 +102,31 @@ a {
   }
 }
 
+/* ── Print Media Styling (A4 Landscape & Table pagination) ── */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+  nav,
+  header,
+  aside,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  thead {
+    display: table-header-group;
+  }
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
 /* ── Dark mode (toggled via .dark on <html>) ───────────────── */
 .dark body {
   background: #081a15;
