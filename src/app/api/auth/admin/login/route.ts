@@ -13,9 +13,11 @@ import {
 } from "@/lib/auth";
 
 export const POST = apiHandler(async (req: Request) => {
-  const { email, password } = await req.json();
-  const identifier = String(email || "").trim();
-  const rawPass = String(password || "");
+  const body = await req.json();
+  const identifier = String(
+    body.identifier || body.email || body.staffId || body.mobile || body.phone || ""
+  ).trim();
+  const rawPass = String(body.password || "");
 
   if (!identifier || !rawPass) {
     throw new ApiError(400, "জিমেইল/মোবাইল/আইডি ও পাসওয়ার্ড দিন");
