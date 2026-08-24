@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 
 export default function CustomerPayPage() {
@@ -81,7 +82,6 @@ export default function CustomerPayPage() {
 
       const resData = await res.json();
       if (!res.ok && !resData.success) {
-        // If SPV gateway url is returned
         if (resData.paymentUrl) {
           window.location.href = resData.paymentUrl;
           return;
@@ -155,15 +155,18 @@ export default function CustomerPayPage() {
               </p>
             </div>
 
-            {/* bKash Card */}
+            {/* bKash Card with Official Logo */}
             <button
               onClick={() => selectMethod("bkash")}
               className="w-full text-left p-4 rounded-2xl border border-[#ffdbe7] bg-white hover:bg-[#fff7fa] transition flex items-center justify-between group shadow-xs"
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-14 h-12 rounded-xl bg-white border border-[#ffdbe7] flex flex-col items-center justify-center shadow-xs">
-                  <span className="text-lg">🦩</span>
-                  <span className="text-[10px] font-black text-[#e2136e] tracking-tight">bKash</span>
+                <div className="w-14 h-14 rounded-2xl overflow-hidden bg-[#e2136e] flex items-center justify-center p-1 shadow-xs border border-[#ffdbe7]">
+                  <img
+                    src="/bkash-logo.png"
+                    alt="bKash"
+                    className="w-full h-full object-contain rounded-xl"
+                  />
                 </div>
                 <div>
                   <strong className="text-sm font-black text-[#17352d] block">
@@ -179,15 +182,18 @@ export default function CustomerPayPage() {
               </span>
             </button>
 
-            {/* Nagad Card */}
+            {/* Nagad Card with Official Logo */}
             <button
               onClick={() => selectMethod("nagad")}
               className="w-full text-left p-4 rounded-2xl border border-[#ffe5db] bg-white hover:bg-[#fff7f4] transition flex items-center justify-between group shadow-xs"
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-14 h-12 rounded-xl bg-white border border-[#ffe5db] flex flex-col items-center justify-center shadow-xs">
-                  <span className="text-lg">🔥</span>
-                  <span className="text-[10px] font-black text-[#f35d22] tracking-tight">নগদ</span>
+                <div className="w-14 h-14 rounded-2xl overflow-hidden bg-white flex items-center justify-center p-1 shadow-xs border border-[#ffe5db]">
+                  <img
+                    src="/nagad-logo.png"
+                    alt="Nagad"
+                    className="w-full h-full object-contain rounded-xl"
+                  />
                 </div>
                 <div>
                   <strong className="text-sm font-black text-[#17352d] block">
@@ -248,9 +254,13 @@ export default function CustomerPayPage() {
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl">
-                    {method === "bkash" ? "🦩" : "🔥"}
-                  </span>
+                  <div className="w-10 h-10 rounded-xl overflow-hidden bg-white border border-[#e4eee9] flex items-center justify-center p-0.5 shrink-0">
+                    <img
+                      src={method === "bkash" ? "/bkash-logo.png" : "/nagad-logo.png"}
+                      alt={method}
+                      className="w-full h-full object-contain rounded-lg"
+                    />
+                  </div>
                   <div>
                     <strong className="text-xs font-black text-[#17352d] block">
                       {method === "bkash" ? "বিকাশ (bKash)" : "নগদ (Nagad)"}
@@ -433,8 +443,12 @@ export default function CustomerPayPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-2 border-t border-b border-[#edf3f0]">
           {/* bKash list */}
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#fff7fa] border border-[#ffdbe7] flex items-center justify-center text-lg shrink-0">
-              🦩
+            <div className="w-11 h-11 rounded-2xl overflow-hidden bg-[#e2136e] flex items-center justify-center p-1 border border-[#ffdbe7] shrink-0">
+              <img
+                src="/bkash-logo.png"
+                alt="bKash"
+                className="w-full h-full object-contain rounded-xl"
+              />
             </div>
             <div className="space-y-1">
               <strong className="text-xs font-black text-[#e2136e] block">
@@ -451,8 +465,12 @@ export default function CustomerPayPage() {
 
           {/* Nagad list */}
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#fff7f4] border border-[#ffe5db] flex items-center justify-center text-lg shrink-0">
-              🔥
+            <div className="w-11 h-11 rounded-2xl overflow-hidden bg-white flex items-center justify-center p-1 border border-[#ffe5db] shrink-0">
+              <img
+                src="/nagad-logo.png"
+                alt="Nagad"
+                className="w-full h-full object-contain rounded-xl"
+              />
             </div>
             <div className="space-y-1">
               <strong className="text-xs font-black text-[#f35d22] block">
@@ -482,7 +500,13 @@ export default function CustomerPayPage() {
           >
             <div className="flex items-center justify-between pb-2 border-b border-[#edf3f0]">
               <div className="flex items-center gap-2">
-                <span className="text-xl">{method === "bkash" ? "🦩" : "🔥"}</span>
+                <div className="w-6 h-6 rounded-lg overflow-hidden flex items-center justify-center">
+                  <img
+                    src={method === "bkash" ? "/bkash-logo.png" : "/nagad-logo.png"}
+                    alt={method}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
                 <h3 className="font-black text-sm text-[#17352d]">
                   {method === "bkash" ? "বিকাশ" : "নগদ"} পেমেন্ট সম্পন্ন করুন
                 </h3>
