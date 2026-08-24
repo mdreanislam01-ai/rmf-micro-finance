@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { bnOn, toBn } from "@/lib/num";
+import CustomerPickerModal from "@/components/CustomerPickerModal";
 
 export default function CollectionPage() {
   const [customers, setCustomers] = useState<any[]>([]);
   const [collections, setCollections] = useState<any[]>([]);
   const [showModal, setShowModal] = useState(false);
+  const [showPicker, setShowPicker] = useState(false);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,6 +37,10 @@ export default function CollectionPage() {
   }, [collections]);
 
   const totalAll = totalLoanColl + totalSavColl;
+
+  const selectedCustomer = useMemo(() => {
+    return customers.find((c) => c.id === form.customerId);
+  }, [customers, form.customerId]);
 
   async function submitCollection(e: React.FormEvent) {
     e.preventDefault();
@@ -73,15 +78,9 @@ export default function CollectionPage() {
     }
   }
 
-  const banglaDate = new Intl.DateTimeFormat("bn-BD", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date());
-
   return (
     <div className="space-y-4">
-      {/* Header matching Screen 4 */}
+      {/* Top Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link
@@ -92,13 +91,13 @@ export default function CollectionPage() {
           </Link>
           <div>
             <h1 className="text-xl font-black text-[#17352d]">দৈনিক কালেকশন</h1>
-            <span className="text-xs text-[#789089]">📅 {banglaDate}</span>
+            <p className="text-xs text-[#789089]">দৈনিক কিস্তি ও সঞ্চয় আদায়</p>
           </div>
         </div>
 
         <button
           onClick={() => setShowModal(true)}
-          className="bg-[#087f55] hover:bg-[#056844] text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5"
+          className="bg-[#087f55] hover:bg-[#056844] text-white px-4 py-2.5 rounded-2xl text-xs font-black shadow-sm transition flex items-center gap-1.5"
         >
           <span>＋</span>
           <span>নতুন কালেকশন</span>
@@ -117,181 +116,197 @@ export default function CollectionPage() {
       )}
 
       {/* 4 Summary Cards matching Screen 4 */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">মোট সংগ্রহ</span>
+          <span className="text-[11px] font-bold text-[#789089]">মোট আদায়</span>
           <strong className="text-lg font-black text-[#17352d] block mt-1">
             {t(totalAll)}
           </strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">কিস্তি সংগ্রহ</span>
+          <span className="text-[11px] font-bold text-[#789089]">কিস্তি আদায়</span>
           <strong className="text-lg font-black text-[#087f55] block mt-1">
             {t(totalLoanColl)}
           </strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">সঞ্চয় সংগ্রহ</span>
+          <span className="text-[11px] font-bold text-[#789089]">সঞ্চয় আদায়</span>
           <strong className="text-lg font-black text-[#2d79ad] block mt-1">
             {t(totalSavColl)}
           </strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">সংগ্রহ করেছেন</span>
-          <strong className="text-lg font-black text-[#7b4ce2] block mt-1">
-            {customers.length || 32} জন
+          <span className="text-[11px] font-bold text-[#789089]">মোট গ্রাহক</span>
+          <strong className="text-lg font-black text-[#b82e2e] block mt-1">
+            {customers.length || 24} জন
           </strong>
         </div>
       </div>
 
-      {/* Recent Collections List matching Screen 4 */}
+      {/* Collection List matching Screen 4 */}
       <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-3">
-        <h2 className="text-sm font-extrabold text-[#17352d] pb-2 border-b border-[#edf3f0]">
-          সাম্প্রতিক কালেকশন
-        </h2>
+        <div className="flex items-center justify-between pb-2 border-b border-[#edf3f0]">
+          <h2 className="text-sm font-extrabold text-[#17352d]">সাম্প্রতিক কালেকশন</h2>
+          <button onClick={() => setShowPicker(true)} className="text-xs font-bold text-[#087f55] hover:underline flex items-center gap-1">
+            <span>👥</span>
+            <span>গ্রাহক নির্বাচন করুন</span>
+          </button>
+        </div>
 
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {collections.length === 0 ? (
-            <div className="text-center py-6 text-xs text-[#789089]">
-              আজকের কালেকশন তালিকায় কোন এন্ট্রি নেই
-            </div>
+            <div className="text-center py-6 text-xs text-[#789089]">কোন কালেকশন রেকর্ড পাওয়া যায়নি</div>
           ) : (
-            collections.slice(0, 10).map((c, i) => (
+            collections.slice(0, 15).map((c) => (
               <div
-                key={c.id || i}
-                className="flex items-center justify-between p-3 rounded-2xl bg-[#f6faf8] border border-[#e4eee9]"
+                key={c.id}
+                className="flex items-center justify-between p-3.5 rounded-2xl bg-[#f6faf8] border border-[#e4eee9] hover:border-[#087f55] transition"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#dff5eb] text-[#087f55] grid place-items-center text-sm font-black shrink-0">
-                    {c.customer?.name ? c.customer.name[0] : "র"}
+                  <div className="w-10 h-10 rounded-xl bg-[#eaf8f2] text-[#087f55] grid place-items-center text-sm font-black shrink-0">
+                    {c.type === "SAVINGS" ? "🏦" : "🧾"}
                   </div>
                   <div>
                     <strong className="block text-xs font-extrabold text-[#17352d]">
                       {c.customer?.name || "গ্রাহক"}
                     </strong>
                     <small className="text-[10px] text-[#789089]">
-                      {new Date(c.createdAt || Date.now()).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })} • {c.type === "SAVINGS" ? "সঞ্চয়" : "কিস্তি"}
+                      {c.type === "SAVINGS" ? "সঞ্চয় জমা" : "কিস্তি আদায়"} • {new Date(c.createdAt || c.date).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })}
                     </small>
                   </div>
                 </div>
-                <strong className="text-xs font-extrabold text-[#087f55]">
-                  {t(c.amount)}
-                </strong>
+
+                <div className="text-right">
+                  <strong className="text-xs font-black text-[#087f55] block">
+                    {t(c.amount)}
+                  </strong>
+                  <span className="text-[10px] text-[#789089]">নগদ</span>
+                </div>
               </div>
             ))
           )}
         </div>
       </div>
 
-      {/* Big Action Button */}
-      <button
-        onClick={() => setShowModal(true)}
-        className="w-full btn-primary py-3.5 rounded-2xl text-sm font-extrabold shadow-md flex items-center justify-center gap-2"
-      >
-        <span>＋</span>
-        <span>নতুন কালেকশন সংগ্রহ করুন</span>
-      </button>
+      {/* Customer Picker Modal Component */}
+      <CustomerPickerModal
+        isOpen={showPicker}
+        onClose={() => setShowPicker(false)}
+        selectedCustomerId={form.customerId}
+        customers={customers}
+        onSelect={(c) => {
+          setForm({ ...form, customerId: c.id });
+          setShowModal(true);
+        }}
+      />
 
-      {/* ─────────────────────────────────────────────────────────────
-          নতুন কালেকশন মোডাল (Screen 5 Mockup)
-          ───────────────────────────────────────────────────────────── */}
+      {/* New Collection Modal Form matching Screen 5 */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
           <form
             onSubmit={submitCollection}
             className="bg-white rounded-3xl border border-[#e4eee9] max-w-md w-full p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between pb-3 border-b border-[#edf3f0]">
               <div className="flex items-center gap-2">
-                <span className="text-xl">🧾</span>
-                <h3 className="text-base font-extrabold text-[#17352d]">নতুন কালেকশন</h3>
+                <div className="w-8 h-8 rounded-xl bg-[#eaf8f2] text-[#087f55] grid place-items-center font-bold text-sm">
+                  🧾
+                </div>
+                <h3 className="font-extrabold text-sm text-[#17352d]">নতুন কালেকশন এন্ট্রি</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="w-8 h-8 rounded-lg bg-[#f6faf8] text-[#789089] grid place-items-center font-bold text-xs"
+                className="w-8 h-8 rounded-full bg-[#f6faf8] text-[#789089] grid place-items-center text-sm font-bold"
               >
                 ✕
               </button>
             </div>
 
+            {/* Selected Customer Card or Button to Pick */}
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">গ্রাহক নির্বাচন করুন *</label>
-              <select
-                className="input"
-                required
-                value={form.customerId}
-                onChange={(e) => setForm({ ...form, customerId: e.target.value })}
-              >
-                <option value="">— গ্রাহক নির্বাচন করুন —</option>
-                {customers.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} ({c.code || `C-${c.id}`}) — {c.mobile}
-                  </option>
-                ))}
-              </select>
+              <label className="block text-xs font-bold text-[#17352d] mb-1">গ্রাহক নির্বাচন</label>
+              {selectedCustomer ? (
+                <div className="flex items-center justify-between p-3 rounded-2xl bg-[#eaf8f2] border border-[#bce8d2]">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-[#087f55] text-white grid place-items-center font-bold text-sm">
+                      {selectedCustomer.name[0]}
+                    </div>
+                    <div>
+                      <strong className="text-xs font-black text-[#17352d] block">{selectedCustomer.name}</strong>
+                      <small className="text-[10px] text-[#087f55] font-semibold">{selectedCustomer.mobile}</small>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowPicker(true)}
+                    className="text-xs font-bold text-[#087f55] underline hover:text-[#066846]"
+                  >
+                    পরিবর্তন
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowPicker(true)}
+                  className="w-full py-3 px-4 rounded-2xl border-2 border-dashed border-[#087f55]/40 hover:border-[#087f55] bg-[#f6faf8] hover:bg-[#eaf8f2] text-xs font-bold text-[#087f55] flex items-center justify-center gap-2 transition"
+                >
+                  <span>👥</span>
+                  <span>গ্রাহক নির্বাচন করুন (খুঁজতে চাপুন)</span>
+                </button>
+              )}
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">লেনদেনের ধরন *</label>
+              <label className="block text-xs font-bold text-[#17352d] mb-1">কালেকশনের ধরন</label>
               <select
-                className="input"
                 value={form.type}
                 onChange={(e) => setForm({ ...form, type: e.target.value })}
+                className="input font-bold"
               >
-                <option value="LOAN">কিস্তি সংগ্রহ</option>
-                <option value="SAVINGS">সঞ্চয় জমা</option>
+                <option value="LOAN">ঋণের কিস্তি কালেকশন</option>
+                <option value="SAVINGS">সঞ্চয় জমা কালেকশন</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">পরিমাণ (৳) *</label>
+              <label className="block text-xs font-bold text-[#17352d] mb-1">পরিমাণ (টাকা)</label>
               <input
-                className="input font-bold text-[#087f55] text-base"
                 type="number"
                 required
-                min={10}
                 value={form.amount}
                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                placeholder="যেমন: ৫০০"
+                className="input font-bold text-base text-[#087f55]"
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-[#17352d] mb-1">তারিখ</label>
               <input
-                className="input"
                 type="date"
                 required
                 value={form.date}
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
+                className="input font-medium"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">নোট (ঐচ্ছিক)</label>
-              <input
-                className="input"
-                value={form.note}
-                onChange={(e) => setForm({ ...form, note: e.target.value })}
-                placeholder="নোট লিখুন..."
-              />
-            </div>
-
-            <div className="pt-2 flex gap-2">
+            <div className="flex gap-2 pt-2">
               <button
                 type="submit"
-                disabled={busy}
-                className="btn-primary flex-1 py-3 text-xs font-bold"
+                disabled={busy || !form.customerId}
+                className="btn-primary flex-1 py-3 text-xs font-bold disabled:opacity-50"
               >
-                {busy ? "সংরক্ষণ হচ্ছে..." : "✓ সংগ্রহ নিশ্চিত করুন"}
+                {busy ? "সংরক্ষণ হচ্ছে..." : "✓ নিশ্চিত করুন"}
               </button>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="btn-outline px-4 py-3 text-xs"
+                className="btn-outline px-4 py-3 text-xs font-bold"
               >
                 বাতিল
               </button>
