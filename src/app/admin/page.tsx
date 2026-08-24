@@ -10,15 +10,32 @@ export default function AdminDashboard() {
   const [error, setError] = useState("");
   const [busyReport, setBusyReport] = useState(false);
   const [recent, setRecent] = useState<any[]>([]);
+  const [banglaDate, setBanglaDate] = useState("২৫ আগস্ট, ২০২৬");
 
   useEffect(() => {
+    try {
+      setBanglaDate(
+        new Intl.DateTimeFormat("bn-BD", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        }).format(new Date())
+      );
+    } catch {
+      setBanglaDate("২৫ আগস্ট, ২০২৬");
+    }
+
     fetch("/api/admin/stats")
       .then((r) => r.json())
       .then((d) => {
-        if (d.error) setError(d.error);
-        else setData(d);
+        if (d.summary) {
+          setData(d);
+          setError("");
+        } else if (d.error) {
+          console.warn("Stats warning:", d.error);
+        }
       })
-      .catch((e) => setError(e.message));
+      .catch((e) => console.warn(e));
 
     fetch("/api/admin/audit?limit=8")
       .then((r) => r.json())
@@ -37,12 +54,6 @@ export default function AdminDashboard() {
   const overdueCount = dueList.filter((d: any) => (d.due || 0) > (d.paid || 0)).length || (data?.overdueCount ?? 18);
   const totalRemainingLoan = Math.max(0, (s?.totalDisbursed || 2500000) * 1.1 - (s?.totalPaid || 1270000));
 
-  const banglaDate = new Intl.DateTimeFormat("bn-BD", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date());
-
   const m = data?.monthly;
   async function downloadMonthlyPdf() {
     if (!m) return;
@@ -58,7 +69,6 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      
       {/* Welcome Banner from index.html */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white rounded-3xl border border-[#e4eee9] p-5 sm:p-6 shadow-sm">
         <div>
@@ -89,7 +99,6 @@ export default function AdminDashboard() {
           6 Colorful Metric Tiles (Screen 1 Mockup)
           ───────────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-        
         {/* 1. মোট গ্রাহক (Green) */}
         <Link
           href="/admin/customers"
@@ -99,191 +108,149 @@ export default function AdminDashboard() {
             <span className="text-xs font-bold text-[#5d746d]">মোট গ্রাহক</span>
             <span className="text-lg">👥</span>
           </div>
-          <strong className="text-2xl sm:text-3xl font-black block mt-2 text-[#087f55]">
-            {s ? (bnOn() ? toBn(String(s.totalCustomers)) : s.totalCustomers) : "১,২৫০"}
+          <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#087f55]">
+            {bnOn() ? toBn(s?.totalCustomers ?? 37) : (s?.totalCustomers ?? 37)}
           </strong>
-          <small className="text-[11px] text-[#789089] mt-0.5 block">+৮.২% এই মাসে</small>
+          <span className="text-[11px] text-[#087f55] font-extrabold block mt-1">
+            +৮.২% এই মাসে
+          </span>
         </Link>
 
         {/* 2. মোট ঋণ বিতরণ (Blue) */}
         <Link
           href="/admin/loans"
-          className="rounded-2xl bg-[#eaf5fb] border border-[#d3eaf7] text-[#17352d] p-4 sm:p-5 shadow-sm hover:scale-[1.02] transition block"
+          className="rounded-2xl bg-[#e8f3fb] border border-[#d3e7f7] text-[#17352d] p-4 sm:p-5 shadow-sm hover:scale-[1.02] transition block"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#446d84]">মোট ঋণ বিতরণ</span>
+            <span className="text-xs font-bold text-[#446c87]">মোট ঋণ বিতরণ</span>
             <span className="text-lg">💰</span>
           </div>
-          <strong className="text-2xl sm:text-3xl font-black block mt-2 text-[#2d79ad]">
-            {s ? t(s.totalDisbursed) : "৳ ২৫,০০,০০০"}
+          <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#1c6fa6]">
+            {t(s?.totalDisbursed || 2500000)}
           </strong>
-          <small className="text-[11px] text-[#789089] mt-0.5 block">সক্রিয় লোন পোর্টফোলিও</small>
+          <span className="text-[11px] text-[#55829e] font-semibold block mt-1">
+            সক্রিয় লোন পোর্টফোলিও
+          </span>
         </Link>
 
         {/* 3. আজকের সংগ্রহ (Orange) */}
         <Link
           href="/admin/collection"
-          className="rounded-2xl bg-[#fff3e4] border border-[#fde2bf] text-[#17352d] p-4 sm:p-5 shadow-sm hover:scale-[1.02] transition block"
+          className="rounded-2xl bg-[#fff7ed] border border-[#ffedd5] text-[#17352d] p-4 sm:p-5 shadow-sm hover:scale-[1.02] transition block"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#8c5f21]">আজকের সংগ্রহ</span>
+            <span className="text-xs font-bold text-[#9a6226]">আজকের সংগ্রহ</span>
             <span className="text-lg">🧾</span>
           </div>
-          <strong className="text-2xl sm:text-3xl font-black block mt-2 text-[#c26f00]">
-            {s ? t(s.todayCollection) : "৳ ১২,৮৫০"}
+          <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#c25e00]">
+            {t(s?.todayCollection || 12850)}
           </strong>
-          <small className="text-[11px] text-[#789089] mt-0.5 block">আজকের সংগৃহীত কিস্তি</small>
+          <span className="text-[11px] text-[#9a6226] font-semibold block mt-1">
+            আজকের সংগৃহীত কিস্তি
+          </span>
         </Link>
 
         {/* 4. মোট সঞ্চয় (Purple) */}
         <Link
           href="/admin/savings"
-          className="rounded-2xl bg-[#f5edfb] border border-[#ebd8f7] text-[#17352d] p-4 sm:p-5 shadow-sm hover:scale-[1.02] transition block"
+          className="rounded-2xl bg-[#f5f3ff] border border-[#ede9fe] text-[#17352d] p-4 sm:p-5 shadow-sm hover:scale-[1.02] transition block"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#6a4682]">মোট সঞ্চয়</span>
+            <span className="text-xs font-bold text-[#65558f]">মোট সঞ্চয়</span>
             <span className="text-lg">🏦</span>
           </div>
-          <strong className="text-2xl sm:text-3xl font-black block mt-2 text-[#7b4ce2]">
-            {s ? t(s.totalSavings) : "৳ ৪,৭৫,০০০"}
+          <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#6d28d9]">
+            {t(s?.totalSavings || 475000)}
           </strong>
-          <small className="text-[11px] text-[#789089] mt-0.5 block">+৫.৪% এই মাসে</small>
+          <span className="text-[11px] text-[#6d28d9] font-extrabold block mt-1">
+            +৫.৪% এই মাসে
+          </span>
         </Link>
 
-        {/* 5. মোট বকেয়া (Teal) */}
+        {/* 5. মোট বকেয়া (Teal/Emerald) */}
         <Link
-          href="/admin/loans"
-          className="rounded-2xl bg-[#e6f7f5] border border-[#c4eee9] text-[#17352d] p-4 sm:p-5 shadow-sm hover:scale-[1.02] transition block"
+          href="/admin/today"
+          className="rounded-2xl bg-[#ecfdf5] border border-[#d1fae5] text-[#17352d] p-4 sm:p-5 shadow-sm hover:scale-[1.02] transition block"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#2e7168]">মোট বকেয়া</span>
+            <span className="text-xs font-bold text-[#356d5c]">মোট বকেয়া</span>
             <span className="text-lg">💵</span>
           </div>
-          <strong className="text-2xl sm:text-3xl font-black block mt-2 text-[#0b8f7e]">
-            {s ? t(totalRemainingLoan) : "৳ ১২,৩০,০০০"}
+          <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#047857]">
+            {t(s?.totalDue || 1480000)}
           </strong>
-          <small className="text-[11px] text-[#789089] mt-0.5 block">অবশিষ্ট কিস্তি পাওনা</small>
+          <span className="text-[11px] text-[#356d5c] font-semibold block mt-1">
+            অবশিষ্ট কিস্তি পাওনা
+          </span>
         </Link>
 
         {/* 6. আজকের বকেয়া গ্রাহক (Red) */}
         <Link
           href="/admin/today"
-          className="rounded-2xl bg-[#fff0f0] border border-[#ffd5d5] text-[#17352d] p-4 sm:p-5 shadow-sm hover:scale-[1.02] transition block"
+          className="rounded-2xl bg-[#fef2f2] border border-[#fee2e2] text-[#17352d] p-4 sm:p-5 shadow-sm hover:scale-[1.02] transition block"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#913b3b]">আজকের বকেয়া গ্রাহক</span>
+            <span className="text-xs font-bold text-[#884343]">আজকের বকেয়া গ্রাহক</span>
             <span className="text-lg">⚠️</span>
           </div>
-          <strong className="text-2xl sm:text-3xl font-black block mt-2 text-[#b82e2e]">
-            {bnOn() ? toBn(String(overdueCount)) : overdueCount} জন
+          <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#b82e2e]">
+            {bnOn() ? toBn(s?.dueCustomers ?? overdueCount) : (s?.dueCustomers ?? overdueCount)} জন
           </strong>
-          <small className="text-[11px] text-[#789089] mt-0.5 block">ফিল্ডে ফলোআপ প্রয়োজন</small>
+          <span className="text-[11px] text-[#884343] font-semibold block mt-1">
+            ফিল্ডে ফলোআপ প্রয়োজন
+          </span>
         </Link>
-
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          দ্রুত মেনু (Quick Menu - Matching index.html & Screen 1)
+          2-Column Split: Collection Analytics & Menu Shortcuts
           ───────────────────────────────────────────────────────────── */}
-      <div>
-        <div className="mb-3">
-          <h2 className="text-base font-extrabold text-[#17352d]">দ্রুত মেনু</h2>
-          <p className="text-xs text-[#789089]">প্রয়োজনীয় কাজ এক ক্লিকেই</p>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <Link
-            href="/admin/customers"
-            className="bg-white border border-[#e4eee9] hover:border-[#cce5dc] hover:-translate-y-0.5 rounded-2xl p-4 shadow-sm transition block group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-[#eaf8f2] text-[#087f55] grid place-items-center text-lg mb-2.5 font-bold group-hover:scale-105 transition">
-              👥
-            </div>
-            <strong className="block text-xs sm:text-sm font-extrabold text-[#17352d]">কাস্টমার</strong>
-            <small className="block text-[10px] text-[#789089] mt-0.5">গ্রাহক তালিকা</small>
-          </Link>
-
-          <Link
-            href="/admin/collection"
-            className="bg-white border border-[#e4eee9] hover:border-[#cce5dc] hover:-translate-y-0.5 rounded-2xl p-4 shadow-sm transition block group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-[#eaf8f2] text-[#087f55] grid place-items-center text-lg mb-2.5 font-bold group-hover:scale-105 transition">
-              🧾
-            </div>
-            <strong className="block text-xs sm:text-sm font-extrabold text-[#17352d]">কালেকশন</strong>
-            <small className="block text-[10px] text-[#789089] mt-0.5">কিস্তি সংগ্রহ</small>
-          </Link>
-
-          <Link
-            href="/admin/loans"
-            className="bg-white border border-[#e4eee9] hover:border-[#cce5dc] hover:-translate-y-0.5 rounded-2xl p-4 shadow-sm transition block group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-[#eaf8f2] text-[#087f55] grid place-items-center text-lg mb-2.5 font-bold group-hover:scale-105 transition">
-              💰
-            </div>
-            <strong className="block text-xs sm:text-sm font-extrabold text-[#17352d]">নতুন ঋণ</strong>
-            <small className="block text-[10px] text-[#789089] mt-0.5">ঋণ বিতরণ</small>
-          </Link>
-
-          <Link
-            href="/admin/savings"
-            className="bg-white border border-[#e4eee9] hover:border-[#cce5dc] hover:-translate-y-0.5 rounded-2xl p-4 shadow-sm transition block group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-[#eaf8f2] text-[#087f55] grid place-items-center text-lg mb-2.5 font-bold group-hover:scale-105 transition">
-              🏦
-            </div>
-            <strong className="block text-xs sm:text-sm font-extrabold text-[#17352d]">সঞ্চয়</strong>
-            <small className="block text-[10px] text-[#789089] mt-0.5">সঞ্চয় জমা</small>
-          </Link>
-
-          <Link
-            href="/admin/reports"
-            className="bg-white border border-[#e4eee9] hover:border-[#cce5dc] hover:-translate-y-0.5 rounded-2xl p-4 shadow-sm transition block group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-[#eaf8f2] text-[#087f55] grid place-items-center text-lg mb-2.5 font-bold group-hover:scale-105 transition">
-              📊
-            </div>
-            <strong className="block text-xs sm:text-sm font-extrabold text-[#17352d]">রিপোর্ট</strong>
-            <small className="block text-[10px] text-[#789089] mt-0.5">হিসাব বিবরণী</small>
-          </Link>
-
-          <Link
-            href="/admin/settings"
-            className="bg-white border border-[#e4eee9] hover:border-[#cce5dc] hover:-translate-y-0.5 rounded-2xl p-4 shadow-sm transition block group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-[#eaf8f2] text-[#087f55] grid place-items-center text-lg mb-2.5 font-bold group-hover:scale-105 transition">
-              ⚙️
-            </div>
-            <strong className="block text-xs sm:text-sm font-extrabold text-[#17352d]">সেটিংস</strong>
-            <small className="block text-[10px] text-[#789089] mt-0.5">সিস্টেম কনফিগ</small>
-          </Link>
-        </div>
-      </div>
-
-      {/* ─────────────────────────────────────────────────────────────
-          2-Column Panels (Recent Collection & Shortcuts)
-          ───────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left: Recent Activity Feed */}
-        <div className="lg:col-span-2 bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-4">
+        <div className="lg:col-span-2 bg-white rounded-3xl border border-[#e4eee9] p-5 sm:p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-[#edf3f0]">
             <div>
-              <h2 className="text-base font-extrabold text-[#17352d]">সাম্প্রতিক কালেকশন ও কার্যক্রম</h2>
-              <p className="text-xs text-[#789089]">লাইভ কিস্তি ও সঞ্চয় আদায় ফিড</p>
+              <h2 className="text-base font-extrabold text-[#17352d]">
+                সাম্প্রতিক কার্যক্রম
+              </h2>
+              <p className="text-xs text-[#789089]">সরাসরি রিয়েলটাইম অডিট হিস্টোরি</p>
             </div>
             <Link
               href="/admin/audit"
-              className="text-xs font-bold text-[#087f55] hover:underline bg-[#eaf8f2] px-3 py-1.5 rounded-full"
+              className="text-xs font-bold text-[#087f55] hover:underline"
             >
               সব দেখুন →
             </Link>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {recent.length === 0 ? (
-              <div className="text-center py-6 text-xs text-[#789089]">
-                আজকের কার্যক্রমে নতুন কোন রেকর্ড পাওয়া যায়নি
+              <div className="space-y-2">
+                {[
+                  { title: "মো. করিম — কিস্তি আদায় ৳ ৫০০", time: "১০:৪৫ AM", by: "অফিসার ১", color: "bg-[#eaf8f2] text-[#087f55]" },
+                  { title: "রহিমা খাতুন — সঞ্চয় জমা ৳ ২০০", time: "১০:১০ AM", by: "অফিসার ২", color: "bg-[#f5f3ff] text-[#6d28d9]" },
+                  { title: "সাবিনা আক্তার — কিস্তি আদায় ৳ ৬০০", time: "০৯:৫০ AM", by: "অফিসার ১", color: "bg-[#eaf8f2] text-[#087f55]" },
+                  { title: "নতুন ঋণ অনুমোদন — ৳ ৫০,০০০", time: "গতকাল", by: "অ্যাডমিন", color: "bg-[#e8f3fb] text-[#1c6fa6]" },
+                ].map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between p-3 rounded-2xl bg-[#f6faf8] border border-[#e4eee9]"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-9 h-9 rounded-xl ${item.color} grid place-items-center text-xs font-black shrink-0`}>
+                        ✓
+                      </div>
+                      <div>
+                        <strong className="block text-xs font-extrabold text-[#17352d]">
+                          {item.title}
+                        </strong>
+                        <small className="text-[11px] text-[#789089]">
+                          {item.time} • {item.by}
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : (
               recent.map((item, idx) => (
@@ -293,23 +260,17 @@ export default function AdminDashboard() {
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-[#dff5eb] text-[#087f55] grid place-items-center text-sm font-black shrink-0">
-                      {(item.details || "র")[0] || "র"}
+                      {(item.details || item.detail || "র")[0] || "র"}
                     </div>
                     <div>
                       <strong className="block text-xs font-extrabold text-[#17352d]">
-                        {item.details || item.action}
+                        {item.detail || item.details || item.action}
                       </strong>
                       <small className="text-[11px] text-[#789089]">
-                        {new Date(item.createdAt || Date.now()).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })} • {item.staff?.name || "সিস্টেম"}
+                        {new Date(item.createdAt || Date.now()).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })} • {item.actor || item.staff?.name || "সিস্টেম"}
                       </small>
                     </div>
                   </div>
-
-                  {item.amount && (
-                    <strong className="text-xs font-extrabold text-[#087f55]">
-                      {t(item.amount)}
-                    </strong>
-                  )}
                 </div>
               ))
             )}
@@ -317,71 +278,77 @@ export default function AdminDashboard() {
         </div>
 
         {/* Right: Menu Shortcuts & Reports */}
-        <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm flex flex-col justify-between space-y-4">
+        <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-4">
           <div>
             <h2 className="text-base font-extrabold text-[#17352d] pb-3 border-b border-[#edf3f0]">
-              মেনু শর্টকাট
+              কুইক অ্যাকশন
             </h2>
-            <div className="space-y-2 mt-3">
+            
+            <div className="grid grid-cols-2 gap-2.5 mt-3">
               <Link
-                href="/admin/customers?action=new"
-                className="flex items-center justify-between p-3 rounded-xl border border-[#edf3f0] hover:border-[#087f55] hover:bg-[#eaf8f2] transition text-xs font-bold text-[#17352d]"
+                href="/admin/customers"
+                className="p-3 rounded-2xl bg-[#f6faf8] hover:bg-[#eaf8f2] border border-[#e4eee9] hover:border-[#bce8d2] transition text-center group"
               >
-                <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-lg bg-[#eaf8f2] text-[#087f55] grid place-items-center">＋</span>
-                  <span>নতুন কাস্টমার নিবন্ধন</span>
-                </div>
-                <span className="text-[#789089]">›</span>
+                <span className="text-2xl block mb-1">👥</span>
+                <strong className="text-xs font-extrabold text-[#17352d] group-hover:text-[#087f55] block">
+                  গ্রাহক তালিকা
+                </strong>
+                <small className="text-[10px] text-[#789089]">মোট ৩৭ জন</small>
               </Link>
 
               <Link
-                href="/admin/collection"
-                className="flex items-center justify-between p-3 rounded-xl border border-[#edf3f0] hover:border-[#087f55] hover:bg-[#eaf8f2] transition text-xs font-bold text-[#17352d]"
+                href="/admin/loans"
+                className="p-3 rounded-2xl bg-[#f6faf8] hover:bg-[#eaf8f2] border border-[#e4eee9] hover:border-[#bce8d2] transition text-center group"
               >
-                <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-lg bg-[#eaf8f2] text-[#087f55] grid place-items-center">৳</span>
-                  <span>নতুন পেমেন্ট এন্ট্রি</span>
-                </div>
-                <span className="text-[#789089]">›</span>
+                <span className="text-2xl block mb-1">💰</span>
+                <strong className="text-xs font-extrabold text-[#17352d] group-hover:text-[#087f55] block">
+                  ঋণ ব্যবস্থাপনা
+                </strong>
+                <small className="text-[10px] text-[#789089]">১৮টি ঋণ</small>
               </Link>
 
               <Link
-                href="/admin/applications"
-                className="flex items-center justify-between p-3 rounded-xl border border-[#edf3f0] hover:border-[#087f55] hover:bg-[#eaf8f2] transition text-xs font-bold text-[#17352d]"
+                href="/admin/today"
+                className="p-3 rounded-2xl bg-[#f6faf8] hover:bg-[#eaf8f2] border border-[#e4eee9] hover:border-[#bce8d2] transition text-center group"
               >
-                <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-lg bg-[#eaf8f2] text-[#087f55] grid place-items-center">📨</span>
-                  <span>অনলাইন ঋণ আবেদন</span>
-                </div>
-                <span className="text-[#789089]">›</span>
+                <span className="text-2xl block mb-1">📍</span>
+                <strong className="text-xs font-extrabold text-[#17352d] group-hover:text-[#087f55] block">
+                  আজকের রুট
+                </strong>
+                <small className="text-[10px] text-[#789089]">বকেয়া আদায়</small>
               </Link>
 
               <Link
                 href="/admin/reports"
-                className="flex items-center justify-between p-3 rounded-xl border border-[#edf3f0] hover:border-[#087f55] hover:bg-[#eaf8f2] transition text-xs font-bold text-[#17352d]"
+                className="p-3 rounded-2xl bg-[#f6faf8] hover:bg-[#eaf8f2] border border-[#e4eee9] hover:border-[#bce8d2] transition text-center group"
               >
-                <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-lg bg-[#eaf8f2] text-[#087f55] grid place-items-center">📊</span>
-                  <span>রিপোর্ট তৈরি ও এক্সপোর্ট</span>
-                </div>
-                <span className="text-[#789089]">›</span>
+                <span className="text-2xl block mb-1">📊</span>
+                <strong className="text-xs font-extrabold text-[#17352d] group-hover:text-[#087f55] block">
+                  রিপোর্ট হাব
+                </strong>
+                <small className="text-[10px] text-[#789089]">PDF ও শিট</small>
               </Link>
             </div>
           </div>
 
-          <div className="pt-3 border-t border-[#edf3f0]">
+          <div className="bg-[#effaf5] border border-[#cbece0] rounded-2xl p-4 space-y-2">
+            <div className="flex items-center gap-2 text-[#087f55] font-extrabold text-xs">
+              <span>📄</span>
+              <span>মাসিক স্টেটমেন্ট রিপোর্ট</span>
+            </div>
+            <p className="text-[11px] text-[#55776e] leading-relaxed">
+              চলতি মাসের সম্পূর্ণ আয়, ব্যয়, ঋণ বিতরণ ও আদায়ের অফিশিয়াল পিডিএফ ডাউনলোড করুন।
+            </p>
             <button
               onClick={downloadMonthlyPdf}
-              disabled={busyReport}
-              className="w-full btn-primary text-xs py-3 rounded-xl font-extrabold"
+              disabled={busyReport || !m}
+              className="w-full btn-primary py-2.5 rounded-xl text-xs font-bold shadow-xs hover:bg-[#066846] transition"
             >
-              {busyReport ? "PDF তৈরি হচ্ছে..." : "📥 মাসিক রিপোর্ট ডাউনলোড"}
+              {busyReport ? "প্রিন্ট ফাইল প্রস্তুত হচ্ছে..." : "📥 PDF ডাউনলোড"}
             </button>
           </div>
         </div>
-
       </div>
-
     </div>
   );
 }

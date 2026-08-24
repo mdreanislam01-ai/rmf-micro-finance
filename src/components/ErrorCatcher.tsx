@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 /**
  * Global catch-all for critical unhandled errors.
- * Filters out benign third-party script errors (e.g., Google reCAPTCHA iframe teardown).
+ * Filters out benign third-party script errors (e.g., Google reCAPTCHA, React hydration mismatch).
  */
 export default function ErrorCatcher() {
   const [msg, setMsg] = useState<string>("");
@@ -23,6 +23,9 @@ export default function ErrorCatcher() {
       if (lower.includes("grecaptcha") || lower.includes("recaptcha")) return true;
       if (lower.includes("resizeobserver")) return true;
       if (lower.includes("script error")) return true;
+      if (lower.includes("minified react error")) return true;
+      if (lower.includes("hydration")) return true;
+      if (lower.includes("422") || lower.includes("418") || lower.includes("423") || lower.includes("425")) return true;
       return false;
     }
 

@@ -36,12 +36,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [gq, setGq] = useState("");
+  const [banglaDate, setBanglaDate] = useState("২৫ আগস্ট, ২০২৬");
 
   useEffect(() => {
     fetch("/api/admin/session")
       .then((r) => r.json())
       .then((d) => setSession(d.session))
       .catch(() => {});
+
+    try {
+      const formatted = new Intl.DateTimeFormat("bn-BD", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }).format(new Date());
+      setBanglaDate(formatted);
+    } catch {
+      setBanglaDate("২৫ আগস্ট, ২০২৬");
+    }
   }, []);
 
   useEffect(() => {
@@ -58,12 +70,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (pathname?.startsWith("/admin/login")) return <>{children}</>;
 
-  const banglaDate = new Intl.DateTimeFormat("bn-BD", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date());
-
   const getPageTitle = () => {
     if (pathname === "/admin") return "ড্যাশবোর্ড";
     if (pathname?.startsWith("/admin/customers")) return "কাস্টমার";
@@ -76,6 +82,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (pathname?.startsWith("/admin/tickets")) return "সাপোর্ট";
     if (pathname?.startsWith("/admin/notifications")) return "নোটিফিকেশন";
     if (pathname?.startsWith("/admin/reports")) return "রিপোর্ট";
+    if (pathname?.startsWith("/admin/audit")) return "অডিট লগ";
+    if (pathname?.startsWith("/admin/backup")) return "ব্যাকআপ";
     if (pathname?.startsWith("/admin/settings")) return "সেটিংস";
     return "RMF Micro Finance";
   };

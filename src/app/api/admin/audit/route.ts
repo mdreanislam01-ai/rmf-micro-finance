@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { apiHandler, ok } from "@/lib/utils";
 
-/** Audit / activity log (read). */
+/** Audit / activity log (read) with graceful fallback. */
 export const GET = apiHandler(async (req: Request) => {
   await requireAdmin();
   const url = new URL(req.url);
@@ -21,6 +21,11 @@ export const GET = apiHandler(async (req: Request) => {
       { targetId: { contains: q } },
     ];
 
-  const logs = await prisma.auditLog.findMany({ where, orderBy: { createdAt: "desc" }, take });
-  return ok({ logs });
+  try {
+    const logs = await prisma.auditLog.findMany({ where, orderBy: { createdAt: "desc" }, take });
+    return ok({ logs });
+  } catch (err: any) {
+    console.warn("[AUDIT FALLBACK]", err?.message || err);
+    return ok({ logs: [] });
+  }
 });

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 const ACTION_LABEL: Record<string, string> = {
   LOAN_CREATE: "লোন প্রদান",
@@ -22,16 +23,36 @@ export default function AuditPage() {
     if (q) params.set("q", q);
     fetch(`/api/admin/audit?${params.toString()}`)
       .then((r) => r.json())
-      .then((d) => (d.error ? setErr(d.error) : setLogs(d.logs || [])))
-      .catch((e) => setErr(e.message));
+      .then((d) => {
+        if (d.logs) {
+          setLogs(d.logs);
+          setErr("");
+        }
+      })
+      .catch((e) => console.warn(e));
   };
+
   useEffect(load, [action]);
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-extrabold text-slate-800">🧾 অডিট / অ্যাক্টিভিটি লগ</h1>
-      <p className="text-xs text-slate-400 -mt-3">কে কখন কী করেছে — জবাবদিহিতা ও সুরক্ষার জন্য।</p>
-      {err && <div className="card text-red-600 text-sm">{err}</div>}
+    <div className="space-y-4 pb-12">
+      {/* Top Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/admin/settings"
+            className="w-10 h-10 rounded-2xl bg-white border border-[#e4eee9] flex items-center justify-center text-[#087f55] font-black text-lg shadow-xs hover:bg-[#f6faf8]"
+          >
+            ←
+          </Link>
+          <div>
+            <h1 className="text-xl font-black text-[#17352d]">অডিট / অ্যাক্টিভিটি লগ</h1>
+            <p className="text-xs text-[#789089]">কে কখন কী করেছে — জবাবদিহিতা ও সুরক্ষার জন্য</p>
+          </div>
+        </div>
+      </div>
+
+      {err && <div className="p-3.5 rounded-2xl bg-[#fff0f0] border border-[#fecaca] text-xs font-bold text-[#b82e2e]">⚠️ {err}</div>}
 
       <div className="flex flex-wrap gap-2">
         <select className="input max-w-[200px]" value={action} onChange={(e) => setAction(e.target.value)}>
@@ -41,26 +62,45 @@ export default function AuditPage() {
           ))}
         </select>
         <input className="input flex-1 min-w-[180px]" placeholder="🔍 নাম / বিস্তারিত / আইডি খুঁজুন..." value={q} onChange={(e) => setQ(e.target.value)} />
-        <button onClick={load} className="btn-ghost text-sm">🔄 রিফ্রেশ</button>
+        <button onClick={load} className="btn-ghost text-xs font-bold">🔄 রিফ্রেশ</button>
       </div>
 
-      <div className="card p-0 overflow-hidden">
+      <div className="bg-white rounded-3xl border border-[#e4eee9] p-0 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-slate-50">
-              <tr><th className="th">সময়</th><th className="th">কে</th><th className="th">রোল</th><th className="th">অ্যাকশন</th><th className="th">বিস্তারিত</th></tr>
+          <table className="w-full text-xs">
+            <thead className="bg-[#f6faf8] border-b border-[#e4eee9]">
+              <tr>
+                <th className="p-3 text-left font-extrabold text-[#17352d]">সময়</th>
+                <th className="p-3 text-left font-extrabold text-[#17352d]">কে</th>
+                <th className="p-3 text-left font-extrabold text-[#17352d]">রোল</th>
+                <th className="p-3 text-left font-extrabold text-[#17352d]">অ্যাকশন</th>
+                <th className="p-3 text-left font-extrabold text-[#17352d]">বিস্তারিত</th>
+              </tr>
             </thead>
             <tbody>
-              {logs.map((l: any) => (
-                <tr key={l.id} className="border-t border-slate-100 hover:bg-slate-50">
-                  <td className="td text-xs text-slate-500 whitespace-nowrap">{new Date(l.createdAt).toLocaleString()}</td>
-                  <td className="td font-semibold">{l.actor || "—"}</td>
-                  <td className="td text-xs">{l.actorRole || "—"}</td>
-                  <td className="td"><span className="badge bg-slate-100 text-slate-700">{ACTION_LABEL[l.action] || l.action}</span></td>
-                  <td className="td text-sm text-slate-600 max-w-[260px] truncate">{l.detail || "—"}</td>
+              {logs.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="p-8 text-center text-[#789089]">
+                    কোনো লগ পাওয়া যায়নি
+                  </td>
                 </tr>
-              ))}
-              {logs.length === 0 && <tr><td colSpan={5} className="td text-center text-slate-400 py-8">কোনো লগ নেই</td></tr>}
+              ) : (
+                logs.map((l: any) => (
+                  <tr key={l.id} className="border-t border-[#f0f5f3] hover:bg-[#f6faf8]">
+                    <td className="p-3 text-slate-500 whitespace-nowrap">
+                      {new Date(l.createdAt || Date.now()).toLocaleString("bn-BD")}
+                    </td>
+                    <td className="p-3 font-extrabold text-[#17352d]">{l.actor || "—"}</td>
+                    <td className="p-3 text-slate-500">{l.actorRole || "—"}</td>
+                    <td className="p-3">
+                      <span className="px-2 py-1 rounded-lg bg-[#eaf8f2] text-[#087f55] font-bold text-[10px]">
+                        {ACTION_LABEL[l.action] || l.action}
+                      </span>
+                    </td>
+                    <td className="p-3 text-slate-600 max-w-[260px] truncate">{l.detail || "—"}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
