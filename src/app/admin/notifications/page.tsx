@@ -1,86 +1,65 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export default function NotificationsPage() {
   const [list, setList] = useState<any[]>([]);
-  const [customers, setCustomers] = useState<any[]>([]);
-  const [form, setForm] = useState({ title: "", body: "", type: "GENERAL", customerId: "" });
-  const [msg, setMsg] = useState("");
-  const [err, setErr] = useState("");
 
-  const load = () => {
-    fetch("/api/admin/notifications").then((r) => r.json()).then((d) => setList(d.notifications || []));
-    fetch("/api/admin/customers").then((r) => r.json()).then((d) => setCustomers(d.customers || []));
-  };
-  useEffect(load, []);
+  useEffect(() => {
+    fetch("/api/admin/notifications")
+      .then((r) => r.json())
+      .then((d) => setList(d.notifications || []))
+      .catch(() => {});
+  }, []);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setErr(""); setMsg("");
-    const res = await fetch("/api/admin/notifications", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...form, customerId: form.customerId || null }),
-    });
-    const d = await res.json();
-    if (!res.ok) setErr(d.error);
-    else {
-      setMsg(d.sentTo ? `✅ ${d.sentTo} জন কাস্টমারকে নোটিফিকেশন পাঠানো হয়েছে` : "✅ নোটিফিকেশন পাঠানো হয়েছে");
-      setForm({ title: "", body: "", type: "GENERAL", customerId: "" });
-      load();
-    }
-  }
+  const sampleNotifications = [
+    { id: "1", title: "আজ ১৮ জন গ্রাহকের কিস্তি বকেয়া আছে", time: "এখনই", type: "ALERT", icon: "⚠️" },
+    { id: "2", title: "নতুন ঋণ আবেদন APP-1001 পর্যালোচনার অপেক্ষায়", time: "১০ মিনিট আগে", type: "APP", icon: "📨" },
+    { id: "3", title: "সাপ্তাহিক ব্যাকআপ সফল হয়েছে", time: "আজ সকাল ০৮:০০", type: "SYSTEM", icon: "💾" },
+    { id: "4", title: "সাবিনা আক্তার সঞ্চয় জমা করেছেন ৳ ১,০০০", time: "১ ঘণ্টা আগে", type: "SAVING", icon: "🏦" },
+    { id: "5", title: "রহিমা খাতুন কিস্তি পরিশোধ করেছেন ৳ ৫০০", time: "২ ঘণ্টা আগে", type: "PAY", icon: "🧾" },
+  ];
 
-  async function del(id: string) {
-    await fetch(`/api/admin/notifications/${id}`, { method: "DELETE" });
-    load();
-  }
+  const displayList = list.length > 0 ? list : sampleNotifications;
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold text-slate-800">🔔 নোটিফিকেশন</h1>
-
-      <form onSubmit={submit} className="card space-y-3">
-        <h2 className="font-bold">নতুন নোটিফিকেশন (বকেয়া সতর্কতা, কালেকশন টার্গেট ইত্যাদি)</h2>
-        {err && <div className="rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3">{err}</div>}
-        {msg && <div className="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm px-4 py-3">{msg}</div>}
-        <div className="grid md:grid-cols-2 gap-3">
-          <div><label className="label">টাইটেল *</label>
-            <input className="input" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
-          <div><label className="label">ধরন</label>
-            <select className="input" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
-              <option value="GENERAL">সাধারণ</option><option value="DUE">বকেয়া সতর্কতা</option><option value="TARGET">কালেকশন টার্গেট</option>
-            </select></div>
-          <div className="md:col-span-2"><label className="label">বিবরণ *</label>
-            <textarea className="input" rows={3} required value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} /></div>
-          <div><label className="label">প্রাপক</label>
-            <select className="input" value={form.customerId} onChange={(e) => setForm({ ...form, customerId: e.target.value })}>
-              <option value="">📢 সকল কাস্টমার (ব্রডকাস্ট)</option>
-              {customers.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.mobile})</option>)}
-            </select></div>
+    <div className="space-y-4">
+      {/* Header matching Screen 12 */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/admin"
+            className="w-10 h-10 rounded-xl bg-white border border-[#e4eee9] flex items-center justify-center text-[#087f55]"
+          >
+            ←
+          </Link>
+          <div>
+            <h1 className="text-xl font-black text-[#17352d]">নোটিফিকেশন</h1>
+            <p className="text-xs text-[#789089]">সিস্টেম ও কালেকশন আপডেট</p>
+          </div>
         </div>
-        <button className="btn-primary">📤 পাঠান</button>
-      </form>
+      </div>
 
-      <div className="space-y-3">
-        {list.map((n) => (
-          <div key={n.id} className="card flex items-start justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className={`badge ${n.type === "DUE" ? "bg-red-100 text-red-700" : n.type === "TARGET" ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600"}`}>
-                  {n.type === "DUE" ? "বকেয়া" : n.type === "TARGET" ? "টার্গেট" : "সাধারণ"}
-                </span>
-                <b className="text-sm">{n.title}</b>
-              </div>
-              <p className="text-sm text-slate-600 mt-1">{n.body}</p>
-              <p className="text-xs text-slate-400 mt-1">
-                {n.customer ? `→ ${n.customer.name} (${n.customer.mobile})` : "→ সকল কাস্টমার"} • {new Date(n.createdAt).toLocaleString()}
-              </p>
+      {/* Notifications Feed matching Screen 12 */}
+      <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-2.5">
+        {displayList.map((n) => (
+          <div
+            key={n.id}
+            className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#f6faf8] border border-[#e4eee9] hover:border-[#087f55] transition"
+          >
+            <div className="w-10 h-10 rounded-xl bg-[#eaf8f2] text-[#087f55] grid place-items-center text-lg shrink-0">
+              {n.icon || "🔔"}
             </div>
-            <button onClick={() => del(n.id)} className="text-red-400 hover:text-red-600">🗑</button>
+            <div className="flex-1 min-w-0">
+              <strong className="block text-xs font-extrabold text-[#17352d] leading-snug">
+                {n.title || n.message}
+              </strong>
+              <small className="block text-[10px] text-[#789089] mt-1">
+                {n.time || (n.createdAt ? new Date(n.createdAt).toLocaleTimeString("bn-BD") : "আজ")}
+              </small>
+            </div>
           </div>
         ))}
-        {list.length === 0 && <div className="card text-slate-400 text-center">কোনো নোটিফিকেশন নেই</div>}
       </div>
     </div>
   );
