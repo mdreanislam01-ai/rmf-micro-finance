@@ -134,7 +134,7 @@ export default function CustomerLoginClient({
   // ─────────────────────────────────────────────
   // 2. Direct SMS OTP Login
   // ─────────────────────────────────────────────
-  const handleSendLoginOTP = async (e: React.FormEvent) => {
+    const handleSendLoginOTP = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMsg(null);
 
@@ -147,6 +147,25 @@ export default function CustomerLoginClient({
     setLoading(true);
 
     try {
+      // 1. Try SMS Gateway first
+      const res = await fetch("/api/auth/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mobile, purpose: "LOGIN" }),
+      });
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        setOtpLoginSent(true);
+        setStatusMsg({
+          text: "আপনার মোবাইলে ৬ সংখ্যার OTP কোড পাঠানো হয়েছে!",
+          isError: false,
+        });
+        setLoading(false);
+        return;
+      }
+
+      // 2. Fallback to Firebase Phone Auth
       const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
       const auth = getAuth(app);
 
@@ -181,7 +200,7 @@ export default function CustomerLoginClient({
         err?.message?.includes("operation-not-allowed") ||
         err?.message?.includes("region enabled")
       ) {
-        errMsg = "⚠️ Firebase-এ ক্যারিয়ার SMS অথবা API Key প্রক্রিয়াকরণ চলছে। আপনি নিচের '← পাসওয়ার্ড / পিন দিয়ে লগইন করুন' চেপে সরাসরি তাৎক্ষণিক লগইন করতে পারেন।";
+        errMsg = "⚠️ SMS গেটওয়ে অথবা পিন দিয়ে লগইন করুন। আপনি নিচের '← পাসওয়ার্ড / পিন দিয়ে লগইন করুন' চেপে সরাসরি তাৎক্ষণিক লগইন করতে পারেন।";
       } else if (err?.code === "auth/invalid-phone-number") {
         errMsg = "মোবাইল নম্বরটি সঠিক নয়";
       } else if (err?.code === "auth/too-many-requests") {
@@ -195,41 +214,55 @@ export default function CustomerLoginClient({
     }
   };
 
-  const handleVerifyLoginOTP = async (e: React.FormEvent) => {
+    const handleVerifyLoginOTP = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMsg(null);
 
-    if (!otpLoginCode || otpLoginCode.trim().length < 6) {
-      setStatusMsg({ text: "৬ সংখ্যার OTP কোডটি লিখুন", isError: true });
-      return;
-    }
-
-    if (!otpConfirmationResult) {
-      setStatusMsg({ text: "আগে OTP কোড পাঠান", isError: true });
+    if (!otpLoginCode || otpLoginCode.trim().length < 4) {
+      setStatusMsg({ text: "সঠিক OTP কোড লিখুন", isError: true });
       return;
     }
 
     setLoading(true);
 
     try {
-      await otpConfirmationResult.confirm(otpLoginCode.trim());
-
-      const res = await fetch("/api/auth/customer/otp-login", {
+      // 1. Try SMS Gateway verify endpoint
+      const res = await fetch("/api/auth/otp/verify-login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mobile: mobile.trim() }),
+        body: JSON.stringify({ mobile, code: otpLoginCode.trim() }),
       });
-
       const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || "লগইন সম্পন্ন করা যায়নি");
+
+      if (res.ok && data.success) {
+        setStatusMsg({ text: `স্বাগতম ${data.name || "গ্রাহক"}! প্রবেশ করা হচ্ছে...`, isError: false });
+        setTimeout(() => {
+          router.push(next || "/customer");
+          router.refresh();
+        }, 500);
+        return;
       }
 
-      setStatusMsg({ text: "লগইন সফল হয়েছে! ড্যাশবোর্ডে প্রবেশ করা হচ্ছে...", isError: false });
-      setTimeout(() => {
-        router.push(next || "/customer");
-        router.refresh();
-      }, 500);
+      // 2. If Firebase confirmation result exists, verify Firebase
+      if (otpConfirmationResult) {
+        await otpConfirmationResult.confirm(otpLoginCode.trim());
+        const fbRes = await fetch("/api/auth/customer/otp-login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mobile }),
+        });
+        const fbData = await fbRes.json();
+        if (!fbRes.ok) throw new Error(fbData.error || "লগইন ব্যর্থ হয়েছে");
+
+        setStatusMsg({ text: "লগইন সফল হয়েছে!", isError: false });
+        setTimeout(() => {
+          router.push(next || "/customer");
+          router.refresh();
+        }, 500);
+        return;
+      }
+
+      throw new Error(data.error || "ভুল OTP কোড! আবার চেষ্টা করুন।");
     } catch (err: any) {
       console.error(err);
       setStatusMsg({ text: err?.message || "ভুল OTP কোড! আবার চেষ্টা করুন।", isError: true });
@@ -241,7 +274,7 @@ export default function CustomerLoginClient({
   // ─────────────────────────────────────────────
   // 3. Registration - Step 1: Send SMS OTP
   // ─────────────────────────────────────────────
-  const handleSendRegOTP = async (e: React.FormEvent) => {
+    const handleSendRegOTP = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMsg(null);
 
@@ -269,6 +302,25 @@ export default function CustomerLoginClient({
     setLoading(true);
 
     try {
+      // 1. Try SMS Gateway first
+      const res = await fetch("/api/auth/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mobile: regMobile, purpose: "REGISTER" }),
+      });
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        setRegOtpSent(true);
+        setStatusMsg({
+          text: "আপনার মোবাইল নম্বরে ৬ সংখ্যার OTP পাঠানো হয়েছে!",
+          isError: false,
+        });
+        setLoading(false);
+        return;
+      }
+
+      // 2. Fallback to Firebase
       const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
       const auth = getAuth(app);
 
@@ -288,14 +340,20 @@ export default function CustomerLoginClient({
       setRegConfirmationResult(result);
       setRegOtpSent(true);
       setStatusMsg({
-        text: "আপনার মোবাইল নম্বরে ৬ ডিজিটের OTP পাঠানো হয়েছে!",
+        text: "আপনার মোবাইল নম্বরে ৬ সংখ্যার OTP পাঠানো হয়েছে!",
         isError: false,
       });
     } catch (err: any) {
       console.error("SMS OTP Error:", err);
       let errMsg = err?.message || "OTP পাঠানো যায়নি";
-      if (err?.code === "auth/billing-not-enabled" || err?.message?.includes("billing-not-enabled") || err?.code === "auth/operation-not-allowed" || err?.message?.includes("region enabled") || err?.message?.includes("auth/operation-not-allowed")) {
-        errMsg = "⚠️ Firebase ফ্রি প্ল্যানে সরাসরি ক্যারিয়ার SMS-এ বিলিং সীমাবদ্ধতা থাকে। অনুগ্রহ করে নিচের '⚡ সরাসরি পিন দিয়ে একাউন্ট খুলুন' বোতামে চাপুন — কোনো OTP ছাড়াই তাৎক্ষণিক একাউন্ট চালু হয়ে যাবে!";
+      if (
+        err?.code === "auth/billing-not-enabled" ||
+        err?.message?.includes("billing-not-enabled") ||
+        err?.code === "auth/operation-not-allowed" ||
+        err?.message?.includes("region enabled") ||
+        err?.message?.includes("auth/operation-not-allowed")
+      ) {
+        errMsg = "⚠️ SMS গেটওয়ে দিয়ে অথবা নিচের '⚡ সরাসরি পিন দিয়ে একাউন্ট খুলুন' বোতামে চাপ দিয়ে তাৎক্ষণিক একাউন্ট খুলুন!";
       } else if (err?.code === "auth/invalid-phone-number") {
         errMsg = "মোবাইল নম্বরটি সঠিক নয়";
       } else if (err?.code === "auth/too-many-requests") {
@@ -373,51 +431,74 @@ export default function CustomerLoginClient({
     }
   };
 
-  const handleVerifyRegOTP = async (e: React.FormEvent) => {
+    const handleVerifyRegOTP = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMsg(null);
 
-    if (!regOtpCode || regOtpCode.trim().length < 6) {
-      setStatusMsg({ text: "৬ ডিজিটের OTP কোড লিখুন", isError: true });
-      return;
-    }
-
-    if (!regConfirmationResult) {
-      setStatusMsg({ text: "আগে OTP কোড পাঠান", isError: true });
+    if (!regOtpCode || regOtpCode.trim().length < 4) {
+      setStatusMsg({ text: "সঠিক OTP কোড লিখুন", isError: true });
       return;
     }
 
     setLoading(true);
 
     try {
-      await regConfirmationResult.confirm(regOtpCode.trim());
-
-      const res = await fetch("/api/auth/customer/register", {
+      // 1. Try SMS Gateway verify endpoint
+      const res = await fetch("/api/auth/otp/verify-register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: regName.trim(),
           mobile: regMobile.trim(),
-          email: regEmail.trim() || undefined,
+          code: regOtpCode.trim(),
           pin: regPin.trim(),
+          email: regEmail.trim() || undefined,
           address: regAddress.trim() || undefined,
         }),
       });
-
       const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || "একাউন্ট তৈরি করা যায়নি");
+
+      if (res.ok && data.success) {
+        setStatusMsg({
+          text: `স্বাগতম ${data.name || regName}! আপনার একাউন্ট সফলভাবে তৈরি হয়েছে...`,
+          isError: false,
+        });
+        setTimeout(() => {
+          router.push(next || "/customer");
+          router.refresh();
+        }, 1000);
+        return;
       }
 
-      setStatusMsg({
-        text: `স্বাগতম ${data.name || regName}! আপনার একাউন্ট সফলভাবে তৈরি হয়েছে...`,
-        isError: false,
-      });
+      // 2. Try Firebase confirm if available
+      if (regConfirmationResult) {
+        await regConfirmationResult.confirm(regOtpCode.trim());
+        const fbRes = await fetch("/api/auth/customer/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: regName.trim(),
+            mobile: regMobile.trim(),
+            email: regEmail.trim() || undefined,
+            pin: regPin.trim(),
+            address: regAddress.trim() || undefined,
+          }),
+        });
+        const fbData = await fbRes.json();
+        if (!fbRes.ok || !fbData.success) throw new Error(fbData.message || "একাউন্ট তৈরি করা যায়নি");
 
-      setTimeout(() => {
-        router.push(next || "/customer");
-        router.refresh();
-      }, 1000);
+        setStatusMsg({
+          text: `স্বাগতম ${fbData.name || regName}! আপনার একাউন্ট সফলভাবে তৈরি হয়েছে...`,
+          isError: false,
+        });
+        setTimeout(() => {
+          router.push(next || "/customer");
+          router.refresh();
+        }, 1000);
+        return;
+      }
+
+      throw new Error(data.error || "ভুল OTP কোড! আবার চেষ্টা করুন।");
     } catch (err: any) {
       console.error(err);
       setStatusMsg({

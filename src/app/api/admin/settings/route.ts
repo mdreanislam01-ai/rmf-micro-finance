@@ -18,6 +18,9 @@ const KEYS = [
   "nagad_qr",
   "penalty_rate",
   "grace_days",
+  "sms_gateway_url",
+  "sms_gateway_api_key",
+  "sms_gateway_enabled",
 ];
 
 /** Get all settings */
@@ -29,7 +32,7 @@ export const GET = apiHandler(async () => {
   return ok({ settings });
 });
 
-/** Update settings (About page content, company info, daily target ...) */
+/** Update settings */
 export const PUT = apiHandler(async (req: Request) => {
   const session = await requireAdmin();
   if (session.role !== "ADMIN") throw new ApiError(403, "শুধুমাত্র এডমিন সেটিংস পরিবর্তন করতে পারবে");

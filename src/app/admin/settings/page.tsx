@@ -13,6 +13,14 @@ export default function SettingsPage() {
     email: "admin@rmfbd.online",
     address: "ঢাকা, বাংলাদেশ",
   });
+  const [smsGateway, setSmsGateway] = useState({
+    url: "",
+    apiKey: "",
+    enabled: "true",
+  });
+  const [testPhone, setTestPhone] = useState("");
+  const [testMsg, setTestMsg] = useState("");
+  const [testing, setTesting] = useState(false);
   const [msg, setMsg] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -21,6 +29,15 @@ export default function SettingsPage() {
     fetch("/api/public/about").then((r) => r.json()).then((d) => {
       if (d.about) setInfo(d.about);
     }).catch(() => {});
+    fetch("/api/admin/settings").then((r) => r.json()).then((d) => {
+      if (d.settings) {
+        setSmsGateway({
+          url: d.settings.sms_gateway_url || "",
+          apiKey: d.settings.sms_gateway_api_key || "",
+          enabled: d.settings.sms_gateway_enabled || "true",
+        });
+      }
+    }).catch(() => {});
   }, []);
 
   async function saveSettings(e: React.FormEvent) {
@@ -28,15 +45,48 @@ export default function SettingsPage() {
     setSaving(true);
     try {
       const res = await fetch("/api/admin/settings", {
-        method: "POST",
+        method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ about: info }),
+        body: JSON.stringify({
+          company_name: info.companyName,
+          about_title: info.title,
+          company_phone: info.phone,
+          company_email: info.email,
+          company_address: info.address,
+          sms_gateway_url: smsGateway.url,
+          sms_gateway_api_key: smsGateway.apiKey,
+          sms_gateway_enabled: smsGateway.enabled,
+        }),
       });
-      if (res.ok) setMsg("✅ সেটিংস সংরক্ষিত হয়েছে");
+      if (res.ok) setMsg("✅ সেটিংস সফলভাবে সংরক্ষিত হয়েছে");
+      else setMsg("⚠️ সংরক্ষণ করা যায়নি");
     } catch {
       setMsg("⚠️ সংরক্ষণ করা যায়নি");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleTestSms(e: React.FormEvent) {
+    e.preventDefault();
+    setTesting(true);
+    setTestMsg("");
+    try {
+      const res = await fetch("/api/admin/sms-gateway/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: testPhone }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setTestMsg("✅ " + data.message);
+      } else {
+        setTestMsg("⚠️ " + (data.error || "SMS পাঠানো ব্যর্থ হয়েছে"));
+      }
+    } catch (e: any) {
+      setTestMsg("⚠️ টেস্ট ব্যর্থ: " + e.message);
+    } finally {
+      setTesting(false);
     }
   }
 
@@ -70,6 +120,87 @@ export default function SettingsPage() {
         </div>
       )}
 
+      {/* Free Self-Hosted SMS Gateway Card */}
+      <div className="bg-white rounded-3xl border border-[#bce8d2] p-5 shadow-sm space-y-4">
+        <div className="flex items-center gap-3 pb-3 border-b border-[#edf3f0]">
+          <div className="w-10 h-10 rounded-2xl bg-[#eaf8f2] text-[#087f55] grid place-items-center text-xl font-bold">
+            📱
+          </div>
+          <div>
+            <h2 className="text-sm font-black text-[#17352d]">ফ্রি Android SMS Gateway কনফিগারেশন</h2>
+            <p className="text-[11px] text-[#087f55] font-semibold">
+              আপনার অ্যান্ড্রয়েড ফোনের মাধ্যমে ১০০% ফ্রি SMS ও OTP পাঠানো
+            </p>
+          </div>
+        </div>
+
+        <form onSubmit={saveSettings} className="space-y-3">
+          <div>
+            <label className="block text-xs font-bold text-[#17352d] mb-1">
+              Gateway Server URL (HTTP/HTTPS)
+            </label>
+            <input
+              type="text"
+              value={smsGateway.url}
+              onChange={(e) => setSmsGateway({ ...smsGateway, url: e.target.value })}
+              placeholder="যেমন: https://sms.yourdomain.com অথবা http://192.168.1.100:8080"
+              className="input font-mono text-xs"
+            />
+            <small className="text-[10px] text-[#789089] block mt-1">
+              আপনার ফোনে SMS Gateway অ্যাপ চালু করে প্রাপ্ত Server URL দিন (যেমন: Cloudflare tunnel, ngrok বা কাস্টম ডোমেন)।
+            </small>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-[#17352d] mb-1">
+              X-API-Key (অ্যাপে প্রদর্শিত এপিআই কি)
+            </label>
+            <input
+              type="password"
+              value={smsGateway.apiKey}
+              onChange={(e) => setSmsGateway({ ...smsGateway, apiKey: e.target.value })}
+              placeholder="আপনার SMS Gateway API Key"
+              className="input font-mono text-xs"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="btn-primary w-full py-2.5 rounded-xl text-xs font-bold"
+          >
+            {saving ? "সংরক্ষণ হচ্ছে..." : "✓ SMS Gateway সেটিংস সেভ করুন"}
+          </button>
+        </form>
+
+        {/* Live Test SMS Tool */}
+        <div className="pt-3 border-t border-[#edf3f0]">
+          <h3 className="text-xs font-black text-[#17352d] mb-2">গেটোয়ে সংযোগ পরীক্ষা (Test SMS)</h3>
+          <form onSubmit={handleTestSms} className="flex gap-2">
+            <input
+              type="tel"
+              value={testPhone}
+              onChange={(e) => setTestPhone(e.target.value)}
+              placeholder="01XXXXXXXXX"
+              required
+              className="input flex-1 text-xs"
+            />
+            <button
+              type="submit"
+              disabled={testing || !smsGateway.url}
+              className="px-4 py-2 rounded-xl bg-[#17352d] hover:bg-[#0f241f] text-white text-xs font-bold disabled:opacity-50 transition"
+            >
+              {testing ? "পাঠানো হচ্ছে..." : "📨 টেস্ট পাঠান"}
+            </button>
+          </form>
+          {testMsg && (
+            <p className="text-xs font-bold mt-2 text-[#087f55] bg-[#eaf8f2] p-2 rounded-xl border border-[#bce8d2]">
+              {testMsg}
+            </p>
+          )}
+        </div>
+      </div>
+
       {/* Settings Navigation Menu matching Screen 14 */}
       <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-2">
         <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#f6faf8] border border-[#e4eee9]">
@@ -77,7 +208,9 @@ export default function SettingsPage() {
             <span className="text-xl">👤</span>
             <div>
               <strong className="block text-xs font-extrabold text-[#17352d]">প্রোফাইল সেটিংস</strong>
-              <small className="text-[10px] text-[#789089]">{session?.name || "অ্যাডমিন"} ({session?.email || "admin@rmfbd.online"})</small>
+              <small className="text-[10px] text-[#789089]">
+                {session?.name || "অ্যাডমিন"} ({session?.email || "admin@rmfbd.online"})
+              </small>
             </div>
           </div>
           <span className="text-sm text-[#789089]">›</span>
