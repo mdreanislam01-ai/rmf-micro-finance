@@ -29,13 +29,13 @@ export default function AdminLoginClient({
   next?: string;
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"login" | "register">("login");
+  const [view, setView] = useState<"login" | "register">("login");
 
-  // Login State
-  const [email, setEmail] = useState("");
+  // 1. Login State
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
 
-  // Officer Registration State
+  // 2. Officer Registration State
   const [name, setName] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -82,7 +82,7 @@ export default function AdminLoginClient({
     return clean;
   };
 
-  // 1. Handle Admin / Officer Login
+  // 1. Handle Login (Email / Mobile / Staff ID + Password)
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -92,12 +92,12 @@ export default function AdminLoginClient({
       const res = await fetch("/api/auth/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: identifier, password }),
       });
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "ভুল ইমেইল অথবা পাসওয়ার্ড");
+        throw new Error(data.message || "ভুল জিমেইল/মোবাইল অথবা পাসওয়ার্ড");
       }
 
       router.push(next || "/admin");
@@ -195,10 +195,8 @@ export default function AdminLoginClient({
     setLoading(true);
 
     try {
-      // Verify with Firebase
       await confirmationResult.confirm(otpCode.trim());
 
-      // Call Officer Registration Endpoint
       const res = await fetch("/api/auth/officer/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -216,17 +214,16 @@ export default function AdminLoginClient({
       }
 
       setStatusMsg({
-        text: "✅ অফিসার রেজিস্ট্রেশন সফল হয়েছে! আপনার একাউন্টটি এডমিনের অনুমোদনের অপেক্ষায় রয়েছে (Pending Approval)। এডমিন অনুমোদন দিলে আপনি লগইন করতে পারবেন।",
+        text: "✅ আবেদন জমা হয়েছে! আপনার একাউন্টটি এডমিনের অনুমোদনের অপেক্ষায় রয়েছে (Pending Approval)। এডমিন অনুমোদন দিলে আপনি লগইন করতে পারবেন।",
         isError: false,
       });
 
-      // Switch back to login view after short delay
       setTimeout(() => {
-        setTab("login");
-        setEmail(regEmail.trim());
+        setView("login");
+        setIdentifier(regEmail.trim());
         setPassword("");
         setOtpSent(false);
-      }, 4000);
+      }, 3500);
     } catch (err: any) {
       console.error(err);
       setStatusMsg({
@@ -249,44 +246,11 @@ export default function AdminLoginClient({
           />
           <h1 className="text-2xl font-extrabold">এডমিন ও অফিসার পোর্টাল</h1>
           <p className="text-brand-100 text-sm">
-            {tab === "login" ? "RMF Micro Finance" : "মাঠ কর্মকর্তা রেজিস্ট্রেশন"}
+            {view === "login" ? "RMF Micro Finance" : "মাঠ কর্মকর্তা (Officer) রেজিস্ট্রেশন"}
           </p>
         </div>
 
         <div className="bg-white rounded-3xl shadow-2xl p-6 sm:p-7 space-y-4">
-          {/* Tab Selector */}
-          <div className="flex bg-slate-100 p-1 rounded-xl">
-            <button
-              type="button"
-              onClick={() => {
-                setTab("login");
-                setStatusMsg(null);
-              }}
-              className={`flex-1 py-2 text-xs font-bold rounded-lg transition ${
-                tab === "login"
-                  ? "bg-brand-700 text-white shadow-sm"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              🔐 লগইন
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTab("register");
-                setStatusMsg(null);
-                setOtpSent(false);
-              }}
-              className={`flex-1 py-2 text-xs font-bold rounded-lg transition ${
-                tab === "register"
-                  ? "bg-brand-700 text-white shadow-sm"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              📝 নতুন অফিসার
-            </button>
-          </div>
-
           {/* Alert Box */}
           {statusMsg && (
             <div
@@ -304,21 +268,21 @@ export default function AdminLoginClient({
           <div id="admin-recaptcha-container"></div>
 
           {/* ─────────────────────────────────────────────
-              TAB 1: Admin / Officer Login
+              VIEW 1: Admin / Officer Login
               ───────────────────────────────────────────── */}
-          {tab === "login" ? (
+          {view === "login" ? (
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="label">জিমেইল / ইমেইল</label>
+                <label className="label">জিমেইল / মোবাইল / অফিসার আইডি</label>
                 <input
                   className="input"
                   name="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  type="text"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
                   required
                   autoComplete="username"
-                  placeholder="admin@example.com"
+                  placeholder="admin@gmail.com বা 01700000000"
                 />
               </div>
 
@@ -344,16 +308,34 @@ export default function AdminLoginClient({
                 {loading ? "লগইন হচ্ছে..." : "লগইন করুন"}
               </button>
 
-              <Link
-                href="/"
-                className="block text-center text-sm text-slate-500 hover:text-brand-700 pt-1"
-              >
-                ← হোম পেজে ফিরে যান
-              </Link>
+              {/* Create Officer Account Link at the Bottom (Matching Customer Portal style) */}
+              <div className="pt-2 text-center border-t border-slate-100">
+                <p className="text-xs text-slate-600 mb-1.5">নতুন মাঠ কর্মকর্তা (Officer)?</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setView("register");
+                    setStatusMsg(null);
+                    setOtpSent(false);
+                  }}
+                  className="w-full py-2.5 rounded-xl border-2 border-brand-700 text-brand-700 hover:bg-brand-50 text-xs font-bold transition"
+                >
+                  📝 নতুন অফিসার একাউন্ট খুলুন (রেজিস্টার)
+                </button>
+              </div>
+
+              <div className="flex justify-center text-sm pt-1">
+                <Link
+                  href="/"
+                  className="text-slate-500 hover:text-brand-700 text-xs font-semibold"
+                >
+                  ← হোম পেজে ফিরে যান
+                </Link>
+              </div>
             </form>
           ) : (
             /* ─────────────────────────────────────────────
-                TAB 2: Officer Registration with SMS OTP
+                VIEW 2: Officer Registration with SMS OTP
                 ───────────────────────────────────────────── */
             <div className="space-y-4">
               {!otpSent ? (
@@ -366,12 +348,12 @@ export default function AdminLoginClient({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
-                      placeholder="নাম লিখুন"
+                      placeholder="আপনার নাম লিখুন"
                     />
                   </div>
 
                   <div>
-                    <label className="label">জিমেইল / অফিস ইমেইল *</label>
+                    <label className="label">জিমেইল / ইমেইল *</label>
                     <input
                       className="input"
                       type="email"
@@ -395,32 +377,33 @@ export default function AdminLoginClient({
                     />
                   </div>
 
-                  <div>
-                    <label className="label">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *</label>
-                    <input
-                      className="input"
-                      type="password"
-                      value={regPassword}
-                      onChange={(e) => setRegPassword(e.target.value)}
-                      required
-                      placeholder="••••••••"
-                    />
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="label">পাসওয়ার্ড *</label>
+                      <input
+                        className="input font-bold"
+                        type="password"
+                        value={regPassword}
+                        onChange={(e) => setRegPassword(e.target.value)}
+                        required
+                        placeholder="••••••••"
+                      />
+                    </div>
+                    <div>
+                      <label className="label">নিশ্চিত করুন *</label>
+                      <input
+                        className="input font-bold"
+                        type="password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        required
+                        placeholder="••••••••"
+                      />
+                    </div>
                   </div>
 
-                  <div>
-                    <label className="label">পাসওয়ার্ড নিশ্চিত করুন *</label>
-                    <input
-                      className="input"
-                      type="password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      required
-                      placeholder="••••••••"
-                    />
-                  </div>
-
-                  <p className="text-[11px] text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
-                    ℹ️ রেজিস্ট্রেশনের পর এডমিন অনুমোদন দিলে আপনি এই জিমেইল ও পাসওয়ার্ড দিয়ে লগইন করতে পারবেন।
+                  <p className="text-[11px] text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+                    ℹ️ রেজিস্ট্রেশনের পর এডমিন অনুমোদন প্রদান করলে আপনি এই আইডি দিয়ে লগইন করতে পারবেন।
                   </p>
 
                   <button
@@ -428,7 +411,7 @@ export default function AdminLoginClient({
                     type="submit"
                     disabled={loading}
                   >
-                    {loading ? "SMS পাঠানো হচ্ছে..." : "📱 SMS OTP পাঠিয়ে রেজিস্ট্রেশন"}
+                    {loading ? "SMS পাঠানো হচ্ছে..." : "📱 SMS OTP পাঠিয়ে আবেদন করুন"}
                   </button>
                 </form>
               ) : (
@@ -474,6 +457,19 @@ export default function AdminLoginClient({
                   </button>
                 </form>
               )}
+
+              <div className="pt-2 text-center border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setView("login");
+                    setStatusMsg(null);
+                  }}
+                  className="text-xs font-bold text-slate-600 hover:text-brand-700"
+                >
+                  ← আগে থেকেই একাউন্ট আছে? লগইন করুন
+                </button>
+              </div>
             </div>
           )}
         </div>

@@ -13,24 +13,47 @@ import {
 
 export const POST = apiHandler(async (req: Request) => {
   const { email, password } = await req.json();
-  if (!email || !password) throw new ApiError(400, "ইমেইল ও পাসওয়ার্ড দিন");
+  const identifier = String(email || "").trim();
+  const rawPass = String(password || "");
 
-  const cleanEmail = String(email).toLowerCase().trim();
-  const staff = await prisma.staff.findUnique({ where: { email: cleanEmail } });
-  if (!staff) throw new ApiError(401, "ভুল ইমেইল অথবা পাসওয়ার্ড");
+  if (!identifier || !rawPass) {
+    throw new ApiError(400, "জিমেইল/মোবাইল/আইডি ও পাসওয়ার্ড দিন");
+  }
+
+  let cleanPhone = identifier.replace(/[^\d+]/g, "");
+  if (cleanPhone.startsWith("+880")) cleanPhone = "0" + cleanPhone.slice(4);
+  else if (cleanPhone.startsWith("880")) cleanPhone = "0" + cleanPhone.slice(3);
+  else if (cleanPhone.startsWith("+88")) cleanPhone = cleanPhone.slice(3);
+
+  const staff = await prisma.staff.findFirst({
+    where: {
+      OR: [
+        { email: identifier.toLowerCase() },
+        { id: identifier },
+        { phone: identifier },
+        { phone: cleanPhone },
+      ],
+    },
+  });
+
+  if (!staff) {
+    throw new ApiError(401, "ভুল জিমেইল/মোবাইল অথবা পাসওয়ার্ড");
+  }
 
   if (!staff.isActive) {
     throw new ApiError(403, "আপনার একাউন্টটি নিষ্ক্রিয় করা হয়েছে। অফিসে যোগাযোগ করুন।");
   }
 
-  const valid = await verifyPassword(String(password), staff.passwordHash);
-  if (!valid) throw new ApiError(401, "ভুল ইমেইল অথবা পাসওয়ার্ড");
+  const valid = await verifyPassword(rawPass, staff.passwordHash);
+  if (!valid) {
+    throw new ApiError(401, "ভুল জিমেইল/মোবাইল অথবা পাসওয়ার্ড");
+  }
 
   // Check if newly self-registered officer is approved by Admin
   if (staff.role === "OFFICER" && staff.isApproved === false) {
     throw new ApiError(
       403,
-      "আপনার অফিসার একাউন্টটি এডমিনের অনুমোদনের অপেক্ষায় রয়েছে (Pending Approval)। এডমিন অনুমোদন প্রদান করলে আপনি লগইন করতে পারবেন।"
+      "আপনার অফিসার একাউন্টটি এডমিনের অনুমোদনের অপেক্ষায় রয়েছে (Pending Approval)। এডমিন অনুমোদন দিলে আপনি লগইন করতে পারবেন।"
     );
   }
 
