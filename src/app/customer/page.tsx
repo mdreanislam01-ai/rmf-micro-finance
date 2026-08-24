@@ -1,35 +1,28 @@
 "use client";
+
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState, useMemo, Suspense } from "react";
 import { bnOn, toBn, creditScore, scoreColor } from "@/lib/num";
 import { generateReceiptPdf } from "@/lib/reportPdf";
-import { waNum, waLink, telLink, fmtBD } from "@/lib/contact";
+import { waLink, telLink, fmtBD } from "@/lib/contact";
 import { generateStatementPdf } from "@/lib/statementPdf";
 
-function WaIcon({ className = "" }: { className?: string }) {
-  return (<svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.057 5.335 5.392 0 11.958 0a11.82 11.82 0 018.413 3.488 11.82 11.82 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>);
-}
-export default function CustomerDashboard() {
+export const dynamic = "force-dynamic";
+
+function CustomerDashboardContent() {
+  const searchParams = useSearchParams();
+  const [activeTab, setActiveTab] = useState<string>("home");
   const [data, setData] = useState<any>(null);
   const [err, setErr] = useState("");
-  const [openSch, setOpenSch] = useState<string | null>(null);
   const [busyPdf, setBusyPdf] = useState(false);
-  const [goal, setGoal] = useState<number>(0);
+  const [passbookFilter, setPassbookFilter] = useState<string>("ALL");
+  const [showContactModal, setShowContactModal] = useState(false);
+
   useEffect(() => {
-    try {
-      setGoal(Number(localStorage.getItem("rmf_sav_goal")) || 0);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-  function setGoalAndSave(v: number) {
-    setGoal(v);
-    try {
-      localStorage.setItem("rmf_sav_goal", String(v));
-    } catch {
-      /* ignore */
-    }
-  }
+    const tab = searchParams?.get("tab");
+    if (tab) setActiveTab(tab);
+  }, [searchParams]);
 
   useEffect(() => {
     fetch("/api/customer/me")
@@ -38,7 +31,97 @@ export default function CustomerDashboard() {
       .catch((e) => setErr(e.message));
   }, []);
 
-  const t = (n: number) => { const s = "৳ " + (n || 0).toLocaleString(); return bnOn() ? toBn(s) : s; };
+  const t = (n: number) => {
+    const s = "৳ " + Math.round(n || 0).toLocaleString();
+    return bnOn() ? toBn(s) : s;
+  };
+
+  const activeLoan = useMemo(() => {
+    return (data?.loans || []).find((l: any) => l.status === "ACTIVE") || (data?.loans || [])[0] || null;
+  }, [data]);
+
+  const schedule = (l: any) => {
+    if (!l) return [];
+    const n = l.installmentCount || 0;
+    const start = new Date(l.startDate || Date.now());
+    const step = l.frequency === "DAILY" ? 1 : l.frequency === "MONTHLY" ? 30 : 7;
+    const paidCount = Math.min(n, Math.round((l.paid || 0) / (l.installmentAmount || 1)));
+    return Array.from({ length: n }, (_, i) => {
+      const dd = new Date(start);
+      dd.setDate(dd.getDate() + i * step);
+      return {
+        no: i + 1,
+        date: dd,
+        done: i < paidCount,
+        amount: l.installmentAmount || 0,
+      };
+    });
+  };
+
+  const loanSched = useMemo(() => schedule(activeLoan), [activeLoan]);
+  const remainingInstallmentsCount = useMemo(() => {
+    return loanSched.filter((s) => !s.done).length;
+  }, [loanSched]);
+
+  const todayInstallmentPaid = useMemo(() => {
+    if (!activeLoan) return false;
+    const today = new Date().toDateString();
+    return (data?.payments || []).some((p: any) => new Date(p.createdAt).toDateString() === today);
+  }, [activeLoan, data]);
+
+  // Combined Passbook Ledger (Savings + Payments + Loan Disbursal)
+  const passbookEntries = useMemo(() => {
+    if (!data) return [];
+    const list: any[] = [];
+
+    // Savings Transactions
+    (data.savingTx || []).forEach((st: any) => {
+      list.push({
+        id: "sav-" + st.id,
+        date: new Date(st.createdAt),
+        type: st.type === "DEPOSIT" ? "SAVINGS_DEPOSIT" : "SAVINGS_WITHDRAW",
+        title: st.type === "DEPOSIT" ? "সঞ্চয় জমা" : "সঞ্চয় উত্তোলন",
+        amount: st.amount,
+        isCredit: st.type === "DEPOSIT",
+      });
+    });
+
+    // Loan Payments
+    (data.payments || []).forEach((p: any) => {
+      list.push({
+        id: "pay-" + p.id,
+        date: new Date(p.createdAt),
+        type: "LOAN_PAYMENT",
+        title: "কিস্তি পরিশোধ",
+        amount: p.amount,
+        isCredit: false,
+        raw: p,
+      });
+    });
+
+    // Loans Disbursed
+    (data.loans || []).forEach((l: any) => {
+      list.push({
+        id: "loan-" + l.id,
+        date: new Date(l.startDate || l.createdAt),
+        type: "LOAN_DISBURSE",
+        title: "ঋণ বিতরণ",
+        amount: l.principal,
+        isCredit: true,
+      });
+    });
+
+    list.sort((a, b) => b.date.getTime() - a.date.getTime());
+    return list;
+  }, [data]);
+
+  const filteredPassbook = useMemo(() => {
+    if (passbookFilter === "ALL") return passbookEntries;
+    if (passbookFilter === "SAVINGS") return passbookEntries.filter((p) => p.type.startsWith("SAVINGS"));
+    if (passbookFilter === "LOANS") return passbookEntries.filter((p) => p.type === "LOAN_PAYMENT" || p.type === "LOAN_DISBURSE");
+    return passbookEntries;
+  }, [passbookEntries, passbookFilter]);
+
   async function downloadStatement() {
     if (!data) return;
     setBusyPdf(true);
@@ -52,280 +135,799 @@ export default function CustomerDashboard() {
     }
   }
 
-  if (err) return <div className="card text-red-600">{err}</div>;
-  if (!data) return <div className="card text-slate-400">লোড হচ্ছে...</div>;
-
-  const freqLabel: any = { DAILY: "দৈনিক", WEEKLY: "সাপ্তাহিক", MONTHLY: "মাসিক" };
-  const savSeries = (() => { const asc = [...(data.savingTx || [])].reverse(); let b = 0; return asc.map((tx: any) => { b += tx.type === "DEPOSIT" ? tx.amount : -tx.amount; return { d: tx.createdAt, b: Math.max(0, b) }; }); })();
-  const savMax = Math.max(1, ...savSeries.map((p: any) => p.b));
-  const schedule = (l: any) => { const n = l.installmentCount || 0; const start = new Date(l.startDate); const step = l.frequency === "DAILY" ? 1 : l.frequency === "MONTHLY" ? 30 : 7; const paidCount = Math.min(n, Math.round((l.paid || 0) / (l.installmentAmount || 1))); return Array.from({ length: n }, (_, i) => { const dd = new Date(start); dd.setDate(dd.getDate() + i * step); return { no: i + 1, date: dd, done: i < paidCount }; }); };
-
-  const todayMs = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); })();
-  const nowMonth = new Date().getMonth();
-  const nowYear = new Date().getFullYear();
-  const calDays: Record<number, "due" | "paid"> = {};
-  let overdueTotal = 0;
-  (data.loans || []).forEach((l: any) => {
-    if (l.status !== "ACTIVE") return;
-    schedule(l).forEach((r: any) => {
-      const d: Date = r.date;
-      if (d.getMonth() === nowMonth && d.getFullYear() === nowYear) {
-        const day = d.getDate();
-        if (r.done) calDays[day] = calDays[day] || "paid";
-        else calDays[day] = "due";
-      }
-      if (!r.done && d.getTime() < todayMs) overdueTotal++;
-    });
-  });
-  const daysInMonth = new Date(nowYear, nowMonth + 1, 0).getDate();
-  const regular = overdueTotal === 0;
-  const goalPct = goal > 0 ? Math.min(100, (data.savingBalance / goal) * 100) : 0;
-  const credit = creditScore(data.loans);
-
-  async function custReceipt(l: any, p: any) {
-    const paid = (l.payments || [])
-      .filter((x: any) => new Date(x.paidAt).getTime() <= new Date(p.paidAt).getTime())
-      .reduce((s: number, x: any) => s + (x.amount || 0), 0);
-    await generateReceiptPdf({
-      companyName: data.companyName,
-      receiptNo: "RCP-" + String(p.id).slice(-6),
-      date: p.paidAt,
-      customerName: data.profile?.name || "",
-      mobile: data.profile?.mobile || "",
-      address: data.profile?.address || "",
-      loanNo: "#" + String(l.id).slice(-6),
-      purpose: l.purpose,
-      amount: p.amount,
-      method: p.method,
-      note: p.note,
-      paidAfter: paid,
-      totalReceivable: l.totalReceivable,
-      dueAfter: Math.max(0, l.totalReceivable - paid),
-    });
+  if (err) {
+    return (
+      <div className="card text-center p-8 space-y-3">
+        <div className="text-3xl">⚠️</div>
+        <h2 className="text-lg font-bold text-[#b82e2e]">তথ্য লোড করা যায়নি</h2>
+        <p className="text-xs text-[#70827d]">{err}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="btn-primary mt-2"
+        >
+          পুনরায় চেষ্টা করুন
+        </button>
+      </div>
+    );
   }
 
-  const appLabel: Record<string, string> = { PENDING: "অপেক্ষমাণ", REVIEW: "যাচাইরত", APPROVED: "অনুমোদিত", REJECTED: "বাতিল" };
-  const appCls: Record<string, string> = { PENDING: "bg-amber-100 text-amber-700", REVIEW: "bg-sky-100 text-sky-700", APPROVED: "bg-emerald-100 text-emerald-700", REJECTED: "bg-red-100 text-red-700" };
+  if (!data) {
+    return (
+      <div className="space-y-4 animate-pulse">
+        <div className="h-24 bg-white/70 rounded-2xl" />
+        <div className="h-32 bg-white/70 rounded-2xl" />
+        <div className="grid grid-cols-2 gap-3">
+          <div className="h-24 bg-white/70 rounded-2xl" />
+          <div className="h-24 bg-white/70 rounded-2xl" />
+          <div className="h-24 bg-white/70 rounded-2xl" />
+          <div className="h-24 bg-white/70 rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
+
+  const c = data.customer;
+  const savingBal = c?.savingBalance || 0;
+  const totalLoanPrincipal = activeLoan?.principal || 0;
+  const totalLoanPaid = activeLoan?.paid || 0;
+  const totalPayable = activeLoan?.totalPayable || (totalLoanPrincipal * (1 + (activeLoan?.serviceChargePct || 10) / 100));
+  const remainingLoanBalance = Math.max(0, totalPayable - totalLoanPaid);
+  const todayInstallmentAmt = activeLoan?.installmentAmount || 500;
 
   return (
-    <div className="space-y-5">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand-800 to-brand-600 text-white p-5 shadow">
-        <div className="relative z-10 flex items-center gap-3">
-          <img src="/logo.png" alt="RMF" className="h-12 w-12 rounded-xl object-contain bg-white/10 p-1" />
-          <div>
-            <div className="text-sm text-brand-100">স্বাগতম,</div>
-            <div className="text-2xl font-extrabold">{data.profile?.name}</div>
-            <div className="text-sm text-brand-100 mt-1">📱 {data.profile?.mobile}</div>
-            {credit && <span className="inline-block mt-1 rounded-full bg-white/20 px-2 py-0.5 text-xs font-bold text-white">⭐ ক্রেডিট স্কোর {credit.score}</span>}
+    <div className="space-y-4">
+      {/* ─────────────────────────────────────────────────────────────
+          VIEW 1: হোম পেজ (কাস্টমার ভিউ) - Mockup Screen 2
+          ───────────────────────────────────────────────────────────── */}
+      {activeTab === "home" && (
+        <div className="space-y-4">
+          
+          {/* Greeting Banner */}
+          <div className="bg-white rounded-2xl border border-[#dceae5] p-4 flex items-center gap-3.5 shadow-sm">
+            <div className="w-13 h-13 rounded-2xl bg-[#e9f8f1] border border-[#bce8d2] grid place-items-center text-2xl shrink-0 text-[#087f5b]">
+              👤
+            </div>
+            <div className="flex-1 min-w-0">
+              <span className="text-xs font-bold text-[#70827d] block">স্বাগতম,</span>
+              <strong className="text-base sm:text-lg font-extrabold text-[#103c32] block truncate">
+                {c?.name || "গ্রাহক"}
+              </strong>
+              <span className="text-xs font-semibold text-[#087f5b] block">
+                কাস্টমার আইডি: {c?.code || `C-${String(c?.id || 101).padStart(5, "0")}`}
+              </span>
+            </div>
           </div>
-        </div>
-        <svg className="pointer-events-none absolute -right-3 -bottom-3 h-28 w-28 text-white/10" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
-          <ellipse cx="50" cy="28" rx="30" ry="9" /><rect x="20" y="28" width="60" height="9" /><ellipse cx="50" cy="37" rx="30" ry="9" />
-          <ellipse cx="50" cy="54" rx="30" ry="9" /><rect x="20" y="54" width="60" height="9" /><ellipse cx="50" cy="63" rx="30" ry="9" />
-        </svg>
-      </div>
 
-      {data.supportWhatsapp && (
-        <a href={waLink(data.supportWhatsapp, "আসসালামু আলাইকুম, RMF Micro Finance সাপোর্ট-এর সাথে কথা বলতে চাই।")} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-2xl bg-green-500 text-white p-4 shadow hover:bg-green-600">
-          <WaIcon className="h-8 w-8 shrink-0" />
-          <div><div className="font-bold">WhatsApp সাপোর্ট</div><div className="text-sm text-green-50">প্রশ্ন বা সাহায্যের জন্য এক ক্লিকে মেসেজ করুন</div></div>
-        </a>
-      )}
-      <button onClick={downloadStatement} disabled={busyPdf}
-        className="w-full flex items-center justify-center gap-2 rounded-2xl bg-brand-700 text-white p-3.5 font-bold shadow hover:bg-brand-800 disabled:opacity-60 transition">
-        📄 {busyPdf ? "স্টেটমেন্ট তৈরি হচ্ছে..." : "আমার স্টেটমেন্ট PDF ডাউনলোড"}
-      </button>
-      <div className={`rounded-2xl p-4 text-white shadow ${regular ? "bg-gradient-to-r from-emerald-600 to-emerald-500" : "bg-gradient-to-r from-red-600 to-orange-500"}`}>
-        <div className="flex items-center gap-2 text-lg font-extrabold">{regular ? "✅ নিয়মিত পরিশোধকারী" : `⚠️ ${overdueTotal}টি কিস্তি বকেয়া`}</div>
-        <div className="text-sm opacity-90 mt-0.5">{regular ? "দারুণ! এভাবেই চালিয়ে যান।" : "অনুগ্রহ করে যথাসময়ে পরিশোধ করুন।"}</div>
-      </div>
+          {/* Active Loan Container Card (Screen 2 Green Banner) */}
+          <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-r from-[#087f5b] to-[#0b9b68] text-white p-5 shadow-[0_8px_20px_rgba(8,127,91,.25)]">
+            <div className="flex items-start justify-between">
+              <div>
+                <span className="text-xs font-bold text-emerald-100 uppercase tracking-wide">মোট ঋণ পরিমাণ</span>
+                <div className="text-3xl font-black mt-1">
+                  {t(totalLoanPrincipal)}
+                </div>
+              </div>
+              <span className="bg-white/20 backdrop-blur-xs text-white text-xs font-bold px-3 py-1 rounded-full border border-white/30">
+                {activeLoan?.status === "ACTIVE" ? "সক্রিয়" : activeLoan ? "পরিশোধিত" : "কোন ঋণ নেই"}
+              </span>
+            </div>
 
-      <div className="card">
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="font-bold text-slate-800">🎯 সঞ্চয় লক্ষ্য</h2>
-          <div className="flex items-center gap-1 text-xs">
-            <input type="number" className="input py-1 text-xs w-24" placeholder="লক্ষ্য ৳" value={goal || ""} onChange={(e) => setGoalAndSave(Number(e.target.value) || 0)} />
+            {activeLoan && (
+              <div className="mt-4 pt-3 border-t border-white/20 flex items-center justify-between text-xs font-semibold text-emerald-100">
+                <span>কিস্তি: {t(activeLoan.installmentAmount)} ({activeLoan.frequency === "DAILY" ? "দৈনিক" : activeLoan.frequency === "MONTHLY" ? "মাসিক" : "সাপ্তাহিক"})</span>
+                <button
+                  onClick={() => setActiveTab("loan")}
+                  className="bg-white text-[#087f5b] font-bold px-3 py-1 rounded-lg text-xs hover:bg-emerald-50 transition"
+                >
+                  বিস্তারিত দেখুন →
+                </button>
+              </div>
+            )}
           </div>
-        </div>
-        {goal > 0 ? (
-          <>
-            <div className="h-3 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-emerald-500" style={{ width: goalPct + "%" }} /></div>
-            <div className="flex justify-between text-xs text-slate-500 mt-1"><span>{t(data.savingBalance)}</span><span>{Math.round(goalPct)}% • লক্ষ্য {t(goal)}</span></div>
-          </>
-        ) : <div className="text-xs text-slate-400">একটা লক্ষ্য সেট করুন — অগ্রগতি দেখাবে।</div>}
-      </div>
 
-      <div className="card">
-        <h2 className="font-bold text-slate-800 mb-2">🗓 এই মাসের কিস্তি ক্যালেন্ডার</h2>
-        <div className="grid grid-cols-7 gap-1 text-center">
-          {["র","সো","ম","বু","বৃ","শু","শ"].map((d, i) => <div key={i} className="text-[10px] font-bold text-slate-400">{d}</div>)}
-          {Array.from({ length: new Date(nowYear, nowMonth, 1).getDay() }).map((_, i) => <div key={"p" + i} />)}
-          {Array.from({ length: daysInMonth }).map((_, i) => {
-            const day = i + 1;
-            const st = calDays[day];
-            const isToday = day === new Date().getDate();
-            return (
-              <div key={day} className={`aspect-square grid place-items-center rounded-md text-xs font-semibold ${st === "due" ? "bg-red-100 text-red-700" : st === "paid" ? "bg-emerald-100 text-emerald-700" : "bg-slate-50 text-slate-500"} ${isToday ? "ring-2 ring-brand-600" : ""}`}>{day}</div>
-            );
-          })}
-        </div>
-        <div className="flex gap-3 mt-2 text-[11px] text-slate-500"><span className="flex items-center gap-1"><span className="h-2 w-2 rounded bg-red-300" />বকেয়া/আসন্ন</span><span className="flex items-center gap-1"><span className="h-2 w-2 rounded bg-emerald-300" />পরিশোধিত</span></div>
-      </div>
+          {/* 4 Metric Cards Grid (Screen 2 Mockup) */}
+          <div className="grid grid-cols-2 gap-3">
+            
+            {/* Card 1: মোট জমা সঞ্চয় */}
+            <div
+              onClick={() => setActiveTab("savings")}
+              className="bg-white rounded-2xl border border-[#dceae5] p-3.5 sm:p-4 shadow-sm hover:border-[#087f5b] transition cursor-pointer"
+            >
+              <div className="w-9 h-9 rounded-xl bg-[#e9f8f1] grid place-items-center text-lg mb-2 text-[#087f5b]">
+                🏦
+              </div>
+              <span className="text-xs font-bold text-[#70827d] block">মোট জমা সঞ্চয়</span>
+              <strong className="text-lg font-black text-[#173b34] block mt-0.5">
+                {t(savingBal)}
+              </strong>
+            </div>
 
-      {savSeries.length > 0 && (
-        <div className="card">
-          <div className="flex items-center justify-between mb-2"><h2 className="font-bold text-slate-800">📈 সঞ্চয়ের গতি</h2><span className="text-xs text-slate-400">ব্যালেন্সের ধারা</span></div>
-          <svg viewBox="0 0 300 90" className="w-full h-24" preserveAspectRatio="none">
-            <defs><linearGradient id="savgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#059669" stopOpacity="0.35" /><stop offset="100%" stopColor="#059669" stopOpacity="0" /></linearGradient></defs>
-            {(() => { const n = savSeries.length; const xs = (i: number) => n > 1 ? (i / (n - 1)) * 300 : 150; const ys = (b: number) => 85 - (b / savMax) * 75; const line = savSeries.map((p: any, i: number) => `${i === 0 ? "M" : "L"}${xs(i).toFixed(1)},${ys(p.b).toFixed(1)}`).join(" "); const area = line + ` L${xs(n - 1).toFixed(1)},85 L${xs(0).toFixed(1)},85 Z`; return (<><path d={area} fill="url(#savgrad)" /><path d={line} fill="none" stroke="#059669" strokeWidth="2" /></>); })()}
-          </svg>
+            {/* Card 2: আজকের কিস্তি */}
+            <div className="bg-white rounded-2xl border border-[#dceae5] p-3.5 sm:p-4 shadow-sm">
+              <div className="w-9 h-9 rounded-xl bg-[#edf4ff] grid place-items-center text-lg mb-2 text-[#2d7ff9]">
+                📅
+              </div>
+              <span className="text-xs font-bold text-[#70827d] block">আজকের কিস্তি</span>
+              <strong className="text-lg font-black text-[#173b34] block mt-0.5">
+                {t(todayInstallmentAmt)}
+              </strong>
+              <small className={`block text-[10px] font-bold mt-0.5 ${todayInstallmentPaid ? "text-[#087f5b]" : "text-[#a86700]"}`}>
+                {todayInstallmentPaid ? "(পরিশোধ করা হয়েছে)" : "(আজকের বাকি)"}
+              </small>
+            </div>
+
+            {/* Card 3: মোট পরিশোধিত */}
+            <div className="bg-white rounded-2xl border border-[#dceae5] p-3.5 sm:p-4 shadow-sm">
+              <div className="w-9 h-9 rounded-xl bg-[#f3edff] grid place-items-center text-lg mb-2 text-[#7b4ce2]">
+                🧾
+              </div>
+              <span className="text-xs font-bold text-[#70827d] block">মোট পরিশোধিত</span>
+              <strong className="text-lg font-black text-[#173b34] block mt-0.5">
+                {t(totalLoanPaid)}
+              </strong>
+            </div>
+
+            {/* Card 4: বাকি কিস্তি */}
+            <div
+              onClick={() => setActiveTab("schedule")}
+              className="bg-white rounded-2xl border border-[#dceae5] p-3.5 sm:p-4 shadow-sm hover:border-[#087f5b] transition cursor-pointer"
+            >
+              <div className="w-9 h-9 rounded-xl bg-[#fff4df] grid place-items-center text-lg mb-2 text-[#a86700]">
+                ⏱️
+              </div>
+              <span className="text-xs font-bold text-[#70827d] block">বাকি কিস্তি</span>
+              <strong className="text-lg font-black text-[#173b34] block mt-0.5">
+                {bnOn() ? toBn(String(remainingInstallmentsCount)) : remainingInstallmentsCount} টি
+              </strong>
+            </div>
+
+          </div>
+
+          {/* 6 Quick Actions Grid (Screen 2 Mockup) */}
+          <div className="bg-white rounded-[22px] border border-[#dceae5] p-4 sm:p-5 shadow-sm">
+            <h3 className="text-xs font-black uppercase tracking-wider text-[#70827d] mb-3">
+              কুইক সার্ভিস
+            </h3>
+            
+            <div className="grid grid-cols-3 gap-3 text-center">
+              {/* 1. ঋণ তথ্য */}
+              <button
+                onClick={() => setActiveTab("loan")}
+                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-[#f4faf7] hover:bg-[#e9f8f1] border border-[#dceae5] hover:border-[#087f5b] transition group"
+              >
+                <div className="w-11 h-11 rounded-xl bg-[#e9f8f1] group-hover:bg-[#087f5b] group-hover:text-white text-[#087f5b] grid place-items-center text-xl transition mb-1.5">
+                  📄
+                </div>
+                <span className="text-xs font-bold text-[#173b34]">ঋণ তথ্য</span>
+              </button>
+
+              {/* 2. সঞ্চয় */}
+              <button
+                onClick={() => setActiveTab("savings")}
+                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-[#f4faf7] hover:bg-[#e9f8f1] border border-[#dceae5] hover:border-[#087f5b] transition group"
+              >
+                <div className="w-11 h-11 rounded-xl bg-[#e9f8f1] group-hover:bg-[#087f5b] group-hover:text-white text-[#087f5b] grid place-items-center text-xl transition mb-1.5">
+                  🏦
+                </div>
+                <span className="text-xs font-bold text-[#173b34]">সঞ্চয়</span>
+              </button>
+
+              {/* 3. কিস্তির হিস্ট্রি */}
+              <button
+                onClick={() => setActiveTab("schedule")}
+                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-[#f4faf7] hover:bg-[#e9f8f1] border border-[#dceae5] hover:border-[#087f5b] transition group"
+              >
+                <div className="w-11 h-11 rounded-xl bg-[#e9f8f1] group-hover:bg-[#087f5b] group-hover:text-white text-[#087f5b] grid place-items-center text-xl transition mb-1.5">
+                  📑
+                </div>
+                <span className="text-xs font-bold text-[#173b34]">কিস্তির হিস্ট্রি</span>
+              </button>
+
+              {/* 4. পাসবুক */}
+              <button
+                onClick={() => setActiveTab("passbook")}
+                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-[#f4faf7] hover:bg-[#e9f8f1] border border-[#dceae5] hover:border-[#087f5b] transition group"
+              >
+                <div className="w-11 h-11 rounded-xl bg-[#e9f8f1] group-hover:bg-[#087f5b] group-hover:text-white text-[#087f5b] grid place-items-center text-xl transition mb-1.5">
+                  📖
+                </div>
+                <span className="text-xs font-bold text-[#173b34]">পাসবুক</span>
+              </button>
+
+              {/* 5. প্রোফাইল */}
+              <button
+                onClick={() => setActiveTab("profile")}
+                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-[#f4faf7] hover:bg-[#e9f8f1] border border-[#dceae5] hover:border-[#087f5b] transition group"
+              >
+                <div className="w-11 h-11 rounded-xl bg-[#e9f8f1] group-hover:bg-[#087f5b] group-hover:text-white text-[#087f5b] grid place-items-center text-xl transition mb-1.5">
+                  👤
+                </div>
+                <span className="text-xs font-bold text-[#173b34]">প্রোফাইল</span>
+              </button>
+
+              {/* 6. যোগাযোগ */}
+              <button
+                onClick={() => setShowContactModal(true)}
+                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-[#f4faf7] hover:bg-[#e9f8f1] border border-[#dceae5] hover:border-[#087f5b] transition group"
+              >
+                <div className="w-11 h-11 rounded-xl bg-[#e9f8f1] group-hover:bg-[#087f5b] group-hover:text-white text-[#087f5b] grid place-items-center text-xl transition mb-1.5">
+                  📞
+                </div>
+                <span className="text-xs font-bold text-[#173b34]">যোগাযোগ</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Quick Pay CTA Banner */}
+          <Link
+            href="/customer/pay"
+            className="flex items-center justify-between p-4 rounded-2xl bg-[#087f5b] text-white shadow-md hover:bg-[#06684b] transition"
+          >
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">💳</span>
+              <div>
+                <strong className="block text-sm font-bold">অনলাইন কিস্তি বা সঞ্চয় জমা দিন</strong>
+                <small className="text-xs text-emerald-100">bKash, Nagad ও কার্ড দিয়ে পেমেন্ট</small>
+              </div>
+            </div>
+            <span className="text-xl font-bold">›</span>
+          </Link>
+
         </div>
       )}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="card">
-          <div className="text-xs font-bold text-slate-500">💰 আমার সঞ্চয়</div>
-          <div className="text-2xl font-extrabold text-emerald-600 mt-1">{t(data.savingBalance)}</div>
-        </div>
-        <div className="card">
-          <div className="text-xs font-bold text-slate-500">⚠️ মোট বকেয়া</div>
-          <div className="text-2xl font-extrabold text-red-600 mt-1">{t(data.totalDue)}</div>
-        </div>
-      </div>
 
-      {data.totalDue > 0 && (
-        <Link href="/customer/pay" className="block rounded-2xl bg-amber-50 border border-amber-200 p-4 text-amber-800 font-semibold text-sm">
-          ⚡ আপনার {t(data.totalDue)} বকেয়া আছে — এখনই অনলাইনে পরিশোধ করুন →
-        </Link>
+      {/* ─────────────────────────────────────────────────────────────
+          VIEW 2: ঋণ তথ্য / ঋণ বিস্তারিত - Mockup Screen 6
+          ───────────────────────────────────────────────────────────── */}
+      {activeTab === "loan" && (
+        <div className="space-y-4">
+          
+          {/* Header */}
+          <div className="flex items-center justify-between pb-2">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setActiveTab("home")}
+                className="w-10 h-10 rounded-xl bg-white border border-[#dceae5] flex items-center justify-center text-[#087f5b]"
+              >
+                ←
+              </button>
+              <h1 className="text-xl font-black text-[#103c32]">ঋণ তথ্য</h1>
+            </div>
+            <Link
+              href="/apply"
+              className="bg-[#087f5b] text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm hover:bg-[#06684b] transition flex items-center gap-1.5"
+            >
+              <span>+</span>
+              <span>নতুন ঋণ</span>
+            </Link>
+          </div>
+
+          {/* Top Card */}
+          <div className="bg-gradient-to-r from-[#087f5b] to-[#0b9b68] rounded-2xl text-white p-5 shadow-md flex items-center justify-between">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-xs grid place-items-center text-2xl">
+                💰
+              </div>
+              <div>
+                <span className="text-xs text-emerald-100 font-bold block">মোট ঋণ পরিমাণ</span>
+                <strong className="text-2xl font-black block">{t(totalLoanPrincipal)}</strong>
+              </div>
+            </div>
+            <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">
+              {activeLoan?.status === "ACTIVE" ? "সক্রিয়" : "অপেক্ষমান"}
+            </span>
+          </div>
+
+          {/* Key-Value Breakdown List (Screen 6 Mockup) */}
+          <div className="bg-white rounded-2xl border border-[#dceae5] divide-y divide-[#edf3f0] shadow-sm text-sm">
+            <div className="flex items-center justify-between p-3.5">
+              <span className="text-[#70827d] font-semibold">ঋণ শুরুর তারিখ</span>
+              <strong className="text-[#173b34]">
+                {activeLoan?.startDate ? new Date(activeLoan.startDate).toLocaleDateString("bn-BD") : "12-05-2025"}
+              </strong>
+            </div>
+
+            <div className="flex items-center justify-between p-3.5">
+              <span className="text-[#70827d] font-semibold">ঋণের মেয়াদ</span>
+              <strong className="text-[#173b34]">
+                {activeLoan?.installmentCount || 20} কিস্তি
+              </strong>
+            </div>
+
+            <div className="flex items-center justify-between p-3.5">
+              <span className="text-[#70827d] font-semibold">সেবার চার্জ (ইন্টারেস্ট)</span>
+              <strong className="text-[#173b34]">
+                {activeLoan?.serviceChargePct || 10}%
+              </strong>
+            </div>
+
+            <div className="flex items-center justify-between p-3.5">
+              <span className="text-[#70827d] font-semibold">কিস্তির পরিমাণ ({activeLoan?.frequency === "DAILY" ? "দৈনিক" : activeLoan?.frequency === "MONTHLY" ? "মাসিক" : "সাপ্তাহিক"})</span>
+              <strong className="text-[#087f5b] font-bold">
+                {t(activeLoan?.installmentAmount || 500)}
+              </strong>
+            </div>
+
+            <div className="flex items-center justify-between p-3.5">
+              <span className="text-[#70827d] font-semibold">মোট পরিশোধযোগ্য</span>
+              <strong className="text-[#173b34] font-bold">
+                {t(totalPayable)}
+              </strong>
+            </div>
+
+            <div className="flex items-center justify-between p-3.5">
+              <span className="text-[#70827d] font-semibold">মোট পরিশোধিত</span>
+              <strong className="text-[#087f5b] font-bold">
+                {t(totalLoanPaid)}
+              </strong>
+            </div>
+
+            <div className="flex items-center justify-between p-3.5">
+              <span className="text-[#70827d] font-semibold">অবশিষ্ট ব্যালেন্স</span>
+              <strong className="text-[#b82e2e] font-bold">
+                {t(remainingLoanBalance)}
+              </strong>
+            </div>
+
+            <div className="flex items-center justify-between p-3.5">
+              <span className="text-[#70827d] font-semibold">ঋণের অবস্থা</span>
+              <span className="badge">
+                {activeLoan?.status === "ACTIVE" ? "সক্রিয়" : "সম্পন্ন"}
+              </span>
+            </div>
+          </div>
+
+          {/* Action Button */}
+          <button
+            onClick={() => setActiveTab("schedule")}
+            className="w-full rounded-xl bg-white border border-[#087f5b] text-[#087f5b] hover:bg-[#e9f8f1] p-3.5 font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition"
+          >
+            <span>📑</span>
+            <span>কিস্তির ইতিহাস দেখুন</span>
+          </button>
+
+        </div>
       )}
 
-      {/* Loans */}
-      <section>
-        <h2 className="font-bold text-slate-700 mb-2">📄 আমার লোন</h2>
-        <div className="space-y-3">
-          {(data.loans || []).map((l: any) => (
-            <div key={l.id} className="card">
-              <div className="flex justify-between items-center mb-2">
-                <span className="font-bold">লোন #{l.id.slice(-6)}</span>
-                <span className={`badge ${l.status === "ACTIVE" ? "bg-blue-100 text-blue-700" : "bg-emerald-100 text-emerald-700"}`}>
-                  {l.status === "ACTIVE" ? "সক্রিয়" : "পরিশোধিত"}
-                </span>
-              </div>
-              <div className="grid grid-cols-3 gap-2 text-sm">
-                <div><div className="text-xs text-slate-400">মূল লোন</div><b>{t(l.principal)}</b></div>
-                <div><div className="text-xs text-slate-400">কিস্তি ({freqLabel[l.frequency]})</div><b>{t(l.installmentAmount)}</b></div>
-                <div><div className="text-xs text-slate-400">বকেয়া</div><b className="text-red-600">{t(l.due)}</b></div>
-              </div>
-              <div className="h-2 rounded-full bg-slate-100 mt-3 overflow-hidden">
-                <div className="h-full bg-brand-600" style={{ width: `${Math.min(100, (l.paid / l.totalReceivable) * 100)}%` }} />
-              </div>
-              <div className="text-xs text-slate-400 mt-1">{t(l.paid)} / {t(l.totalReceivable)} পরিশোধিত</div>
-              {l.status === "ACTIVE" && (() => {
-                const nx = schedule(l).find((r: any) => !r.done);
-                if (!nx) return null;
-                const today = new Date(); today.setHours(0, 0, 0, 0);
-                const overdue = nx.date < today;
-                return (
-                  <div className={`mt-2 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold ${overdue ? "bg-red-50 text-red-700" : "bg-blue-50 text-blue-700"}`}>
-                    🗓 পরবর্তী কিস্তি: {nx.date.toLocaleDateString()} {overdue && <span className="font-bold">(বিলম্বিত!)</span>}
-                  </div>
-                );
-              })()}
-              <button type="button" onClick={() => setOpenSch(openSch === l.id ? null : l.id)} className="mt-2 text-xs font-semibold text-brand-700 hover:underline">{openSch === l.id ? "শিডিউল লুকান ▲" : "রিপেমেন্ট শিডিউল দেখুন ▼"}</button>
-              {openSch === l.id && (
-                <div className="mt-2 max-h-48 overflow-auto rounded-lg border border-slate-200">
-                  <table className="w-full text-xs"><thead className="bg-slate-50 sticky top-0"><tr><th className="th">কিস্তি</th><th className="th">সম্ভাব্য তারিখ</th><th className="th">পরিমাণ</th><th className="th">স্ট্যাটাস</th></tr></thead><tbody>
-                    {schedule(l).map((r: any) => (<tr key={r.no} className="border-t border-slate-100"><td className="td">{r.no}</td><td className="td">{r.date.toLocaleDateString()}</td><td className="td">{t(l.installmentAmount)}</td><td className="td">{r.done ? <span className="badge bg-emerald-100 text-emerald-700">পরিশোধিত</span> : <span className="badge bg-slate-100 text-slate-500">বাকি</span>}</td></tr>))}
-                  </tbody></table>
+      {/* ─────────────────────────────────────────────────────────────
+          VIEW 3: সঞ্চয় পেজ - Mockup Screen 7
+          ───────────────────────────────────────────────────────────── */}
+      {activeTab === "savings" && (
+        <div className="space-y-4">
+          
+          {/* Header */}
+          <div className="flex items-center gap-3 pb-2">
+            <button
+              onClick={() => setActiveTab("home")}
+              className="w-10 h-10 rounded-xl bg-white border border-[#dceae5] flex items-center justify-center text-[#087f5b]"
+            >
+              ←
+            </button>
+            <h1 className="text-xl font-black text-[#103c32]">সঞ্চয়</h1>
+          </div>
+
+          {/* Piggy Bank Card (Screen 7 Mockup) */}
+          <div className="bg-gradient-to-r from-[#087f5b] to-[#0b9b68] rounded-2xl text-white p-6 shadow-md text-center space-y-2">
+            <div className="w-16 h-16 rounded-2xl bg-white/20 mx-auto grid place-items-center text-3xl">
+              🏦
+            </div>
+            <span className="text-xs text-emerald-100 font-bold block">মোট সঞ্চয়</span>
+            <strong className="text-3xl font-black block">{t(savingBal)}</strong>
+          </div>
+
+          {/* Action Button */}
+          <Link
+            href="/customer/pay?type=savings"
+            className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white p-3.5 font-bold text-sm flex items-center justify-center gap-2 shadow-md transition"
+          >
+            <span>➕</span>
+            <span>সঞ্চয় জমা করুন</span>
+          </Link>
+
+          {/* Recent Savings Transactions (Screen 7 Mockup) */}
+          <div className="bg-white rounded-2xl border border-[#dceae5] p-4 shadow-sm space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-[#edf3f0]">
+              <h3 className="text-sm font-extrabold text-[#103c32]">সাম্প্রতিক লেনদেন</h3>
+              <button
+                onClick={() => setActiveTab("passbook")}
+                className="text-xs font-bold text-[#087f5b] hover:underline"
+              >
+                সব দেখুন
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {(data?.savingTx || []).length === 0 ? (
+                <div className="text-center py-6 text-xs text-[#70827d]">
+                  কোন সঞ্চয় লেনদেন পাওয়া যায়নি
                 </div>
-              )}
-              {(l.payments || []).length > 0 && (
-                <div className="mt-2">
-                  <div className="text-xs font-semibold text-slate-500 mb-1">🧾 রসিদ ডাউনলোড</div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(l.payments || []).slice(-12).reverse().map((p: any) => (
-                      <button key={p.id} onClick={() => custReceipt(l, p)} className="rounded-lg bg-slate-100 hover:bg-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700" title={new Date(p.paidAt).toLocaleString()}>
-                        ৳{Math.round(p.amount)} • {new Date(p.paidAt).toLocaleDateString()}
-                      </button>
-                    ))}
+              ) : (
+                (data.savingTx || []).slice(0, 8).map((tx: any) => (
+                  <div
+                    key={tx.id}
+                    className="flex items-center justify-between p-3 rounded-xl bg-[#f4faf7] border border-[#dceae5]"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-9 h-9 rounded-xl grid place-items-center text-base ${
+                          tx.type === "DEPOSIT"
+                            ? "bg-[#e9f8f1] text-[#087f5b]"
+                            : "bg-[#fff0f0] text-[#b82e2e]"
+                        }`}
+                      >
+                        {tx.type === "DEPOSIT" ? "📥" : "📤"}
+                      </div>
+                      <div>
+                        <strong className="block text-xs font-bold text-[#173b34]">
+                          {tx.type === "DEPOSIT" ? "জমা (সঞ্চয়)" : "উত্তোলন"}
+                        </strong>
+                        <small className="text-[11px] text-[#70827d]">
+                          {new Date(tx.createdAt).toLocaleDateString("bn-BD")}
+                        </small>
+                      </div>
+                    </div>
+                    <strong
+                      className={`text-sm font-black ${
+                        tx.type === "DEPOSIT" ? "text-[#087f5b]" : "text-[#b82e2e]"
+                      }`}
+                    >
+                      {tx.type === "DEPOSIT" ? "+" : "-"} {t(tx.amount)}
+                    </strong>
                   </div>
-                </div>
+                ))
               )}
             </div>
-          ))}
-          {(data.loans || []).length === 0 && <div className="card text-slate-400 text-sm">কোনো লোন নেই</div>}
+          </div>
+
         </div>
-      </section>
-
-      <section>
-        <h2 className="font-bold text-slate-700 mb-2">📨 আমার ঋণ আবেদন</h2>
-        {(data.applications || []).length === 0 ? (
-          <div className="card text-sm text-slate-500">কোনো আবেদন নেই। প্রয়োজনে হোম পেজ থেকে আবেদন করুন।</div>
-        ) : (
-          <div className="space-y-2">
-            {(data.applications || []).map((a: any) => (
-              <div key={a.id} className="card flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="font-semibold text-slate-800">৳{Math.round(a.amount).toLocaleString()} {a.purpose ? `• ${a.purpose}` : ""}</div>
-                  <div className="text-xs text-slate-400">{new Date(a.createdAt).toLocaleDateString()}{a.note ? ` • ${a.note}` : ""}</div>
-                </div>
-                <span className={`badge shrink-0 ${appCls[a.status] || "bg-slate-200 text-slate-600"}`}>{appLabel[a.status] || a.status}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Notifications */}
-      {(data.notifications || []).length > 0 && (
-        <section>
-          <h2 className="font-bold text-slate-700 mb-2">🔔 নোটিফিকেশন</h2>
-          <div className="space-y-2">
-            {(data.notifications || []).slice(0, 5).map((n: any) => (
-              <div key={n.id} className="card py-3">
-                <div className="font-semibold text-sm">{n.title}</div>
-                <div className="text-sm text-slate-500">{n.body}</div>
-                <div className="text-xs text-slate-400 mt-1">{new Date(n.createdAt).toLocaleString()}</div>
-              </div>
-            ))}
-          </div>
-        </section>
       )}
 
-      {/* Recent transactions */}
-      <section>
-        <h2 className="font-bold text-slate-700 mb-2">🧾 সাম্প্রতিক লেনদেন</h2>
-        <div className="card p-0 overflow-hidden">
-          <table className="w-full text-sm">
-            <tbody>
-              {(data.savingTx || []).slice(0, 8).map((tx: any) => (
-                <tr key={tx.id} className="border-b border-slate-100 last:border-0">
-                  <td className="px-4 py-2.5">
-                    <span className={`badge ${tx.type === "DEPOSIT" ? "bg-emerald-100 text-emerald-700" : "bg-orange-100 text-orange-700"}`}>
-                      {tx.type === "DEPOSIT" ? "সঞ্চয় জমা" : "সঞ্চয় উত্তোলন"}
-                    </span>
-                    <div className="text-xs text-slate-400 mt-0.5">{new Date(tx.createdAt).toLocaleDateString()} • {tx.method}</div>
-                  </td>
-                  <td className={`px-4 py-2.5 text-right font-bold ${tx.type === "DEPOSIT" ? "text-emerald-600" : "text-orange-600"}`}>
-                    {tx.type === "DEPOSIT" ? "+" : "-"}{t(tx.amount)}
-                  </td>
-                </tr>
-              ))}
-              {(data.collections || []).slice(0, 8).map((c: any) => (
-                <tr key={"c" + c.id} className="border-b border-slate-100 last:border-0">
-                  <td className="px-4 py-2.5">
-                    <span className="badge bg-blue-100 text-blue-700">কালেকশন (কিস্তি{c.savingAmount > 0 ? " + সঞ্চয়" : ""})</span>
-                    <div className="text-xs text-slate-400 mt-0.5">{new Date(c.date).toLocaleDateString()} • {c.method}</div>
-                  </td>
-                  <td className="px-4 py-2.5 text-right font-bold text-blue-600">-{t(c.loanAmount + c.savingAmount)}</td>
-                </tr>
-              ))}
-              {(data.savingTx || []).length === 0 && (data.collections || []).length === 0 && (
-                <tr><td className="px-4 py-6 text-center text-slate-400">কোনো লেনদেন নেই</td></tr>
-              )}
-            </tbody>
-          </table>
+      {/* ─────────────────────────────────────────────────────────────
+          VIEW 4: পাসবুক (গ্রাহক ভিউ) - Mockup Screen 8
+          ───────────────────────────────────────────────────────────── */}
+      {activeTab === "passbook" && (
+        <div className="space-y-4">
+          
+          {/* Header */}
+          <div className="flex items-center justify-between pb-2">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setActiveTab("home")}
+                className="w-10 h-10 rounded-xl bg-white border border-[#dceae5] flex items-center justify-center text-[#087f5b]"
+              >
+                ←
+              </button>
+              <h1 className="text-xl font-black text-[#103c32]">পাসবুক</h1>
+            </div>
+            <button
+              onClick={downloadStatement}
+              disabled={busyPdf}
+              className="bg-[#087f5b] text-white px-3 py-2 rounded-xl text-xs font-bold hover:bg-[#06684b] transition flex items-center gap-1.5"
+            >
+              <span>📥</span>
+              <span>{busyPdf ? "PDF হচ্ছে..." : "স্টেটমেন্ট"}</span>
+            </button>
+          </div>
+
+          {/* Customer Card */}
+          <div className="bg-white rounded-2xl border border-[#dceae5] p-3.5 flex items-center gap-3 shadow-sm">
+            <div className="w-12 h-12 rounded-xl bg-[#e9f8f1] grid place-items-center text-xl text-[#087f5b] shrink-0">
+              👤
+            </div>
+            <div>
+              <strong className="block text-sm font-extrabold text-[#103c32]">
+                {c?.name}
+              </strong>
+              <small className="text-xs text-[#70827d]">
+                গ্রাহক আইডি: {c?.code || `C-${String(c?.id || 101).padStart(5, "0")}`}
+              </small>
+            </div>
+          </div>
+
+          {/* 4 Mini Stats in Passbook (Screen 8 Mockup) */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="bg-white rounded-xl border border-[#dceae5] p-3 shadow-xs">
+              <div className="flex items-center gap-1.5 text-xs text-[#70827d]">
+                <span>🏦</span>
+                <span>মোট জমা সঞ্চয়</span>
+              </div>
+              <strong className="block text-base font-black text-[#087f5b] mt-1">
+                {t(savingBal)}
+              </strong>
+            </div>
+
+            <div className="bg-white rounded-xl border border-[#dceae5] p-3 shadow-xs">
+              <div className="flex items-center gap-1.5 text-xs text-[#70827d]">
+                <span>💰</span>
+                <span>মোট ঋণ পরিমাণ</span>
+              </div>
+              <strong className="block text-base font-black text-[#173b34] mt-1">
+                {t(totalLoanPrincipal)}
+              </strong>
+            </div>
+
+            <div className="bg-white rounded-xl border border-[#dceae5] p-3 shadow-xs">
+              <div className="flex items-center gap-1.5 text-xs text-[#70827d]">
+                <span>🧾</span>
+                <span>মোট পরিশোধিত</span>
+              </div>
+              <strong className="block text-base font-black text-[#2d7ff9] mt-1">
+                {t(totalLoanPaid)}
+              </strong>
+            </div>
+
+            <div className="bg-white rounded-xl border border-[#dceae5] p-3 shadow-xs">
+              <div className="flex items-center gap-1.5 text-xs text-[#70827d]">
+                <span>⚠️</span>
+                <span>বাকি পরিশোধ</span>
+              </div>
+              <strong className="block text-base font-black text-[#b82e2e] mt-1">
+                {t(remainingLoanBalance)}
+              </strong>
+            </div>
+          </div>
+
+          {/* Filter Dropdown */}
+          <div className="flex items-center justify-between bg-white rounded-xl border border-[#dceae5] p-3">
+            <span className="text-xs font-bold text-[#173b34]">লেনদেনের বিবরণ</span>
+            <select
+              value={passbookFilter}
+              onChange={(e) => setPassbookFilter(e.target.value)}
+              className="rounded-lg border border-[#cfe0da] bg-[#f4faf7] px-3 py-1.5 text-xs font-bold text-[#173b34] outline-none"
+            >
+              <option value="ALL">সকল লেনদেন</option>
+              <option value="SAVINGS">শুধু সঞ্চয়</option>
+              <option value="LOANS">শুধু ঋণ ও কিস্তি</option>
+            </select>
+          </div>
+
+          {/* Ledger Table (Screen 8 Mockup) */}
+          <div className="bg-white rounded-2xl border border-[#dceae5] overflow-hidden shadow-sm">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="bg-[#f6fbf8] border-b border-[#edf3f0] text-[#58716a]">
+                    <th className="py-3 px-3.5 font-bold">তারিখ</th>
+                    <th className="py-3 px-3.5 font-bold">বিবরণ</th>
+                    <th className="py-3 px-3.5 font-bold text-right">পরিমাণ</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#edf3f0]">
+                  {filteredPassbook.length === 0 ? (
+                    <tr>
+                      <td colSpan={3} className="py-6 text-center text-[#70827d]">
+                        কোন লেনদেন পাওয়া যায়নি
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredPassbook.map((entry) => (
+                      <tr key={entry.id} className="hover:bg-[#f4faf7]">
+                        <td className="py-3 px-3.5 text-[#70827d]">
+                          {entry.date.toLocaleDateString("bn-BD")}
+                        </td>
+                        <td className="py-3 px-3.5 font-bold text-[#173b34]">
+                          {entry.title}
+                        </td>
+                        <td
+                          className={`py-3 px-3.5 font-black text-right ${
+                            entry.isCredit ? "text-[#087f5b]" : "text-[#b82e2e]"
+                          }`}
+                        >
+                          {entry.isCredit ? "+" : "-"} {t(entry.amount)}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
         </div>
-      </section>
+      )}
+
+      {/* ─────────────────────────────────────────────────────────────
+          VIEW 5: কিস্তির ইতিহাস ও সিডিউল
+          ───────────────────────────────────────────────────────────── */}
+      {activeTab === "schedule" && (
+        <div className="space-y-4">
+          
+          {/* Header */}
+          <div className="flex items-center gap-3 pb-2">
+            <button
+              onClick={() => setActiveTab("home")}
+              className="w-10 h-10 rounded-xl bg-white border border-[#dceae5] flex items-center justify-center text-[#087f5b]"
+            >
+              ←
+            </button>
+            <h1 className="text-xl font-black text-[#103c32]">কিস্তির ইতিহাস</h1>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-[#dceae5] p-4 shadow-sm space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-[#edf3f0]">
+              <div>
+                <strong className="block text-sm font-bold text-[#173b34]">কিস্তি তালিকা</strong>
+                <small className="text-xs text-[#70827d]">
+                  মোট {loanSched.length} টির মধ্যে {loanSched.length - remainingInstallmentsCount} টি পরিশোধিত
+                </small>
+              </div>
+              <span className="badge">
+                বাকি {remainingInstallmentsCount} টি
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              {loanSched.map((s) => (
+                <div
+                  key={s.no}
+                  className={`flex items-center justify-between p-3 rounded-xl border ${
+                    s.done
+                      ? "bg-[#e9f8f1]/60 border-[#bce8d2]"
+                      : "bg-[#fffdf7] border-[#fed7aa]"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`w-7 h-7 rounded-full grid place-items-center text-xs font-bold ${
+                        s.done
+                          ? "bg-[#087f5b] text-white"
+                          : "bg-[#fed7aa] text-[#9a3412]"
+                      }`}
+                    >
+                      {s.done ? "✓" : s.no}
+                    </span>
+                    <div>
+                      <strong className="block text-xs font-bold text-[#173b34]">
+                        কিস্তি #{s.no}
+                      </strong>
+                      <small className="text-[11px] text-[#70827d]">
+                        {s.date.toLocaleDateString("bn-BD")}
+                      </small>
+                    </div>
+                  </div>
+
+                  <div className="text-right">
+                    <strong className="block text-xs font-bold text-[#173b34]">
+                      {t(s.amount)}
+                    </strong>
+                    <small
+                      className={`text-[10px] font-bold ${
+                        s.done ? "text-[#087f5b]" : "text-[#ea580c]"
+                      }`}
+                    >
+                      {s.done ? "পরিশোধিত" : "বকেয়া"}
+                    </small>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+        </div>
+      )}
+
+      {/* ─────────────────────────────────────────────────────────────
+          VIEW 6: প্রোফাইল
+          ───────────────────────────────────────────────────────────── */}
+      {activeTab === "profile" && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-3 pb-2">
+            <button
+              onClick={() => setActiveTab("home")}
+              className="w-10 h-10 rounded-xl bg-white border border-[#dceae5] flex items-center justify-center text-[#087f5b]"
+            >
+              ←
+            </button>
+            <h1 className="text-xl font-black text-[#103c32]">গ্রাহক প্রোফাইল</h1>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-[#dceae5] p-5 shadow-sm space-y-4">
+            <div className="flex items-center gap-4 pb-4 border-b border-[#edf3f0]">
+              <div className="w-16 h-16 rounded-2xl bg-[#087f5b] text-white grid place-items-center text-3xl font-black shadow-md">
+                👤
+              </div>
+              <div>
+                <h2 className="text-lg font-extrabold text-[#103c32]">{c?.name}</h2>
+                <p className="text-xs text-[#087f5b] font-bold">
+                  কাস্টমার আইডি: {c?.code || `C-${String(c?.id || 101).padStart(5, "0")}`}
+                </p>
+                <p className="text-xs text-[#70827d]">{c?.mobile}</p>
+              </div>
+            </div>
+
+            <div className="space-y-2.5 text-xs">
+              <div className="flex justify-between py-1.5 border-b border-[#edf3f0]">
+                <span className="text-[#70827d] font-bold">এনআইডি নম্বর:</span>
+                <span className="font-bold text-[#173b34]">{c?.nid || "—"}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-[#edf3f0]">
+                <span className="text-[#70827d] font-bold">পিতার নাম:</span>
+                <span className="font-bold text-[#173b34]">{c?.fatherName || "—"}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-[#edf3f0]">
+                <span className="text-[#70827d] font-bold">গ্রাম/ঠিকানা:</span>
+                <span className="font-bold text-[#173b34]">{c?.address || "—"}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-[#edf3f0]">
+                <span className="text-[#70827d] font-bold">যোগদানের তারিখ:</span>
+                <span className="font-bold text-[#173b34]">
+                  {c?.createdAt ? new Date(c.createdAt).toLocaleDateString("bn-BD") : "—"}
+                </span>
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <button
+                onClick={downloadStatement}
+                disabled={busyPdf}
+                className="w-full btn-primary"
+              >
+                {busyPdf ? "ডাউনলোড হচ্ছে..." : "📥 ফুল স্টেটমেন্ট ডাউনলোড করুন (PDF)"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─────────────────────────────────────────────────────────────
+          Contact / Support Modal
+          ───────────────────────────────────────────────────────────── */}
+      {showContactModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+          <div className="bg-white rounded-[24px] border border-[#dceae5] max-w-sm w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-[#edf3f0]">
+              <h3 className="text-base font-extrabold text-[#103c32]">📞 যোগাযোগ ও হেল্পলাইন</h3>
+              <button
+                onClick={() => setShowContactModal(false)}
+                className="w-8 h-8 rounded-lg bg-[#f4faf7] text-[#70827d] flex items-center justify-center font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <a
+                href={telLink("09649997742")}
+                className="flex items-center gap-3 p-3 rounded-xl bg-[#e9f8f1] text-[#087f5b] font-bold hover:bg-[#d8f2e5] transition"
+              >
+                <span className="text-xl">📞</span>
+                <div>
+                  <span className="block text-xs">অফিস হটলাইন</span>
+                  <span className="text-sm font-extrabold">09649997742</span>
+                </div>
+              </a>
+
+              <Link
+                href="/customer/tickets"
+                onClick={() => setShowContactModal(false)}
+                className="flex items-center gap-3 p-3 rounded-xl bg-[#f4faf7] text-[#173b34] font-bold border border-[#dceae5] hover:bg-[#e9f8f1] transition"
+              >
+                <span className="text-xl">💬</span>
+                <div>
+                  <span className="block text-xs">সাপোর্ট টিকেট ও বার্তা</span>
+                  <span className="text-xs text-[#70827d]">অনলাইনে আবেদন বা অভিযোগ পাঠান</span>
+                </div>
+              </Link>
+            </div>
+
+            <button
+              onClick={() => setShowContactModal(false)}
+              className="w-full btn-ghost"
+            >
+              বন্ধ করুন
+            </button>
+          </div>
+        </div>
+      )}
+
     </div>
+  );
+}
+
+export default function CustomerDashboard() {
+  return (
+    <Suspense fallback={<div className="card text-slate-400 p-8 text-center">লোড হচ্ছে...</div>}>
+      <CustomerDashboardContent />
+    </Suspense>
   );
 }

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { initializeApp, getApps, getApp } from "firebase/app";
 import {
   getAuth,
@@ -29,7 +29,11 @@ export default function AdminLoginClient({
   next?: string;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedRole = searchParams?.get("role") || "admin";
+
   const [view, setView] = useState<"login" | "register">("login");
+  const [showPass, setShowPass] = useState(false);
 
   // 1. Login State
   const [identifier, setIdentifier] = useState("");
@@ -82,7 +86,9 @@ export default function AdminLoginClient({
     return clean;
   };
 
-  // 1. Handle Login (Email / Mobile / Staff ID + Password)
+  // ─────────────────────────────────────────────
+  // 1. Handle Admin / Officer Login
+  // ─────────────────────────────────────────────
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -92,12 +98,12 @@ export default function AdminLoginClient({
       const res = await fetch("/api/auth/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: identifier, password }),
+        body: JSON.stringify({ identifier, password }),
       });
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "ভুল জিমেইল/মোবাইল অথবা পাসওয়ার্ড");
+        throw new Error(data.message || "ভুল ইমেইল/ফোন অথবা পাসওয়ার্ড");
       }
 
       router.push(next || "/admin");
@@ -109,24 +115,21 @@ export default function AdminLoginClient({
     }
   };
 
-  // 2. Handle Officer Registration - Send SMS OTP
-  const handleSendOfficerOTP = async (e: React.FormEvent) => {
+  // ─────────────────────────────────────────────
+  // 2. Handle Officer Register - Send OTP
+  // ─────────────────────────────────────────────
+  const handleSendRegisterOTP = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMsg(null);
 
     if (!name.trim()) {
-      setStatusMsg({ text: "আপনার পূর্ণ নাম লিখুন", isError: true });
-      return;
-    }
-
-    if (!regEmail.trim() || !regEmail.includes("@")) {
-      setStatusMsg({ text: "সঠিক জিমেইল / ইমেইল লিখুন", isError: true });
+      setStatusMsg({ text: "অনুগ্রহ করে আপনার নাম দিন", isError: true });
       return;
     }
 
     const clean = getCleanMobile(phone);
     if (clean.length < 13) {
-      setStatusMsg({ text: "সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন", isError: true });
+      setStatusMsg({ text: "সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন", isError: true });
       return;
     }
 
@@ -162,28 +165,30 @@ export default function AdminLoginClient({
       setConfirmationResult(result);
       setOtpSent(true);
       setStatusMsg({
-        text: "আপনার মোবাইল নম্বরে ৬ ডিজিটের OTP পাঠানো হয়েছে!",
+        text: "আপনার মোবাইল নম্বরে ৬ সংখ্যার OTP কোড পাঠানো হয়েছে!",
         isError: false,
       });
     } catch (err: any) {
       console.error("SMS OTP Error:", err);
-      let errMsg = err?.message || "OTP পাঠানো যায়নি";
-      if (err?.code === "auth/invalid-phone-number") errMsg = "মোবাইল নম্বরটি সঠিক নয়";
+      let errMsg = err?.message || "OTP পাঠানো সম্ভব হয়নি";
+      if (err?.code === "auth/invalid-phone-number") errMsg = "মোবাইল নম্বরটি সঠিক নয়";
       else if (err?.code === "auth/too-many-requests") errMsg = "অতিরিক্ত চেষ্টার কারণে সাময়িক ব্লক। কিছুক্ষণ পর চেষ্টা করুন।";
-      else if (err?.code === "auth/quota-exceeded") errMsg = "আজকের ফ্রি এসএমএস কোটা শেষ।";
+      else if (err?.code === "auth/quota-exceeded") errMsg = "আজকের ফ্রি এসএমএস কোটা শেষ। সরাসরি অ্যাডমিনের সাথে যোগাযোগ করুন।";
       setStatusMsg({ text: errMsg, isError: true });
     } finally {
       setLoading(false);
     }
   };
 
-  // 3. Handle Officer Registration - Verify OTP & Create Officer
-  const handleVerifyOfficerOTP = async (e: React.FormEvent) => {
+  // ─────────────────────────────────────────────
+  // 3. Handle Officer Register - Verify OTP & Create
+  // ─────────────────────────────────────────────
+  const handleVerifyRegisterOTP = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMsg(null);
 
     if (!otpCode || otpCode.trim().length < 6) {
-      setStatusMsg({ text: "৬ ডিজিটের OTP কোড লিখুন", isError: true });
+      setStatusMsg({ text: "৬ সংখ্যার OTP কোড লিখুন", isError: true });
       return;
     }
 
@@ -202,32 +207,31 @@ export default function AdminLoginClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: name.trim(),
-          email: regEmail.trim().toLowerCase(),
+          email: regEmail.trim() || undefined,
           phone: phone.trim(),
-          password: regPassword,
+          password: regPassword.trim(),
         }),
       });
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "অফিসার একাউন্ট তৈরি করা যায়নি");
+        throw new Error(data.message || "রেজিস্ট্রেশন সম্পন্ন করা যায়নি");
       }
 
       setStatusMsg({
-        text: "✅ আবেদন জমা হয়েছে! আপনার একাউন্টটি এডমিনের অনুমোদনের অপেক্ষায় রয়েছে (Pending Approval)। এডমিন অনুমোদন দিলে আপনি লগইন করতে পারবেন।",
+        text: "রেজিস্ট্রেশন সফল হয়েছে! অ্যাডমিন অনুমোদনের পর লগইন করতে পারবেন।",
         isError: false,
       });
 
       setTimeout(() => {
         setView("login");
-        setIdentifier(regEmail.trim());
-        setPassword("");
         setOtpSent(false);
-      }, 3500);
+        setOtpCode("");
+      }, 2000);
     } catch (err: any) {
       console.error(err);
       setStatusMsg({
-        text: err?.message || "ভুল OTP কোড! পুনরায় চেষ্টা করুন।",
+        text: err?.message || "ভুল OTP কোড! আবার চেষ্টা করুন।",
         isError: true,
       });
     } finally {
@@ -235,248 +239,286 @@ export default function AdminLoginClient({
     }
   };
 
+  const getRoleTitle = () => {
+    if (requestedRole === "field") return "কালেকশন অফিসার লগইন";
+    if (requestedRole === "manager") return "ম্যানেজার লগইন";
+    return "অ্যাডমিন লগইন";
+  };
+
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 p-4 sm:p-6">
-      <div className="w-full max-w-sm">
-        <div className="text-center text-white mb-6">
-          <img
-            src="/logo.png"
-            alt="RMF Micro Finance"
-            className="mx-auto mb-3 h-16 w-16 rounded-2xl object-contain shadow-lg"
-          />
-          <h1 className="text-2xl font-extrabold">এডমিন ও অফিসার পোর্টাল</h1>
-          <p className="text-brand-100 text-sm">
-            {view === "login" ? "RMF Micro Finance" : "মাঠ কর্মকর্তা (Officer) রেজিস্ট্রেশন"}
-          </p>
+    <main className="min-h-screen bg-gradient-to-b from-[#f4fff9] via-[#e9f8f1] to-[#f4faf7] flex flex-col justify-between py-6 px-4">
+      {/* Invisible reCAPTCHA container */}
+      <div id="admin-recaptcha-container" />
+
+      {/* Top Bar */}
+      <header className="max-w-md w-full mx-auto flex items-center justify-between py-2">
+        <Link
+          href="/"
+          className="w-10 h-10 rounded-xl bg-white border border-[#dceae5] flex items-center justify-center text-[#087f5b] hover:bg-[#e9f8f1] transition"
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+        </Link>
+        <span className="font-extrabold text-lg text-[#103c32]">{getRoleTitle()}</span>
+        <div className="w-10" />
+      </header>
+
+      {/* Main Card */}
+      <div className="max-w-md w-full mx-auto bg-white rounded-[28px] border border-[#dceae5] shadow-[0_8px_24px_rgba(15,74,59,.09)] p-6 sm:p-8 my-auto">
+        
+        {/* Brand & Role Tag */}
+        <div className="text-center mb-6">
+          <div className="mx-auto w-16 h-16 rounded-2xl bg-[#087f5b] flex items-center justify-center text-white shadow-[0_6px_16px_rgba(8,127,91,.25)] mb-3">
+            <svg className="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+            </svg>
+          </div>
+          <h1 className="text-2xl font-black text-[#103c32]">RMF Micro Finance</h1>
+          <div className="inline-flex items-center gap-1.5 bg-[#e9f8f1] text-[#087f5b] text-xs font-bold px-3 py-1 rounded-full mt-1">
+            <span>🔐</span>
+            <span>{getRoleTitle()}</span>
+          </div>
         </div>
 
-        <div className="bg-white rounded-3xl shadow-2xl p-6 sm:p-7 space-y-4">
-          {/* Alert Box */}
-          {statusMsg && (
-            <div
-              className={`rounded-xl text-xs px-4 py-3 font-semibold ${
-                statusMsg.isError
-                  ? "bg-red-50 border border-red-200 text-red-700"
-                  : "bg-emerald-50 border border-emerald-200 text-emerald-800"
-              }`}
-            >
-              {statusMsg.text}
-            </div>
-          )}
+        {/* Status Alerts */}
+        {statusMsg && (
+          <div
+            className={`p-3.5 rounded-xl text-xs font-bold mb-4 flex items-center gap-2 ${
+              statusMsg.isError
+                ? "bg-[#fff0f0] border border-[#fecaca] text-[#b82e2e]"
+                : "bg-[#e9f8f1] border border-[#bce8d2] text-[#087f5b]"
+            }`}
+          >
+            <span>{statusMsg.isError ? "⚠️" : "✅"}</span>
+            <span>{statusMsg.text}</span>
+          </div>
+        )}
 
-          {/* Hidden reCAPTCHA for Admin/Officer */}
-          <div id="admin-recaptcha-container"></div>
-
-          {/* ─────────────────────────────────────────────
-              VIEW 1: Admin / Officer Login
-              ───────────────────────────────────────────── */}
-          {view === "login" ? (
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="label">জিমেইল / মোবাইল / অফিসার আইডি</label>
+        {/* ─────────────────────────────────────────────
+            VIEW 1: Standard Staff Login
+            ───────────────────────────────────────────── */}
+        {view === "login" && (
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-[#173b34] mb-1.5">ইমেইল অথবা মোবাইল নম্বর</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#70827d]">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                </div>
                 <input
-                  className="input"
-                  name="email"
+                  className="w-full rounded-xl border border-[#cfe0da] bg-white pl-11 pr-3.5 py-3 text-sm outline-none transition focus:border-[#087f5b] focus:ring-2 focus:ring-[#087f5b]/15 placeholder:text-slate-400 font-medium"
                   type="text"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="admin@gmail.com অথবা 01XXXXXXXXX"
                   required
                   autoComplete="username"
-                  placeholder="admin@gmail.com বা 01700000000"
                 />
               </div>
+            </div>
 
-              <div>
-                <label className="label">পাসওয়ার্ড</label>
+            <div>
+              <label className="block text-xs font-bold text-[#173b34] mb-1.5">পাসওয়ার্ড</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#70827d]">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </div>
                 <input
-                  className="input"
-                  name="password"
-                  type="password"
+                  className="w-full rounded-xl border border-[#cfe0da] bg-white pl-11 pr-11 py-3 text-sm outline-none transition focus:border-[#087f5b] focus:ring-2 focus:ring-[#087f5b]/15 placeholder:text-slate-400 font-medium"
+                  type={showPass ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  placeholder="আপনার পাসওয়ার্ড লিখুন"
                   required
                   autoComplete="current-password"
-                  placeholder="••••••••"
                 />
-              </div>
-
-              <button
-                className="btn-primary w-full"
-                type="submit"
-                disabled={loading}
-              >
-                {loading ? "লগইন হচ্ছে..." : "লগইন করুন"}
-              </button>
-
-              {/* Create Officer Account Link at the Bottom (Matching Customer Portal style) */}
-              <div className="pt-2 text-center border-t border-slate-100">
-                <p className="text-xs text-slate-600 mb-1.5">নতুন মাঠ কর্মকর্তা (Officer)?</p>
                 <button
                   type="button"
-                  onClick={() => {
-                    setView("register");
-                    setStatusMsg(null);
-                    setOtpSent(false);
-                  }}
-                  className="w-full py-2.5 rounded-xl border-2 border-brand-700 text-brand-700 hover:bg-brand-50 text-xs font-bold transition"
+                  onClick={() => setShowPass(!showPass)}
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#70827d] hover:text-[#173b34]"
                 >
-                  📝 নতুন অফিসার একাউন্ট খুলুন (রেজিস্টার)
-                </button>
-              </div>
-
-              <div className="flex justify-center text-sm pt-1">
-                <Link
-                  href="/"
-                  className="text-slate-500 hover:text-brand-700 text-xs font-semibold"
-                >
-                  ← হোম পেজে ফিরে যান
-                </Link>
-              </div>
-            </form>
-          ) : (
-            /* ─────────────────────────────────────────────
-                VIEW 2: Officer Registration with SMS OTP
-                ───────────────────────────────────────────── */
-            <div className="space-y-4">
-              {!otpSent ? (
-                <form onSubmit={handleSendOfficerOTP} className="space-y-3">
-                  <div>
-                    <label className="label">অফিসারের পূর্ণ নাম *</label>
-                    <input
-                      className="input"
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      required
-                      placeholder="আপনার নাম লিখুন"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="label">জিমেইল / ইমেইল *</label>
-                    <input
-                      className="input"
-                      type="email"
-                      value={regEmail}
-                      onChange={(e) => setRegEmail(e.target.value)}
-                      required
-                      placeholder="officer@gmail.com"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="label">মোবাইল নম্বর (OTP এর জন্য) *</label>
-                    <input
-                      className="input"
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      inputMode="numeric"
-                      required
-                      placeholder="01700000000"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="label">পাসওয়ার্ড *</label>
-                      <input
-                        className="input font-bold"
-                        type="password"
-                        value={regPassword}
-                        onChange={(e) => setRegPassword(e.target.value)}
-                        required
-                        placeholder="••••••••"
-                      />
-                    </div>
-                    <div>
-                      <label className="label">নিশ্চিত করুন *</label>
-                      <input
-                        className="input font-bold"
-                        type="password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        required
-                        placeholder="••••••••"
-                      />
-                    </div>
-                  </div>
-
-                  <p className="text-[11px] text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
-                    ℹ️ রেজিস্ট্রেশনের পর এডমিন অনুমোদন প্রদান করলে আপনি এই আইডি দিয়ে লগইন করতে পারবেন।
-                  </p>
-
-                  <button
-                    className="btn-primary w-full"
-                    type="submit"
-                    disabled={loading}
-                  >
-                    {loading ? "SMS পাঠানো হচ্ছে..." : "📱 SMS OTP পাঠিয়ে আবেদন করুন"}
-                  </button>
-                </form>
-              ) : (
-                <form onSubmit={handleVerifyOfficerOTP} className="space-y-4">
-                  <div className="text-center">
-                    <p className="text-xs text-slate-600">
-                      <strong>{phone}</strong> নম্বরে পাঠানো ৬ সংখ্যার OTP কোডটি লিখুন:
-                    </p>
-                  </div>
-
-                  <div>
-                    <label className="label">৬ সংখ্যার OTP কোড</label>
-                    <input
-                      className="input text-center text-2xl tracking-[0.4em] font-bold"
-                      type="number"
-                      value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value)}
-                      inputMode="numeric"
-                      maxLength={6}
-                      required
-                      placeholder="••••••"
-                      autoFocus
-                    />
-                  </div>
-
-                  <button
-                    className="btn-primary w-full"
-                    type="submit"
-                    disabled={loading}
-                  >
-                    {loading ? "যাচাই হচ্ছে..." : "✓ ভেরিফাই ও আবেদন জমা দিন"}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOtpSent(false);
-                      setOtpCode("");
-                    }}
-                    className="w-full text-center text-xs text-slate-500 hover:text-brand-700 py-1"
-                  >
-                    ← তথ্য পরিবর্তন বা পুনরায় OTP পাঠান
-                  </button>
-                </form>
-              )}
-
-              <div className="pt-2 text-center border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setView("login");
-                    setStatusMsg(null);
-                  }}
-                  className="text-xs font-bold text-slate-600 hover:text-brand-700"
-                >
-                  ← আগে থেকেই একাউন্ট আছে? লগইন করুন
+                  {showPass ? "🙈" : "👁️"}
                 </button>
               </div>
             </div>
-          )}
-        </div>
 
-        <p className="text-center text-white/70 text-[11px] mt-3">
-          SSL সুরক্ষিত • শুধুমাত্র অনুমোদিত কর্মী ও এডমিনদের জন্য
-        </p>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-base shadow-[0_4px_16px_rgba(8,127,91,.25)] transition duration-150 disabled:opacity-50"
+            >
+              {loading ? "লগইন হচ্ছে..." : "লগইন করুন"}
+            </button>
+
+            {/* Sub-actions */}
+            <div className="pt-2 text-center border-t border-[#edf3f0]">
+              <button
+                type="button"
+                onClick={() => {
+                  setView("register");
+                  setStatusMsg(null);
+                }}
+                className="text-xs font-bold text-[#087f5b] hover:underline"
+              >
+                নতুন অফিসার? রেজিস্ট্রেশনের জন্য আবেদন করুন →
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* ─────────────────────────────────────────────
+            VIEW 2: Officer Register with SMS OTP
+            ───────────────────────────────────────────── */}
+        {view === "register" && (
+          <div className="space-y-4">
+            <div className="text-center pb-1">
+              <h3 className="text-sm font-extrabold text-[#103c32]">
+                {otpSent ? "OTP যাচাই করুন" : "নতুন কালেকশন অফিসার রেজিস্ট্রেশন"}
+              </h3>
+            </div>
+
+            {!otpSent ? (
+              <form onSubmit={handleSendRegisterOTP} className="space-y-3">
+                <div>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">পূর্ণ নাম *</label>
+                  <input
+                    className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                    placeholder="আপনার নাম"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">মোবাইল নম্বর *</label>
+                  <input
+                    className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    required
+                    placeholder="01XXXXXXXXX"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">ইমেইল (ঐচ্ছিক)</label>
+                  <input
+                    className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
+                    type="email"
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
+                    placeholder="officer@gmail.com"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs font-bold text-[#173b34] mb-1">পাসওয়ার্ড *</label>
+                    <input
+                      className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
+                      type="password"
+                      value={regPassword}
+                      onChange={(e) => setRegPassword(e.target.value)}
+                      required
+                      placeholder="••••••"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#173b34] mb-1">পাসওয়ার্ড নিশ্চিত *</label>
+                    <input
+                      className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      required
+                      placeholder="••••••"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-md transition mt-2"
+                >
+                  {loading ? "SMS পাঠানো হচ্ছে..." : "📱 SMS OTP পাঠিয়ে আবেদন করুন"}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleVerifyRegisterOTP} className="space-y-4">
+                <div className="text-center">
+                  <p className="text-xs text-[#70827d]">
+                    <strong>{phone}</strong> নম্বরে পাঠানো ৬ সংখ্যার OTP কোড লিখুন:
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1.5">৬ সংখ্যার OTP কোড</label>
+                  <input
+                    className="w-full rounded-xl border border-[#cfe0da] bg-white py-3 text-center text-2xl tracking-[0.3em] font-extrabold outline-none focus:border-[#087f5b]"
+                    type="number"
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value)}
+                    placeholder="••••••"
+                    required
+                    autoFocus
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-md transition"
+                >
+                  {loading ? "যাচাই হচ্ছে..." : "✓ আবেদন নিশ্চিত করুন"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOtpSent(false);
+                    setOtpCode("");
+                  }}
+                  className="w-full text-center text-xs text-[#70827d] hover:text-[#087f5b]"
+                >
+                  ← সংশোধন বা পুনরায় কোড পাঠান
+                </button>
+              </form>
+            )}
+
+            <div className="pt-2 text-center border-t border-[#edf3f0]">
+              <button
+                type="button"
+                onClick={() => {
+                  setView("login");
+                  setStatusMsg(null);
+                }}
+                className="text-xs font-bold text-[#087f5b] hover:underline"
+              >
+                ← লগইন পেজে ফিরে যান
+              </button>
+            </div>
+          </div>
+        )}
+
+      </div>
+
+      {/* Trust Badge at the bottom */}
+      <div className="max-w-md w-full mx-auto text-center mt-4">
+        <div className="inline-flex items-center gap-2 text-xs font-bold text-[#087f5b] bg-[#e9f8f1] px-4 py-2 rounded-full border border-[#bce8d2]">
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span>নিরাপদ, বিশ্বাসযোগ্য, আপনার পাশে</span>
+        </div>
       </div>
     </main>
   );

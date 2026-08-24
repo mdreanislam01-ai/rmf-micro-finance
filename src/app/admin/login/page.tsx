@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ADMIN_COOKIE, verifyToken } from "@/lib/auth";
@@ -16,5 +17,9 @@ export default async function AdminLogin({
   const error = searchParams?.error;
   const next = searchParams?.next || "";
 
-  return <AdminLoginClient initialError={error} next={next} />;
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#f4faf7] flex items-center justify-center text-xs text-[#70827d]">লোড হচ্ছে...</div>}>
+      <AdminLoginClient initialError={error} next={next} />
+    </Suspense>
+  );
 }

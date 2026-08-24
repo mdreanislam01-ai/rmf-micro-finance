@@ -29,13 +29,20 @@ export default function CustomerLoginClient({
   next?: string;
 }) {
   const router = useRouter();
-  const [view, setView] = useState<"login" | "register" | "forgot">("login");
+  const [view, setView] = useState<"login" | "register" | "forgot" | "otp-login">("login");
+  const [showPass, setShowPass] = useState(false);
 
-  // 1. Login State
+  // 1. PIN Login State
   const [mobile, setMobile] = useState("");
   const [pin, setPin] = useState("");
 
-  // 2. Register State
+  // 2. Direct OTP Login State
+  const [otpLoginCode, setOtpLoginCode] = useState("");
+  const [otpLoginSent, setOtpLoginSent] = useState(false);
+  const [otpConfirmationResult, setOtpConfirmationResult] =
+    useState<ConfirmationResult | null>(null);
+
+  // 3. Register State
   const [regName, setRegName] = useState("");
   const [regMobile, setRegMobile] = useState("");
   const [regEmail, setRegEmail] = useState("");
@@ -47,7 +54,7 @@ export default function CustomerLoginClient({
   const [regConfirmationResult, setRegConfirmationResult] =
     useState<ConfirmationResult | null>(null);
 
-  // 3. Forgot PIN State
+  // 4. Forgot PIN State
   const [forgotMobile, setForgotMobile] = useState("");
   const [forgotOtpCode, setForgotOtpCode] = useState("");
   const [newPin, setNewPin] = useState("");
@@ -112,7 +119,7 @@ export default function CustomerLoginClient({
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "ভুল মোবাইল নম্বর অথবা পিন");
+        throw new Error(data.message || "ভুল মোবাইল নম্বর অথবা পাসওয়ার্ড/পিন");
       }
 
       router.push(next || "/customer");
@@ -125,7 +132,100 @@ export default function CustomerLoginClient({
   };
 
   // ─────────────────────────────────────────────
-  // 2. Registration - Step 1: Send SMS OTP
+  // 2. Direct SMS OTP Login
+  // ─────────────────────────────────────────────
+  const handleSendLoginOTP = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatusMsg(null);
+
+    const clean = getCleanMobile(mobile);
+    if (clean.length < 13) {
+      setStatusMsg({ text: "সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 01XXXXXXXXX)", isError: true });
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+      const auth = getAuth(app);
+
+      if (!recaptchaVerifierRef.current) {
+        recaptchaVerifierRef.current = new RecaptchaVerifier(
+          auth,
+          "recaptcha-container",
+          { size: "invisible", callback: () => {} }
+        );
+      }
+
+      const result = await signInWithPhoneNumber(
+        auth,
+        clean,
+        recaptchaVerifierRef.current
+      );
+      setOtpConfirmationResult(result);
+      setOtpLoginSent(true);
+      setStatusMsg({
+        text: "আপনার মোবাইলে ৬ সংখ্যার OTP কোড পাঠানো হয়েছে!",
+        isError: false,
+      });
+    } catch (err: any) {
+      console.error("SMS OTP Login Error:", err);
+      let errMsg = err?.message || "OTP পাঠানো সম্ভব হয়নি";
+      if (err?.code === "auth/invalid-phone-number") errMsg = "মোবাইল নম্বরটি সঠিক নয়";
+      else if (err?.code === "auth/too-many-requests") errMsg = "অতিরিক্ত চেষ্টার কারণে সাময়িক ব্লক। কিছুক্ষণ পর চেষ্টা করুন।";
+      else if (err?.code === "auth/quota-exceeded") errMsg = "আজকের ফ্রি এসএমএস কোটা শেষ। পিন দিয়ে লগইন করুন।";
+      setStatusMsg({ text: errMsg, isError: true });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyLoginOTP = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatusMsg(null);
+
+    if (!otpLoginCode || otpLoginCode.trim().length < 6) {
+      setStatusMsg({ text: "৬ সংখ্যার OTP কোডটি লিখুন", isError: true });
+      return;
+    }
+
+    if (!otpConfirmationResult) {
+      setStatusMsg({ text: "আগে OTP কোড পাঠান", isError: true });
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      await otpConfirmationResult.confirm(otpLoginCode.trim());
+
+      const res = await fetch("/api/auth/customer/otp-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mobile: mobile.trim() }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "লগইন সম্পন্ন করা যায়নি");
+      }
+
+      setStatusMsg({ text: "লগইন সফল হয়েছে! ড্যাশবোর্ডে প্রবেশ করা হচ্ছে...", isError: false });
+      setTimeout(() => {
+        router.push(next || "/customer");
+        router.refresh();
+      }, 500);
+    } catch (err: any) {
+      console.error(err);
+      setStatusMsg({ text: err?.message || "ভুল OTP কোড! আবার চেষ্টা করুন।", isError: true });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ─────────────────────────────────────────────
+  // 3. Registration - Step 1: Send SMS OTP
   // ─────────────────────────────────────────────
   const handleSendRegOTP = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -190,7 +290,7 @@ export default function CustomerLoginClient({
   };
 
   // ─────────────────────────────────────────────
-  // 2. Registration - Step 2: Verify OTP & Create Account
+  // 3. Registration - Step 2: Verify OTP & Create Account
   // ─────────────────────────────────────────────
   const handleVerifyRegOTP = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -209,10 +309,8 @@ export default function CustomerLoginClient({
     setLoading(true);
 
     try {
-      // Verify OTP with Firebase
       await regConfirmationResult.confirm(regOtpCode.trim());
 
-      // Create Customer Account in Database
       const res = await fetch("/api/auth/customer/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -251,7 +349,7 @@ export default function CustomerLoginClient({
   };
 
   // ─────────────────────────────────────────────
-  // 3. Forgot PIN - Step 1: Send SMS OTP
+  // 4. Forgot PIN - Step 1: Send SMS OTP
   // ─────────────────────────────────────────────
   const handleSendForgotOTP = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -301,7 +399,7 @@ export default function CustomerLoginClient({
   };
 
   // ─────────────────────────────────────────────
-  // 3. Forgot PIN - Step 2: Verify & Reset PIN
+  // 4. Forgot PIN - Step 2: Verify & Reset PIN
   // ─────────────────────────────────────────────
   const handleResetPin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -318,7 +416,7 @@ export default function CustomerLoginClient({
     }
 
     if (newPin !== confirmPin) {
-      setStatusMsg({ text: "উভয় পিন নম্বর একই হতে হবে", isError: true });
+      setStatusMsg({ text: "উভয় পিন একই হতে হবে", isError: true });
       return;
     }
 
@@ -336,18 +434,18 @@ export default function CustomerLoginClient({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          mobile: forgotMobile,
+          mobile: forgotMobile.trim(),
           newPin: newPin.trim(),
         }),
       });
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "পিন রিসেট ব্যর্থ হয়েছে");
+        throw new Error(data.message || "পিন রিসেট করা যায়নি");
       }
 
       setStatusMsg({
-        text: `পিন সফলভাবে পরিবর্তন হয়েছে! ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে...`,
+        text: "আপনার পিন সফলভাবে পরিবর্তন করা হয়েছে! লগইন করা হচ্ছে...",
         isError: false,
       });
 
@@ -358,7 +456,7 @@ export default function CustomerLoginClient({
     } catch (err: any) {
       console.error(err);
       setStatusMsg({
-        text: err?.message || "ভুল OTP কোড! পুনরায় চেষ্টা করুন।",
+        text: err?.message || "ভুল OTP কোড! আবার চেষ্টা করুন।",
         isError: true,
       });
     } finally {
@@ -367,406 +465,527 @@ export default function CustomerLoginClient({
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 p-4 sm:p-6">
-      <div className="w-full max-w-sm">
-        <div className="text-center text-white mb-6">
-          <img
-            src="/logo.png"
-            alt="RMF Micro Finance"
-            className="mx-auto mb-3 h-16 w-16 rounded-2xl object-contain shadow-lg"
-          />
-          <h1 className="text-2xl font-extrabold">কাস্টমার পোর্টাল</h1>
-          <p className="text-brand-100 text-sm">
-            {view === "login"
-              ? "RMF Micro Finance"
-              : view === "register"
-              ? "নতুন কাস্টমার রেজিস্ট্রেশন"
-              : "পিন রিসেট (Forgot PIN)"}
-          </p>
+    <main className="min-h-screen bg-gradient-to-b from-[#f4fff9] via-[#e9f8f1] to-[#f4faf7] flex flex-col justify-between py-6 px-4">
+      {/* Invisible reCAPTCHA container */}
+      <div id="recaptcha-container" />
+
+      {/* Top Bar matching Screen 3 Mockup */}
+      <header className="max-w-md w-full mx-auto flex items-center justify-between py-2">
+        <Link
+          href="/"
+          className="w-10 h-10 rounded-xl bg-white border border-[#dceae5] flex items-center justify-center text-[#087f5b] hover:bg-[#e9f8f1] transition"
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+        </Link>
+        <span className="font-extrabold text-lg text-[#103c32]">কাস্টমার লগইন</span>
+        <div className="w-10" />
+      </header>
+
+      {/* Main Card */}
+      <div className="max-w-md w-full mx-auto bg-white rounded-[28px] border border-[#dceae5] shadow-[0_8px_24px_rgba(15,74,59,.09)] p-6 sm:p-8 my-auto">
+        
+        {/* Centered Brand & Title */}
+        <div className="text-center mb-6">
+          <div className="mx-auto w-16 h-16 rounded-2xl bg-[#087f5b] flex items-center justify-center text-white shadow-[0_6px_16px_rgba(8,127,91,.25)] mb-3">
+            <svg className="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+            </svg>
+          </div>
+          <h1 className="text-2xl font-black text-[#103c32]">RMF</h1>
+          <div className="text-xs font-bold text-[#087f5b] uppercase tracking-wider mb-2">Micro Finance</div>
+          <h2 className="text-xl font-extrabold text-[#103c32]">কাস্টমার লগইন</h2>
+          <p className="text-xs font-semibold text-[#70827d] mt-0.5">আপনার তথ্য দেখতে লগইন করুন</p>
         </div>
 
-        <div className="bg-white rounded-3xl shadow-2xl p-6 sm:p-7 space-y-4">
-          {/* Status Alert Message */}
-          {statusMsg && (
-            <div
-              className={`rounded-xl text-xs px-4 py-3 font-semibold ${
-                statusMsg.isError
-                  ? "bg-red-50 border border-red-200 text-red-700"
-                  : "bg-emerald-50 border border-emerald-200 text-emerald-800"
-              }`}
-            >
-              {statusMsg.text}
-            </div>
-          )}
+        {/* Status Alerts */}
+        {statusMsg && (
+          <div
+            className={`p-3.5 rounded-xl text-xs font-bold mb-4 flex items-center gap-2 ${
+              statusMsg.isError
+                ? "bg-[#fff0f0] border border-[#fecaca] text-[#b82e2e]"
+                : "bg-[#e9f8f1] border border-[#bce8d2] text-[#087f5b]"
+            }`}
+          >
+            <span>{statusMsg.isError ? "⚠️" : "✅"}</span>
+            <span>{statusMsg.text}</span>
+          </div>
+        )}
 
-          {/* Hidden reCAPTCHA container */}
-          <div id="recaptcha-container"></div>
-
-          {/* ─────────────────────────────────────────────
-              VIEW 1: Standard Mobile + PIN Login
-              ───────────────────────────────────────────── */}
-          {view === "login" && (
-            <form onSubmit={handlePinLogin} className="space-y-4">
-              <div>
-                <label className="label">মোবাইল নম্বর</label>
-                <input
-                  className="input"
-                  name="mobile"
-                  value={mobile}
-                  onChange={(e) => setMobile(e.target.value)}
-                  inputMode="numeric"
-                  required
-                  autoComplete="tel"
-                  placeholder="01712345678"
-                />
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between">
-                  <label className="label">পিন নম্বর</label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setView("forgot");
-                      setForgotMobile(mobile || "");
-                      setStatusMsg(null);
-                      setForgotOtpSent(false);
-                      setForgotOtpCode("");
-                      setNewPin("");
-                      setConfirmPin("");
-                    }}
-                    className="text-xs font-bold text-brand-700 hover:text-brand-900 transition hover:underline"
-                  >
-                    পিন ভুলে গেছেন?
-                  </button>
+        {/* ─────────────────────────────────────────────
+            VIEW 1: Standard PIN Login (Mockup Screen 3)
+            ───────────────────────────────────────────── */}
+        {view === "login" && (
+          <form onSubmit={handlePinLogin} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-[#173b34] mb-1.5">মোবাইল নাম্বার</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#70827d]">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                  </svg>
                 </div>
                 <input
-                  className="input text-center text-2xl tracking-[0.5em] font-bold"
-                  name="pin"
-                  type="password"
-                  value={pin}
-                  onChange={(e) => setPin(e.target.value)}
-                  inputMode="numeric"
-                  maxLength={6}
+                  className="w-full rounded-xl border border-[#cfe0da] bg-white pl-11 pr-3.5 py-3 text-sm outline-none transition focus:border-[#087f5b] focus:ring-2 focus:ring-[#087f5b]/15 placeholder:text-slate-400 font-medium"
+                  type="tel"
+                  value={mobile}
+                  onChange={(e) => setMobile(e.target.value)}
+                  placeholder="01XXXXXXXXX"
                   required
-                  placeholder="••••"
+                  autoComplete="username tel"
                 />
               </div>
+            </div>
 
+            <div>
+              <label className="block text-xs font-bold text-[#173b34] mb-1.5">পাসওয়ার্ড / পিন</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#70827d]">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </div>
+                <input
+                  className="w-full rounded-xl border border-[#cfe0da] bg-white pl-11 pr-11 py-3 text-sm outline-none transition focus:border-[#087f5b] focus:ring-2 focus:ring-[#087f5b]/15 placeholder:text-slate-400 font-medium"
+                  type={showPass ? "text" : "password"}
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value)}
+                  placeholder="পাসওয়ার্ড লিখুন"
+                  required
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPass(!showPass)}
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#70827d] hover:text-[#173b34]"
+                >
+                  {showPass ? "🙈" : "👁️"}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-base shadow-[0_4px_16px_rgba(8,127,91,.25)] transition duration-150 disabled:opacity-50"
+            >
+              {loading ? "লগইন হচ্ছে..." : "লগইন"}
+            </button>
+
+            {/* Sub-actions */}
+            <div className="flex items-center justify-between pt-1">
               <button
-                className="btn-primary w-full"
-                type="submit"
-                disabled={loading}
+                type="button"
+                onClick={() => {
+                  setView("forgot");
+                  setStatusMsg(null);
+                }}
+                className="text-xs font-bold text-[#087f5b] hover:underline"
               >
-                {loading ? "লগইন হচ্ছে..." : "লগইন করুন"}
+                পাসওয়ার্ড ভুলে গেছেন?
               </button>
 
-              {/* Create Account Link */}
-              <div className="pt-2 text-center border-t border-slate-100">
-                <p className="text-xs text-slate-600 mb-1.5">নতুন কাস্টমার?</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setView("otp-login");
+                  setStatusMsg(null);
+                }}
+                className="text-xs font-bold text-[#2d7ff9] hover:underline"
+              >
+                📱 SMS OTP লগইন
+              </button>
+            </div>
+
+            {/* Divider "অথবা" */}
+            <div className="relative my-4">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-[#dceae5]"></div>
+              </div>
+              <div className="relative flex justify-center text-xs">
+                <span className="bg-white px-3 text-[#70827d] font-bold">অথবা</span>
+              </div>
+            </div>
+
+            {/* Register Card Button */}
+            <button
+              type="button"
+              onClick={() => {
+                setView("register");
+                setStatusMsg(null);
+              }}
+              className="w-full rounded-xl border border-[#dceae5] hover:border-[#087f5b] bg-[#f4faf7] hover:bg-[#e9f8f1] p-3 text-center transition"
+            >
+              <div className="flex items-center justify-center gap-2 text-sm font-extrabold text-[#087f5b]">
+                <span>👤</span>
+                <span>নিবন্ধন করুন</span>
+              </div>
+              <small className="block text-[11px] text-[#70827d] mt-0.5">নতুন হলে এখানে রেজিস্ট্রেশন করুন</small>
+            </button>
+          </form>
+        )}
+
+        {/* ─────────────────────────────────────────────
+            VIEW 2: SMS OTP Direct Login
+            ───────────────────────────────────────────── */}
+        {view === "otp-login" && (
+          <div className="space-y-4">
+            <div className="text-center pb-1">
+              <h3 className="text-sm font-extrabold text-[#103c32]">
+                {otpLoginSent ? "OTP কোড যাচাই করুন" : "মোবাইলে সরাসরি OTP দিয়ে লগইন"}
+              </h3>
+              <p className="text-xs text-[#70827d] mt-0.5">
+                {otpLoginSent
+                  ? `${mobile} নম্বরে পাঠানো ৬ সংখ্যার কোড লিখুন`
+                  : "আপনার নিবন্ধিত মোবাইল নম্বর দিন"}
+              </p>
+            </div>
+
+            {!otpLoginSent ? (
+              <form onSubmit={handleSendLoginOTP} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1.5">মোবাইল নাম্বার</label>
+                  <input
+                    className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-3 text-sm outline-none transition focus:border-[#087f5b] focus:ring-2 focus:ring-[#087f5b]/15 placeholder:text-slate-400 font-medium"
+                    type="tel"
+                    value={mobile}
+                    onChange={(e) => setMobile(e.target.value)}
+                    placeholder="01XXXXXXXXX"
+                    required
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-md transition"
+                >
+                  {loading ? "SMS পাঠানো হচ্ছে..." : "📱 SMS OTP পাঠান"}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleVerifyLoginOTP} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1.5">৬ সংখ্যার OTP কোড</label>
+                  <input
+                    className="w-full rounded-xl border border-[#cfe0da] bg-white py-3 text-center text-2xl tracking-[0.3em] font-extrabold outline-none focus:border-[#087f5b]"
+                    type="number"
+                    value={otpLoginCode}
+                    onChange={(e) => setOtpLoginCode(e.target.value)}
+                    placeholder="••••••"
+                    required
+                    autoFocus
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-md transition"
+                >
+                  {loading ? "যাচাই হচ্ছে..." : "✓ লগইন নিশ্চিত করুন"}
+                </button>
+
                 <button
                   type="button"
                   onClick={() => {
-                    setView("register");
-                    setStatusMsg(null);
+                    setOtpLoginSent(false);
+                    setOtpLoginCode("");
+                  }}
+                  className="w-full text-center text-xs text-[#70827d] hover:text-[#087f5b]"
+                >
+                  ← নম্বর সংশোধন বা পুনরায় কোড পাঠান
+                </button>
+              </form>
+            )}
+
+            <div className="pt-2 text-center border-t border-[#edf3f0]">
+              <button
+                type="button"
+                onClick={() => {
+                  setView("login");
+                  setStatusMsg(null);
+                }}
+                className="text-xs font-bold text-[#087f5b] hover:underline"
+              >
+                ← পাসওয়ার্ড / পিন দিয়ে লগইন করুন
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ─────────────────────────────────────────────
+            VIEW 3: Register with SMS OTP
+            ───────────────────────────────────────────── */}
+        {view === "register" && (
+          <div className="space-y-4">
+            <div className="text-center pb-1">
+              <h3 className="text-sm font-extrabold text-[#103c32]">
+                {regOtpSent ? "OTP যাচাই করে একাউন্ট নিশ্চিত করুন" : "নতুন কাস্টমার নিবন্ধন"}
+              </h3>
+            </div>
+
+            {!regOtpSent ? (
+              <form onSubmit={handleSendRegOTP} className="space-y-3">
+                <div>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">পূর্ণ নাম *</label>
+                  <input
+                    className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
+                    type="text"
+                    value={regName}
+                    onChange={(e) => setRegName(e.target.value)}
+                    required
+                    placeholder="আপনার নাম লিখুন"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">মোবাইল নম্বর *</label>
+                  <input
+                    className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
+                    type="tel"
+                    value={regMobile}
+                    onChange={(e) => setRegMobile(e.target.value)}
+                    required
+                    placeholder="01XXXXXXXXX"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">ইমেইল (ঐচ্ছিক)</label>
+                  <input
+                    className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
+                    type="email"
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
+                    placeholder="example@gmail.com"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs font-bold text-[#173b34] mb-1">পিন (৪-৬ সংখ্যা) *</label>
+                    <input
+                      className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b] text-center font-bold"
+                      type="password"
+                      value={regPin}
+                      onChange={(e) => setRegPin(e.target.value)}
+                      maxLength={6}
+                      required
+                      placeholder="••••"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#173b34] mb-1">পিন নিশ্চিত *</label>
+                    <input
+                      className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b] text-center font-bold"
+                      type="password"
+                      value={regConfirmPin}
+                      onChange={(e) => setRegConfirmPin(e.target.value)}
+                      maxLength={6}
+                      required
+                      placeholder="••••"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">ঠিকানা (ঐচ্ছিক)</label>
+                  <input
+                    className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
+                    type="text"
+                    value={regAddress}
+                    onChange={(e) => setRegAddress(e.target.value)}
+                    placeholder="গ্রাম/এলাকা, থানা, জেলা"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-md transition mt-2"
+                >
+                  {loading ? "SMS পাঠানো হচ্ছে..." : "📱 SMS OTP পাঠিয়ে একাউন্ট খুলুন"}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleVerifyRegOTP} className="space-y-4">
+                <div className="text-center">
+                  <p className="text-xs text-[#70827d]">
+                    <strong>{regMobile}</strong> নম্বরে পাঠানো ৬ সংখ্যার OTP কোড লিখুন:
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1.5">৬ সংখ্যার OTP কোড</label>
+                  <input
+                    className="w-full rounded-xl border border-[#cfe0da] bg-white py-3 text-center text-2xl tracking-[0.3em] font-extrabold outline-none focus:border-[#087f5b]"
+                    type="number"
+                    value={regOtpCode}
+                    onChange={(e) => setRegOtpCode(e.target.value)}
+                    placeholder="••••••"
+                    required
+                    autoFocus
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-md transition"
+                >
+                  {loading ? "যাচাই হচ্ছে..." : "✓ ভেরিফাই করে একাউন্ট চালু করুন"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
                     setRegOtpSent(false);
+                    setRegOtpCode("");
                   }}
-                  className="w-full py-2.5 rounded-xl border-2 border-brand-700 text-brand-700 hover:bg-brand-50 text-xs font-bold transition"
+                  className="w-full text-center text-xs text-[#70827d] hover:text-[#087f5b]"
                 >
-                  📝 নতুন একাউন্ট খুলুন (রেজিস্টার)
+                  ← সংশোধন বা পুনরায় কোড পাঠান
                 </button>
-              </div>
+              </form>
+            )}
 
-              <div className="flex justify-between text-sm pt-2">
-                <Link
-                  href="/customer/about"
-                  className="text-slate-500 hover:text-brand-700"
+            <div className="pt-2 text-center border-t border-[#edf3f0]">
+              <button
+                type="button"
+                onClick={() => {
+                  setView("login");
+                  setStatusMsg(null);
+                }}
+                className="text-xs font-bold text-[#087f5b] hover:underline"
+              >
+                ← একাউন্ট আছে? লগইন করুন
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ─────────────────────────────────────────────
+            VIEW 4: Forgot PIN & Reset via SMS OTP
+            ───────────────────────────────────────────── */}
+        {view === "forgot" && (
+          <div className="space-y-4">
+            <div className="text-center pb-1">
+              <h3 className="text-sm font-extrabold text-[#103c32]">
+                {forgotOtpSent ? "নতুন পিন সেট করুন" : "মোবাইলে OTP কোড পাঠান"}
+              </h3>
+            </div>
+
+            {!forgotOtpSent ? (
+              <form onSubmit={handleSendForgotOTP} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1.5">নিবন্ধিত মোবাইল নম্বর</label>
+                  <input
+                    className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#087f5b]"
+                    type="tel"
+                    value={forgotMobile}
+                    onChange={(e) => setForgotMobile(e.target.value)}
+                    required
+                    placeholder="01XXXXXXXXX"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-md transition"
                 >
-                  আমাদের সম্পর্কে
-                </Link>
-                <Link href="/" className="text-slate-500 hover:text-brand-700">
-                  ← হোম
-                </Link>
-              </div>
-            </form>
-          )}
+                  {loading ? "SMS পাঠানো হচ্ছে..." : "📱 SMS OTP পাঠান"}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleResetPin} className="space-y-3">
+                <div>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">৬ সংখ্যার OTP কোড</label>
+                  <input
+                    className="w-full rounded-xl border border-[#cfe0da] bg-white py-2.5 text-center text-xl tracking-[0.3em] font-extrabold outline-none focus:border-[#087f5b]"
+                    type="number"
+                    value={forgotOtpCode}
+                    onChange={(e) => setForgotOtpCode(e.target.value)}
+                    required
+                    placeholder="••••••"
+                    autoFocus
+                  />
+                </div>
 
-          {/* ─────────────────────────────────────────────
-              VIEW 2: Customer Registration with OTP
-              ───────────────────────────────────────────── */}
-          {view === "register" && (
-            <div className="space-y-4">
-              {!regOtpSent ? (
-                <form onSubmit={handleSendRegOTP} className="space-y-3">
-                  <div>
-                    <label className="label">পূর্ণ নাম *</label>
-                    <input
-                      className="input"
-                      type="text"
-                      value={regName}
-                      onChange={(e) => setRegName(e.target.value)}
-                      required
-                      placeholder="আপনার নাম লিখুন"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">নতুন পিন (৪–৬ সংখ্যা)</label>
+                  <input
+                    className="w-full rounded-xl border border-[#cfe0da] bg-white py-2.5 text-center text-xl tracking-[0.2em] font-extrabold outline-none focus:border-[#087f5b]"
+                    type="password"
+                    value={newPin}
+                    onChange={(e) => setNewPin(e.target.value)}
+                    maxLength={6}
+                    required
+                    placeholder="••••"
+                  />
+                </div>
 
-                  <div>
-                    <label className="label">মোবাইল নম্বর *</label>
-                    <input
-                      className="input"
-                      type="tel"
-                      value={regMobile}
-                      onChange={(e) => setRegMobile(e.target.value)}
-                      inputMode="numeric"
-                      required
-                      autoComplete="tel"
-                      placeholder="01700000000"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">নতুন পিন নিশ্চিত করুন</label>
+                  <input
+                    className="w-full rounded-xl border border-[#cfe0da] bg-white py-2.5 text-center text-xl tracking-[0.2em] font-extrabold outline-none focus:border-[#087f5b]"
+                    type="password"
+                    value={confirmPin}
+                    onChange={(e) => setConfirmPin(e.target.value)}
+                    maxLength={6}
+                    required
+                    placeholder="••••"
+                  />
+                </div>
 
-                  <div>
-                    <label className="label">জিমেইল / ইমেইল (ঐচ্ছিক)</label>
-                    <input
-                      className="input"
-                      type="email"
-                      value={regEmail}
-                      onChange={(e) => setRegEmail(e.target.value)}
-                      placeholder="yourname@gmail.com"
-                    />
-                  </div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-md transition"
+                >
+                  {loading ? "রিসেট হচ্ছে..." : "✓ পিন রিসেট ও লগইন"}
+                </button>
 
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="label">পিন (৪-৬ সংখ্যা) *</label>
-                      <input
-                        className="input text-center font-bold tracking-widest"
-                        type="password"
-                        value={regPin}
-                        onChange={(e) => setRegPin(e.target.value)}
-                        inputMode="numeric"
-                        maxLength={6}
-                        required
-                        placeholder="••••"
-                      />
-                    </div>
-                    <div>
-                      <label className="label">পিন নিশ্চিত *</label>
-                      <input
-                        className="input text-center font-bold tracking-widest"
-                        type="password"
-                        value={regConfirmPin}
-                        onChange={(e) => setRegConfirmPin(e.target.value)}
-                        inputMode="numeric"
-                        maxLength={6}
-                        required
-                        placeholder="••••"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="label">ঠিকানা (ঐচ্ছিক)</label>
-                    <input
-                      className="input"
-                      type="text"
-                      value={regAddress}
-                      onChange={(e) => setRegAddress(e.target.value)}
-                      placeholder="গ্রাম/এলাকা, থানা, জেলা"
-                    />
-                  </div>
-
-                  <button
-                    className="btn-primary w-full mt-2"
-                    type="submit"
-                    disabled={loading}
-                  >
-                    {loading ? "SMS পাঠানো হচ্ছে..." : "📱 SMS OTP পাঠিয়ে একাউন্ট খুলুন"}
-                  </button>
-                </form>
-              ) : (
-                <form onSubmit={handleVerifyRegOTP} className="space-y-4">
-                  <div className="text-center">
-                    <p className="text-xs text-slate-600">
-                      <strong>{regMobile}</strong> নম্বরে পাঠানো ৬ সংখ্যার OTP কোডটি লিখুন:
-                    </p>
-                  </div>
-
-                  <div>
-                    <label className="label">৬ সংখ্যার OTP কোড</label>
-                    <input
-                      className="input text-center text-2xl tracking-[0.4em] font-bold"
-                      type="number"
-                      value={regOtpCode}
-                      onChange={(e) => setRegOtpCode(e.target.value)}
-                      inputMode="numeric"
-                      maxLength={6}
-                      required
-                      placeholder="••••••"
-                      autoFocus
-                    />
-                  </div>
-
-                  <button
-                    className="btn-primary w-full"
-                    type="submit"
-                    disabled={loading}
-                  >
-                    {loading ? "যাচাই হচ্ছে..." : "✓ ভেরিফাই করে একাউন্ট চালু করুন"}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRegOtpSent(false);
-                      setRegOtpCode("");
-                    }}
-                    className="w-full text-center text-xs text-slate-500 hover:text-brand-700 py-1"
-                  >
-                    ← তথ্য সংশোধন বা পুনরায় কোড পাঠান
-                  </button>
-                </form>
-              )}
-
-              <div className="pt-2 text-center border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => {
-                    setView("login");
-                    setStatusMsg(null);
+                    setForgotOtpSent(false);
+                    setForgotOtpCode("");
                   }}
-                  className="text-xs font-bold text-slate-600 hover:text-brand-700"
+                  className="w-full text-center text-xs text-[#70827d] hover:text-[#087f5b]"
                 >
-                  ← আগে থেকেই একাউন্ট আছে? লগইন করুন
+                  ← আবার কোড পাঠান
                 </button>
-              </div>
+              </form>
+            )}
+
+            <div className="pt-2 text-center border-t border-[#edf3f0]">
+              <button
+                type="button"
+                onClick={() => {
+                  setView("login");
+                  setStatusMsg(null);
+                }}
+                className="text-xs font-bold text-[#087f5b] hover:underline"
+              >
+                ← লগইন পেজে ফিরে যান
+              </button>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* ─────────────────────────────────────────────
-              VIEW 3: Forgot PIN & Reset via SMS OTP
-              ───────────────────────────────────────────── */}
-          {view === "forgot" && (
-            <div className="space-y-4">
-              <div className="text-center pb-1">
-                <h2 className="text-sm font-bold text-slate-800">
-                  {forgotOtpSent ? "নতুন পিন সেট করুন" : "মোবাইলে OTP কোড পাঠান"}
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  {forgotOtpSent
-                    ? "কোড ও নতুন পিন দিয়ে সাবমিট করুন"
-                    : "আপনার একাউন্টের মোবাইল নম্বরটি লিখুন"}
-                </p>
-              </div>
+      </div>
 
-              {!forgotOtpSent ? (
-                <form onSubmit={handleSendForgotOTP} className="space-y-4">
-                  <div>
-                    <label className="label">নিবন্ধিত মোবাইল নম্বর</label>
-                    <input
-                      className="input"
-                      type="tel"
-                      value={forgotMobile}
-                      onChange={(e) => setForgotMobile(e.target.value)}
-                      inputMode="numeric"
-                      required
-                      autoComplete="tel"
-                      placeholder="01712345678"
-                    />
-                  </div>
-
-                  <button
-                    className="btn-primary w-full"
-                    type="submit"
-                    disabled={loading}
-                  >
-                    {loading ? "SMS পাঠানো হচ্ছে..." : "📱 SMS OTP পাঠান"}
-                  </button>
-                </form>
-              ) : (
-                <form onSubmit={handleResetPin} className="space-y-3">
-                  <div>
-                    <label className="label">মোবাইলে পাওয়া ৬ সংখ্যার OTP</label>
-                    <input
-                      className="input text-center text-xl tracking-[0.4em] font-bold"
-                      type="number"
-                      value={forgotOtpCode}
-                      onChange={(e) => setForgotOtpCode(e.target.value)}
-                      inputMode="numeric"
-                      maxLength={6}
-                      required
-                      placeholder="••••••"
-                      autoFocus
-                    />
-                  </div>
-
-                  <div>
-                    <label className="label">নতুন পিন (৪–৬ সংখ্যা)</label>
-                    <input
-                      className="input text-center text-xl tracking-[0.3em] font-bold"
-                      type="password"
-                      value={newPin}
-                      onChange={(e) => setNewPin(e.target.value)}
-                      inputMode="numeric"
-                      maxLength={6}
-                      required
-                      placeholder="••••"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="label">নতুন পিন নিশ্চিত করুন</label>
-                    <input
-                      className="input text-center text-xl tracking-[0.3em] font-bold"
-                      type="password"
-                      value={confirmPin}
-                      onChange={(e) => setConfirmPin(e.target.value)}
-                      inputMode="numeric"
-                      maxLength={6}
-                      required
-                      placeholder="••••"
-                    />
-                  </div>
-
-                  <button
-                    className="btn-primary w-full"
-                    type="submit"
-                    disabled={loading}
-                  >
-                    {loading ? "রিসেট করা হচ্ছে..." : "✓ পিন রিসেট ও লগইন"}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setForgotOtpSent(false);
-                      setForgotOtpCode("");
-                    }}
-                    className="w-full text-center text-xs text-slate-500 hover:text-brand-700 py-1"
-                  >
-                    ← আবার কোড পাঠান
-                  </button>
-                </form>
-              )}
-
-              <div className="pt-2 text-center border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setView("login");
-                    setStatusMsg(null);
-                  }}
-                  className="text-xs font-bold text-slate-600 hover:text-brand-700"
-                >
-                  ← লগইন পেজে ফিরে যান
-                </button>
-              </div>
-            </div>
-          )}
+      {/* Trust Badge at the bottom */}
+      <div className="max-w-md w-full mx-auto text-center mt-4">
+        <div className="inline-flex items-center gap-2 text-xs font-bold text-[#087f5b] bg-[#e9f8f1] px-4 py-2 rounded-full border border-[#bce8d2]">
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span>নিরাপদ, বিশ্বাসযোগ্য, আপনার পাশে</span>
         </div>
-
-        <p className="text-center text-white/70 text-[11px] mt-3">
-          SSL সুরক্ষিত • Firebase SMS OTP দ্বারা সংরক্ষিত
-        </p>
       </div>
     </main>
   );
