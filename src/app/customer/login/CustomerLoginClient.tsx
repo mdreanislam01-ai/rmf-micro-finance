@@ -172,9 +172,23 @@ export default function CustomerLoginClient({
     } catch (err: any) {
       console.error("SMS OTP Login Error:", err);
       let errMsg = err?.message || "OTP পাঠানো সম্ভব হয়নি";
-      if (err?.code === "auth/invalid-phone-number") errMsg = "মোবাইল নম্বরটি সঠিক নয়";
-      else if (err?.code === "auth/too-many-requests") errMsg = "অতিরিক্ত চেষ্টার কারণে সাময়িক ব্লক। কিছুক্ষণ পর চেষ্টা করুন।";
-      else if (err?.code === "auth/quota-exceeded") errMsg = "আজকের ফ্রি এসএমএস কোটা শেষ। পিন দিয়ে লগইন করুন।";
+      if (
+        err?.code === "auth/api-key-not-valid" ||
+        err?.message?.includes("api-key-not-valid") ||
+        err?.code === "auth/billing-not-enabled" ||
+        err?.message?.includes("billing-not-enabled") ||
+        err?.code === "auth/operation-not-allowed" ||
+        err?.message?.includes("operation-not-allowed") ||
+        err?.message?.includes("region enabled")
+      ) {
+        errMsg = "⚠️ Firebase-এ ক্যারিয়ার SMS অথবা API Key প্রক্রিয়াকরণ চলছে। আপনি নিচের '← পাসওয়ার্ড / পিন দিয়ে লগইন করুন' চেপে সরাসরি তাৎক্ষণিক লগইন করতে পারেন।";
+      } else if (err?.code === "auth/invalid-phone-number") {
+        errMsg = "মোবাইল নম্বরটি সঠিক নয়";
+      } else if (err?.code === "auth/too-many-requests") {
+        errMsg = "অতিরিক্ত চেষ্টার কারণে সাময়িক ব্লক। কিছুক্ষণ পর চেষ্টা করুন।";
+      } else if (err?.code === "auth/quota-exceeded") {
+        errMsg = "আজকের ফ্রি এসএমএস কোটা শেষ। পিন দিয়ে লগইন করুন।";
+      }
       setStatusMsg({ text: errMsg, isError: true });
     } finally {
       setLoading(false);
