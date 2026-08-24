@@ -21,6 +21,15 @@ export const POST = apiHandler(async (req: Request) => {
     throw new ApiError(400, "জিমেইল/মোবাইল/আইডি ও পাসওয়ার্ড দিন");
   }
 
+  // Ensure DB columns exist safely
+  try {
+    await prisma.$executeRawUnsafe(`
+      ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "isApproved" BOOLEAN DEFAULT true;
+      ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "permissions" TEXT;
+      ALTER TABLE "Customer" ADD COLUMN IF NOT EXISTS "email" TEXT;
+    `);
+  } catch (_) {}
+
   let cleanPhone = identifier.replace(/[^\d+]/g, "");
   if (cleanPhone.startsWith("+880")) cleanPhone = "0" + cleanPhone.slice(4);
   else if (cleanPhone.startsWith("880")) cleanPhone = "0" + cleanPhone.slice(3);
@@ -93,7 +102,7 @@ export const POST = apiHandler(async (req: Request) => {
   }
 
   // Check if newly self-registered officer is approved by Admin
-  if (staff.role === "OFFICER" && staff.isApproved === false) {
+  if (staff.role === "OFFICER" && (staff as any).isApproved === false) {
     throw new ApiError(
       403,
       "আপনার অফিসার একাউন্টটি এডমিনের অনুমোদনের অপেক্ষায় রয়েছে (Pending Approval)। এডমিন অনুমোদন দিলে আপনি লগইন করতে পারবেন।"

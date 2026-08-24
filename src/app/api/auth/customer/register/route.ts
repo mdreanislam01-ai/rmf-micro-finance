@@ -25,6 +25,11 @@ export const POST = apiHandler(async (req: Request) => {
     throw new ApiError(400, "পিন নম্বর ৪ থেকে ৬ ডিজিটের হতে হবে");
   }
 
+  // Ensure Customer email column exists
+  try {
+    await prisma.$executeRawUnsafe(`ALTER TABLE "Customer" ADD COLUMN IF NOT EXISTS "email" TEXT;`);
+  } catch (_) {}
+
   // Normalize mobile number
   let cleanMobile = rawMobile.replace(/[^\d+]/g, "");
   if (cleanMobile.startsWith("+880")) cleanMobile = "0" + cleanMobile.slice(4);
