@@ -36,6 +36,7 @@ model Customer {
   id         String    @id @default(cuid())
   name       String
   mobile     String    @unique
+  email      String?   // optional customer email/gmail
   pinHash    String // bcrypt hash of the 4-digit PIN
   address    String?
   nid        String? // National ID

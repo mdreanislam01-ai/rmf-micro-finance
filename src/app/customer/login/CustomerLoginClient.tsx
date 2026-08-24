@@ -29,17 +29,31 @@ export default function CustomerLoginClient({
   next?: string;
 }) {
   const router = useRouter();
-  const [view, setView] = useState<"login" | "forgot">("login");
+  const [view, setView] = useState<"login" | "register" | "forgot">("login");
+
+  // 1. Login State
   const [mobile, setMobile] = useState("");
   const [pin, setPin] = useState("");
 
-  // Forgot PIN state
+  // 2. Register State
+  const [regName, setRegName] = useState("");
+  const [regMobile, setRegMobile] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [regPin, setRegPin] = useState("");
+  const [regConfirmPin, setRegConfirmPin] = useState("");
+  const [regAddress, setRegAddress] = useState("");
+  const [regOtpCode, setRegOtpCode] = useState("");
+  const [regOtpSent, setRegOtpSent] = useState(false);
+  const [regConfirmationResult, setRegConfirmationResult] =
+    useState<ConfirmationResult | null>(null);
+
+  // 3. Forgot PIN State
   const [forgotMobile, setForgotMobile] = useState("");
-  const [otpCode, setOtpCode] = useState("");
+  const [forgotOtpCode, setForgotOtpCode] = useState("");
   const [newPin, setNewPin] = useState("");
   const [confirmPin, setConfirmPin] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
-  const [confirmationResult, setConfirmationResult] =
+  const [forgotOtpSent, setForgotOtpSent] = useState(false);
+  const [forgotConfirmationResult, setForgotConfirmationResult] =
     useState<ConfirmationResult | null>(null);
 
   const [loading, setLoading] = useState(false);
@@ -70,7 +84,20 @@ export default function CustomerLoginClient({
     }
   }, []);
 
+  const getCleanMobile = (num: string) => {
+    let clean = num.trim().replace(/[^\d+]/g, "");
+    if (!clean.startsWith("+880")) {
+      if (clean.startsWith("01")) clean = "+88" + clean;
+      else if (clean.startsWith("1")) clean = "+880" + clean;
+      else if (clean.startsWith("880")) clean = "+" + clean;
+      else clean = "+880" + clean;
+    }
+    return clean;
+  };
+
+  // ─────────────────────────────────────────────
   // 1. Standard PIN Login
+  // ─────────────────────────────────────────────
   const handlePinLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -97,24 +124,140 @@ export default function CustomerLoginClient({
     }
   };
 
-  // 2. Forgot PIN - Send SMS OTP
+  // ─────────────────────────────────────────────
+  // 2. Registration - Step 1: Send SMS OTP
+  // ─────────────────────────────────────────────
+  const handleSendRegOTP = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatusMsg(null);
+
+    if (!regName.trim()) {
+      setStatusMsg({ text: "অনুগ্রহ করে আপনার পূর্ণ নাম লিখুন", isError: true });
+      return;
+    }
+
+    const clean = getCleanMobile(regMobile);
+    if (clean.length < 13) {
+      setStatusMsg({ text: "সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন", isError: true });
+      return;
+    }
+
+    if (!regPin || regPin.length < 4) {
+      setStatusMsg({ text: "পিন কমপক্ষে ৪ সংখ্যার হতে হবে", isError: true });
+      return;
+    }
+
+    if (regPin !== regConfirmPin) {
+      setStatusMsg({ text: "উভয় পিন নম্বর একই হতে হবে", isError: true });
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+      const auth = getAuth(app);
+
+      if (!recaptchaVerifierRef.current) {
+        recaptchaVerifierRef.current = new RecaptchaVerifier(
+          auth,
+          "recaptcha-container",
+          { size: "invisible", callback: () => {} }
+        );
+      }
+
+      const result = await signInWithPhoneNumber(
+        auth,
+        clean,
+        recaptchaVerifierRef.current
+      );
+      setRegConfirmationResult(result);
+      setRegOtpSent(true);
+      setStatusMsg({
+        text: "আপনার মোবাইল নম্বরে ৬ ডিজিটের OTP পাঠানো হয়েছে!",
+        isError: false,
+      });
+    } catch (err: any) {
+      console.error("SMS OTP Error:", err);
+      let errMsg = err?.message || "OTP পাঠানো যায়নি";
+      if (err?.code === "auth/invalid-phone-number") errMsg = "মোবাইল নম্বরটি সঠিক নয়";
+      else if (err?.code === "auth/too-many-requests") errMsg = "অতিরিক্ত চেষ্টার কারণে সাময়িক ব্লক। কিছুক্ষণ পর চেষ্টা করুন।";
+      else if (err?.code === "auth/quota-exceeded") errMsg = "আজকের ফ্রি এসএমএস কোটা শেষ। অফিসে যোগাযোগ করুন।";
+      setStatusMsg({ text: errMsg, isError: true });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ─────────────────────────────────────────────
+  // 2. Registration - Step 2: Verify OTP & Create Account
+  // ─────────────────────────────────────────────
+  const handleVerifyRegOTP = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatusMsg(null);
+
+    if (!regOtpCode || regOtpCode.trim().length < 6) {
+      setStatusMsg({ text: "৬ ডিজিটের OTP কোড লিখুন", isError: true });
+      return;
+    }
+
+    if (!regConfirmationResult) {
+      setStatusMsg({ text: "আগে OTP কোড পাঠান", isError: true });
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // Verify OTP with Firebase
+      await regConfirmationResult.confirm(regOtpCode.trim());
+
+      // Create Customer Account in Database
+      const res = await fetch("/api/auth/customer/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: regName.trim(),
+          mobile: regMobile.trim(),
+          email: regEmail.trim() || undefined,
+          pin: regPin.trim(),
+          address: regAddress.trim() || undefined,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "একাউন্ট তৈরি করা যায়নি");
+      }
+
+      setStatusMsg({
+        text: `স্বাগতম ${data.name || regName}! আপনার একাউন্ট সফলভাবে তৈরি হয়েছে...`,
+        isError: false,
+      });
+
+      setTimeout(() => {
+        router.push(next || "/customer");
+        router.refresh();
+      }, 1000);
+    } catch (err: any) {
+      console.error(err);
+      setStatusMsg({
+        text: err?.message || "ভুল OTP কোড! আবার চেষ্টা করুন।",
+        isError: true,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ─────────────────────────────────────────────
+  // 3. Forgot PIN - Step 1: Send SMS OTP
+  // ─────────────────────────────────────────────
   const handleSendForgotOTP = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMsg(null);
 
-    let clean = forgotMobile.trim().replace(/[^\d+]/g, "");
-    if (!clean) {
-      setStatusMsg({ text: "মোবাইল নম্বর লিখুন", isError: true });
-      return;
-    }
-
-    if (!clean.startsWith("+880")) {
-      if (clean.startsWith("01")) clean = "+88" + clean;
-      else if (clean.startsWith("1")) clean = "+880" + clean;
-      else if (clean.startsWith("880")) clean = "+" + clean;
-      else clean = "+880" + clean;
-    }
-
+    const clean = getCleanMobile(forgotMobile);
     if (clean.length < 13) {
       setStatusMsg({ text: "সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন", isError: true });
       return;
@@ -130,10 +273,7 @@ export default function CustomerLoginClient({
         recaptchaVerifierRef.current = new RecaptchaVerifier(
           auth,
           "recaptcha-container",
-          {
-            size: "invisible",
-            callback: () => {},
-          }
+          { size: "invisible", callback: () => {} }
         );
       }
 
@@ -142,8 +282,8 @@ export default function CustomerLoginClient({
         clean,
         recaptchaVerifierRef.current
       );
-      setConfirmationResult(result);
-      setOtpSent(true);
+      setForgotConfirmationResult(result);
+      setForgotOtpSent(true);
       setStatusMsg({
         text: "আপনার মোবাইলে ৬ ডিজিটের OTP পাঠানো হয়েছে!",
         isError: false,
@@ -151,25 +291,23 @@ export default function CustomerLoginClient({
     } catch (err: any) {
       console.error("SMS OTP Error:", err);
       let errMsg = err?.message || "OTP পাঠানো যায়নি";
-      if (err?.code === "auth/invalid-phone-number") {
-        errMsg = "মোবাইল নম্বরটি সঠিক নয়";
-      } else if (err?.code === "auth/too-many-requests") {
-        errMsg = "অতিরিক্ত চেষ্টার কারণে সাময়িক ব্লক। কিছুক্ষণ পর চেষ্টা করুন।";
-      } else if (err?.code === "auth/quota-exceeded") {
-        errMsg = "আজকের ফ্রি এসএমএস কোটা শেষ। অফিসে যোগাযোগ করুন।";
-      }
+      if (err?.code === "auth/invalid-phone-number") errMsg = "মোবাইল নম্বরটি সঠিক নয়";
+      else if (err?.code === "auth/too-many-requests") errMsg = "অতিরিক্ত চেষ্টার কারণে সাময়িক ব্লক। কিছুক্ষণ পর চেষ্টা করুন।";
+      else if (err?.code === "auth/quota-exceeded") errMsg = "আজকের ফ্রি এসএমএস কোটা শেষ। অফিসে যোগাযোগ করুন।";
       setStatusMsg({ text: errMsg, isError: true });
     } finally {
       setLoading(false);
     }
   };
 
-  // 3. Forgot PIN - Verify OTP & Set New PIN
+  // ─────────────────────────────────────────────
+  // 3. Forgot PIN - Step 2: Verify & Reset PIN
+  // ─────────────────────────────────────────────
   const handleResetPin = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMsg(null);
 
-    if (!otpCode || otpCode.trim().length < 6) {
+    if (!forgotOtpCode || forgotOtpCode.trim().length < 6) {
       setStatusMsg({ text: "৬ ডিজিটের OTP কোড লিখুন", isError: true });
       return;
     }
@@ -184,7 +322,7 @@ export default function CustomerLoginClient({
       return;
     }
 
-    if (!confirmationResult) {
+    if (!forgotConfirmationResult) {
       setStatusMsg({ text: "আগে OTP কোড পাঠান", isError: true });
       return;
     }
@@ -192,10 +330,8 @@ export default function CustomerLoginClient({
     setLoading(true);
 
     try {
-      // 1. Verify OTP with Firebase
-      await confirmationResult.confirm(otpCode.trim());
+      await forgotConfirmationResult.confirm(forgotOtpCode.trim());
 
-      // 2. Call backend to update PIN in database
       const res = await fetch("/api/auth/customer/reset-pin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -231,22 +367,26 @@ export default function CustomerLoginClient({
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 p-6">
+    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 p-4 sm:p-6">
       <div className="w-full max-w-sm">
-        <div className="text-center text-white mb-8">
+        <div className="text-center text-white mb-6">
           <img
             src="/logo.png"
             alt="RMF Micro Finance"
-            className="mx-auto mb-4 h-20 w-20 rounded-2xl object-contain shadow-lg"
+            className="mx-auto mb-3 h-16 w-16 rounded-2xl object-contain shadow-lg"
           />
           <h1 className="text-2xl font-extrabold">কাস্টমার পোর্টাল</h1>
           <p className="text-brand-100 text-sm">
-            {view === "login" ? "RMF Micro Finance" : "ফরগেট পিন (PIN Reset)"}
+            {view === "login"
+              ? "RMF Micro Finance"
+              : view === "register"
+              ? "নতুন কাস্টমার রেজিস্ট্রেশন"
+              : "পিন রিসেট (Forgot PIN)"}
           </p>
         </div>
 
-        <div className="bg-white rounded-3xl shadow-2xl p-7 space-y-4">
-          {/* Status Message Alert */}
+        <div className="bg-white rounded-3xl shadow-2xl p-6 sm:p-7 space-y-4">
+          {/* Status Alert Message */}
           {statusMsg && (
             <div
               className={`rounded-xl text-xs px-4 py-3 font-semibold ${
@@ -262,10 +402,10 @@ export default function CustomerLoginClient({
           {/* Hidden reCAPTCHA container */}
           <div id="recaptcha-container"></div>
 
-          {view === "login" ? (
-            /* ─────────────────────────────────────────────
-               PRIMARY VIEW: Standard Mobile & PIN Login
-               ───────────────────────────────────────────── */
+          {/* ─────────────────────────────────────────────
+              VIEW 1: Standard Mobile + PIN Login
+              ───────────────────────────────────────────── */}
+          {view === "login" && (
             <form onSubmit={handlePinLogin} className="space-y-4">
               <div>
                 <label className="label">মোবাইল নম্বর</label>
@@ -290,8 +430,8 @@ export default function CustomerLoginClient({
                       setView("forgot");
                       setForgotMobile(mobile || "");
                       setStatusMsg(null);
-                      setOtpSent(false);
-                      setOtpCode("");
+                      setForgotOtpSent(false);
+                      setForgotOtpCode("");
                       setNewPin("");
                       setConfirmPin("");
                     }}
@@ -321,6 +461,22 @@ export default function CustomerLoginClient({
                 {loading ? "লগইন হচ্ছে..." : "লগইন করুন"}
               </button>
 
+              {/* Create Account Link */}
+              <div className="pt-2 text-center border-t border-slate-100">
+                <p className="text-xs text-slate-600 mb-1.5">নতুন কাস্টমার?</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setView("register");
+                    setStatusMsg(null);
+                    setRegOtpSent(false);
+                  }}
+                  className="w-full py-2.5 rounded-xl border-2 border-brand-700 text-brand-700 hover:bg-brand-50 text-xs font-bold transition"
+                >
+                  📝 নতুন একাউন্ট খুলুন (রেজিস্টার)
+                </button>
+              </div>
+
               <div className="flex justify-between text-sm pt-2">
                 <Link
                   href="/customer/about"
@@ -332,28 +488,177 @@ export default function CustomerLoginClient({
                   ← হোম
                 </Link>
               </div>
-
-              <p className="text-xs text-slate-400 text-center">
-                মোবাইল নম্বর ও পিন পেতে অফিসে যোগাযোগ করুন
-              </p>
             </form>
-          ) : (
-            /* ─────────────────────────────────────────────
-               FORGOT PIN VIEW: SMS OTP Verification & Reset
-               ───────────────────────────────────────────── */
+          )}
+
+          {/* ─────────────────────────────────────────────
+              VIEW 2: Customer Registration with OTP
+              ───────────────────────────────────────────── */}
+          {view === "register" && (
+            <div className="space-y-4">
+              {!regOtpSent ? (
+                <form onSubmit={handleSendRegOTP} className="space-y-3">
+                  <div>
+                    <label className="label">পূর্ণ নাম *</label>
+                    <input
+                      className="input"
+                      type="text"
+                      value={regName}
+                      onChange={(e) => setRegName(e.target.value)}
+                      required
+                      placeholder="আপনার নাম লিখুন"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="label">মোবাইল নম্বর *</label>
+                    <input
+                      className="input"
+                      type="tel"
+                      value={regMobile}
+                      onChange={(e) => setRegMobile(e.target.value)}
+                      inputMode="numeric"
+                      required
+                      autoComplete="tel"
+                      placeholder="01700000000"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="label">জিমেইল / ইমেইল (ঐচ্ছিক)</label>
+                    <input
+                      className="input"
+                      type="email"
+                      value={regEmail}
+                      onChange={(e) => setRegEmail(e.target.value)}
+                      placeholder="yourname@gmail.com"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="label">পিন (৪-৬ সংখ্যা) *</label>
+                      <input
+                        className="input text-center font-bold tracking-widest"
+                        type="password"
+                        value={regPin}
+                        onChange={(e) => setRegPin(e.target.value)}
+                        inputMode="numeric"
+                        maxLength={6}
+                        required
+                        placeholder="••••"
+                      />
+                    </div>
+                    <div>
+                      <label className="label">পিন নিশ্চিত *</label>
+                      <input
+                        className="input text-center font-bold tracking-widest"
+                        type="password"
+                        value={regConfirmPin}
+                        onChange={(e) => setRegConfirmPin(e.target.value)}
+                        inputMode="numeric"
+                        maxLength={6}
+                        required
+                        placeholder="••••"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="label">ঠিকানা (ঐচ্ছিক)</label>
+                    <input
+                      className="input"
+                      type="text"
+                      value={regAddress}
+                      onChange={(e) => setRegAddress(e.target.value)}
+                      placeholder="গ্রাম/এলাকা, থানা, জেলা"
+                    />
+                  </div>
+
+                  <button
+                    className="btn-primary w-full mt-2"
+                    type="submit"
+                    disabled={loading}
+                  >
+                    {loading ? "SMS পাঠানো হচ্ছে..." : "📱 SMS OTP পাঠিয়ে একাউন্ট খুলুন"}
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleVerifyRegOTP} className="space-y-4">
+                  <div className="text-center">
+                    <p className="text-xs text-slate-600">
+                      <strong>{regMobile}</strong> নম্বরে পাঠানো ৬ সংখ্যার OTP কোডটি লিখুন:
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="label">৬ সংখ্যার OTP কোড</label>
+                    <input
+                      className="input text-center text-2xl tracking-[0.4em] font-bold"
+                      type="number"
+                      value={regOtpCode}
+                      onChange={(e) => setRegOtpCode(e.target.value)}
+                      inputMode="numeric"
+                      maxLength={6}
+                      required
+                      placeholder="••••••"
+                      autoFocus
+                    />
+                  </div>
+
+                  <button
+                    className="btn-primary w-full"
+                    type="submit"
+                    disabled={loading}
+                  >
+                    {loading ? "যাচাই হচ্ছে..." : "✓ ভেরিফাই করে একাউন্ট চালু করুন"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRegOtpSent(false);
+                      setRegOtpCode("");
+                    }}
+                    className="w-full text-center text-xs text-slate-500 hover:text-brand-700 py-1"
+                  >
+                    ← তথ্য সংশোধন বা পুনরায় কোড পাঠান
+                  </button>
+                </form>
+              )}
+
+              <div className="pt-2 text-center border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setView("login");
+                    setStatusMsg(null);
+                  }}
+                  className="text-xs font-bold text-slate-600 hover:text-brand-700"
+                >
+                  ← আগে থেকেই একাউন্ট আছে? লগইন করুন
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ─────────────────────────────────────────────
+              VIEW 3: Forgot PIN & Reset via SMS OTP
+              ───────────────────────────────────────────── */}
+          {view === "forgot" && (
             <div className="space-y-4">
               <div className="text-center pb-1">
                 <h2 className="text-sm font-bold text-slate-800">
-                  {otpSent ? "নতুন পিন সেট করুন" : "মোবাইলে OTP কোড পাঠান"}
+                  {forgotOtpSent ? "নতুন পিন সেট করুন" : "মোবাইলে OTP কোড পাঠান"}
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  {otpSent
+                  {forgotOtpSent
                     ? "কোড ও নতুন পিন দিয়ে সাবমিট করুন"
                     : "আপনার একাউন্টের মোবাইল নম্বরটি লিখুন"}
                 </p>
               </div>
 
-              {!otpSent ? (
+              {!forgotOtpSent ? (
                 <form onSubmit={handleSendForgotOTP} className="space-y-4">
                   <div>
                     <label className="label">নিবন্ধিত মোবাইল নম্বর</label>
@@ -384,8 +689,8 @@ export default function CustomerLoginClient({
                     <input
                       className="input text-center text-xl tracking-[0.4em] font-bold"
                       type="number"
-                      value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value)}
+                      value={forgotOtpCode}
+                      onChange={(e) => setForgotOtpCode(e.target.value)}
                       inputMode="numeric"
                       maxLength={6}
                       required
@@ -433,8 +738,8 @@ export default function CustomerLoginClient({
                   <button
                     type="button"
                     onClick={() => {
-                      setOtpSent(false);
-                      setOtpCode("");
+                      setForgotOtpSent(false);
+                      setForgotOtpCode("");
                     }}
                     className="w-full text-center text-xs text-slate-500 hover:text-brand-700 py-1"
                   >
