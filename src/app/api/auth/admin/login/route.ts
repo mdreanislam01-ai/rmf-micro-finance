@@ -15,11 +15,24 @@ export const POST = apiHandler(async (req: Request) => {
   const { email, password } = await req.json();
   if (!email || !password) throw new ApiError(400, "ইমেইল ও পাসওয়ার্ড দিন");
 
-  const staff = await prisma.staff.findUnique({ where: { email: String(email).toLowerCase().trim() } });
-  if (!staff || !staff.isActive) throw new ApiError(401, "ভুল ইমেইল অথবা পাসওয়ার্ড");
+  const cleanEmail = String(email).toLowerCase().trim();
+  const staff = await prisma.staff.findUnique({ where: { email: cleanEmail } });
+  if (!staff) throw new ApiError(401, "ভুল ইমেইল অথবা পাসওয়ার্ড");
+
+  if (!staff.isActive) {
+    throw new ApiError(403, "আপনার একাউন্টটি নিষ্ক্রিয় করা হয়েছে। অফিসে যোগাযোগ করুন।");
+  }
 
   const valid = await verifyPassword(String(password), staff.passwordHash);
   if (!valid) throw new ApiError(401, "ভুল ইমেইল অথবা পাসওয়ার্ড");
+
+  // Check if newly self-registered officer is approved by Admin
+  if (staff.role === "OFFICER" && staff.isApproved === false) {
+    throw new ApiError(
+      403,
+      "আপনার অফিসার একাউন্টটি এডমিনের অনুমোদনের অপেক্ষায় রয়েছে (Pending Approval)। এডমিন অনুমোদন প্রদান করলে আপনি লগইন করতে পারবেন।"
+    );
+  }
 
   const token = await createAdminToken({
     uid: staff.id,
@@ -29,7 +42,17 @@ export const POST = apiHandler(async (req: Request) => {
   });
   setSessionCookie(ADMIN_COOKIE, token, 60 * 60 * 24 * 365);
 
-  await audit(req, { action: "LOGIN", actor: staff.name, actorRole: staff.role, detail: staff.email });
+  await audit(req, {
+    action: "LOGIN",
+    actor: staff.name,
+    actorRole: staff.role,
+    detail: staff.email,
+  });
 
-  return ok({ success: true, role: staff.role, name: staff.name });
+  return ok({
+    success: true,
+    role: staff.role,
+    name: staff.name,
+    redirect: "/admin",
+  });
 });

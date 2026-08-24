@@ -24,6 +24,8 @@ model Staff {
   phone        String?
   role         String   @default("OFFICER") // "ADMIN" | "OFFICER"
   isActive     Boolean  @default(true)
+  isApproved   Boolean  @default(true) // require Admin approval for new self-registered officers
+  permissions  String?  // JSON array or comma separated permission slugs
   createdAt    DateTime @default(now())
   customers    Customer[]
   collections  Collection[]
