@@ -293,14 +293,14 @@ export default function AdminDashboard() {
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-[#dff5eb] text-[#087f55] grid place-items-center text-sm font-black shrink-0">
-                      {item.details ? item.details[0] : "র"}
+                      {(item.details || "র")[0] || "র"}
                     </div>
                     <div>
                       <strong className="block text-xs font-extrabold text-[#17352d]">
                         {item.details || item.action}
                       </strong>
                       <small className="text-[11px] text-[#789089]">
-                        {new Date(item.createdAt).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })} • {item.staff?.name || "সিস্টেম"}
+                        {new Date(item.createdAt || Date.now()).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })} • {item.staff?.name || "সিস্টেম"}
                       </small>
                     </div>
                   </div>
