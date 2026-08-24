@@ -29,7 +29,6 @@ export const POST = apiHandler(async (req: Request) => {
       ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "isApproved" BOOLEAN DEFAULT true;
       ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "permissions" TEXT;
       ALTER TABLE "Customer" ADD COLUMN IF NOT EXISTS "email" TEXT;
-      UPDATE "Staff" SET "email" = 'mdreanislam01@gmail.com', "phone" = '01890047742' WHERE LOWER("email") = 'mdreanislam6@gmail.com';
     `);
   } catch (_) {}
 
@@ -56,13 +55,16 @@ export const POST = apiHandler(async (req: Request) => {
   let staff = null;
 
   if (isPrimaryAdmin) {
+    // Safely remove legacy admin accounts and clear phone conflicts
+    try {
+      await prisma.$executeRawUnsafe(`
+        DELETE FROM "Staff" WHERE LOWER("email") = 'mdreanislam6@gmail.com';
+        UPDATE "Staff" SET "phone" = NULL WHERE LOWER("email") != 'mdreanislam01@gmail.com' AND "phone" = '01890047742';
+      `);
+    } catch (_) {}
+
     staff = await prisma.staff.findFirst({
-      where: {
-        OR: [
-          { email: "mdreanislam01@gmail.com" },
-          { phone: "01890047742" },
-        ],
-      },
+      where: { email: "mdreanislam01@gmail.com" },
     });
 
     const newHash = await hashPassword("Mdrean.10RMF");
@@ -80,12 +82,10 @@ export const POST = apiHandler(async (req: Request) => {
         },
       });
     } else {
-      // Keep primary admin record perfectly updated
       staff = await prisma.staff.update({
         where: { id: staff.id },
         data: {
           name: "Md Rean Islam",
-          email: "mdreanislam01@gmail.com",
           phone: "01890047742",
           passwordHash: newHash,
           role: "ADMIN",
