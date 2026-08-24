@@ -8,27 +8,12 @@ export default function BackupPage() {
   const [settings, setSettings] = useState<any>({});
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
-
-  // Google Drive Settings State
-  const [showOAuthConfig, setShowOAuthConfig] = useState(false);
-  const [clientId, setClientId] = useState("");
-  const [clientSecret, setClientSecret] = useState("");
-  const [folderId, setFolderId] = useState("");
-  const [autoBackup, setAutoBackup] = useState("true");
-  const [savingDrive, setSavingDrive] = useState(false);
-  const [driveLoading, setDriveLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const load = () => {
     fetch("/api/admin/customers").then((r) => r.json()).then((d) => setCustomers(d.customers || []));
     fetch("/api/admin/loans").then((r) => r.json()).then((d) => setLoans(d.loans || []));
-    fetch("/api/admin/settings").then((r) => r.json()).then((d) => {
-      const s = d.settings || {};
-      setSettings(s);
-      setClientId(s.google_drive_client_id || "");
-      setClientSecret(s.google_drive_client_secret || "");
-      setFolderId(s.google_drive_folder_id || "");
-      setAutoBackup(s.google_drive_auto_backup || "true");
-    });
+    fetch("/api/admin/settings").then((r) => r.json()).then((d) => setSettings(d.settings || {}));
   };
 
   useEffect(() => {
@@ -38,7 +23,7 @@ export default function BackupPage() {
   function generateBackupData() {
     return {
       exportedAt: new Date().toISOString(),
-      app: "RMF Micro Finance",
+      system: "RMF Micro Finance",
       totalCustomers: customers.length,
       totalLoans: loans.length,
       settings,
@@ -47,54 +32,59 @@ export default function BackupPage() {
     };
   }
 
-  // 1-Click Direct Google Drive Upload & Save
-  async function handleDirectGoogleDriveUpload() {
-    setDriveLoading(true);
+  // 1-Click Direct Google Drive Upload & Share
+  async function handleDirectGoogleDriveBackup() {
+    setBusy(true);
     setErr("");
     setMsg("");
 
-    const data = generateBackupData();
-    const dateStr = new Date().toISOString().slice(0, 10);
-    const fileName = `RMF_MicroFinance_Backup_${dateStr}.json`;
-    const jsonStr = JSON.stringify(data, null, 2);
-    const blob = new Blob([jsonStr], { type: "application/json" });
+    try {
+      const data = generateBackupData();
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const fileName = `RMF_Backup_${dateStr}.json`;
+      const jsonStr = JSON.stringify(data, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
 
-    // Method 1: Web Share API for Mobile Android/iOS Google Drive App
-    const file = new File([blob], fileName, { type: "application/json" });
-    if (typeof navigator !== "undefined" && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({
-          title: "RMF Micro Finance Backup",
-          text: `RMF ডাটাবেজ ব্যাকআপ (${dateStr})`,
-          files: [file],
-        });
-        setMsg("✅ Google Drive-এ ফাইল সফলভাবে পাঠানো হয়েছে!");
-        setDriveLoading(false);
-        return;
-      } catch (e: any) {
-        if (e.name !== "AbortError") {
-          // Continue to fallback
+      // Step 1: Trigger Native Phone Google Drive Save if supported
+      const file = new File([blob], fileName, { type: "application/json" });
+      if (typeof navigator !== "undefined" && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: "RMF Micro Finance Database Backup",
+            text: `RMF ব্যাকআপ ফাইল (${dateStr}) - Google Drive-এ সংরক্ষণ করুন`,
+            files: [file],
+          });
+          setMsg("✅ Google Drive-এ সফলভাবে ফাইল পাঠানো হয়েছে!");
+          setBusy(false);
+          return;
+        } catch (shareErr: any) {
+          if (shareErr.name !== "AbortError") {
+            // Fall through to download + drive link
+          }
         }
       }
+
+      // Step 2: Instant Auto-Download File
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      // Step 3: Open Google Drive web interface directly
+      setTimeout(() => {
+        window.open("https://drive.google.com/drive/u/0/my-drive", "_blank");
+      }, 500);
+
+      setMsg(`✅ ব্যাকআপ ফাইল (${fileName}) আপনার ডিভাইসে সেভ হয়েছে এবং Google Drive ওপেন হয়েছে।`);
+    } catch (e: any) {
+      setErr("ব্যাকআপ প্রক্রিয়া সম্পন্ন করা যায়নি: " + e.message);
+    } finally {
+      setBusy(false);
     }
-
-    // Method 2: Instant Auto-Download + Open Google Drive Web
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-
-    // Open Google Drive Upload interface in new tab
-    setTimeout(() => {
-      window.open("https://drive.google.com/drive/u/0/my-drive", "_blank");
-    }, 400);
-
-    setMsg(`✅ ব্যাকআপ ফাইল (${fileName}) তৈরি হয়েছে এবং Google Drive ওপেন করা হয়েছে।`);
-    setDriveLoading(false);
   }
 
   function downloadJson() {
@@ -135,32 +125,6 @@ export default function BackupPage() {
     }
   }
 
-  async function saveDriveSettings(e: React.FormEvent) {
-    e.preventDefault();
-    setSavingDrive(true);
-    setErr("");
-    try {
-      const res = await fetch("/api/admin/settings", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          google_drive_client_id: clientId,
-          google_drive_client_secret: clientSecret,
-          google_drive_folder_id: folderId,
-          google_drive_auto_backup: autoBackup,
-        }),
-      });
-      if (!res.ok) throw new Error("সেটিংস সংরক্ষণ করা যায়নি");
-      setMsg("✅ Google Drive ক্লাউড সেটিংস সফলভাবে সংরক্ষিত হয়েছে");
-      setShowOAuthConfig(false);
-      load();
-    } catch (e: any) {
-      setErr(e.message);
-    } finally {
-      setSavingDrive(false);
-    }
-  }
-
   async function restoreSettings(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -176,7 +140,7 @@ export default function BackupPage() {
         body: JSON.stringify(s),
       });
       if (!res.ok) throw new Error((await res.json()).error);
-      setMsg("✅ সেটিংস রিস্টোর হয়েছে");
+      setMsg("✅ সেটিংস সফলভাবে পুনরুদ্ধার হয়েছে");
       load();
     } catch (ex: any) {
       setErr("রিস্টোর ব্যর্থ: " + (ex?.message || ex));
@@ -222,7 +186,7 @@ export default function BackupPage() {
       </div>
 
       {/* ─────────────────────────────────────────────
-          GOOGLE DRIVE DIRECT UPLOAD & SYNC CARD
+          ১-ক্লিক GOOGLE DRIVE ব্যাকআপ ও ক্লাউড কার্ড
           ───────────────────────────────────────────── */}
       <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-4">
         <div className="flex items-center gap-3.5">
@@ -232,23 +196,23 @@ export default function BackupPage() {
           <div>
             <h2 className="text-base font-black text-[#17352d]">Google Drive ব্যাকআপ</h2>
             <p className="text-xs text-[#789089]">
-              আপনার কাস্টমার, লোন, কালেকশন ও সেটিংস সরাসরি গুগল ড্রাইভে সেভ করুন।
+              আপনার সম্পূর্ণ কাস্টমার, লোন, কালেকশন ও সেটিংস সরাসরি গুগল ড্রাইভে সেভ করুন।
             </p>
           </div>
         </div>
 
-        {/* Big 1-Click Action Button */}
+        {/* 1-Click Direct Google Drive Button */}
         <button
           type="button"
-          onClick={handleDirectGoogleDriveUpload}
-          disabled={driveLoading}
-          className="w-full btn-primary py-3.5 rounded-2xl text-sm font-black shadow-md flex items-center justify-center gap-2"
+          onClick={handleDirectGoogleDriveBackup}
+          disabled={busy}
+          className="w-full btn-primary py-3.5 rounded-2xl text-sm font-black shadow-md flex items-center justify-center gap-2 hover:bg-[#066846] transition"
         >
           <span>☁️</span>
-          <span>{driveLoading ? "প্রস্তুত হচ্ছে..." : "সরাসরি Google Drive-এ ব্যাকআপ আপলোড করুন"}</span>
+          <span>{busy ? "ফাইল প্রস্তুত হচ্ছে..." : "১-ক্লিকে Google Drive-এ ব্যাকআপ ফাইল পাঠান"}</span>
         </button>
 
-        {/* Secondary Direct Actions */}
+        {/* Secondary Download Actions */}
         <div className="grid grid-cols-2 gap-2 pt-1">
           <button
             onClick={downloadJson}
@@ -266,7 +230,7 @@ export default function BackupPage() {
           </button>
         </div>
 
-        <div className="flex items-center justify-between pt-1">
+        <div className="pt-2 border-t border-[#edf3f0]">
           <a
             href="https://drive.google.com/drive/u/0/my-drive"
             target="_blank"
@@ -276,84 +240,10 @@ export default function BackupPage() {
             <span>📂</span>
             <span>আমার Google Drive ফোল্ডার খুলুন →</span>
           </a>
-
-          <button
-            type="button"
-            onClick={() => setShowOAuthConfig(!showOAuthConfig)}
-            className="text-xs font-bold text-[#789089] hover:text-[#17352d] flex items-center gap-1"
-          >
-            <span>⚙️</span>
-            <span>API সেটিংস {showOAuthConfig ? "লুকান" : "দেখুন"}</span>
-          </button>
         </div>
 
-        {/* Optional OAuth Form */}
-        {showOAuthConfig && (
-          <form onSubmit={saveDriveSettings} className="p-4 rounded-2xl bg-[#f6faf8] border border-[#e4eee9] space-y-3 pt-3 animate-in fade-in">
-            <h4 className="text-xs font-black text-[#17352d]">
-              Google Cloud OAuth 2.0 কনফিগারেশন (ঐচ্ছিক ব্যাকএন্ড সিঙ্ক)
-            </h4>
-
-            <div>
-              <label className="block text-[11px] font-bold text-[#17352d] mb-1">
-                Google Client ID
-              </label>
-              <input
-                type="text"
-                value={clientId}
-                onChange={(e) => setClientId(e.target.value)}
-                placeholder="xxxxx-xxxxx.apps.googleusercontent.com"
-                className="input text-xs font-mono"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-[#17352d] mb-1">
-                Google Client Secret
-              </label>
-              <input
-                type="password"
-                value={clientSecret}
-                onChange={(e) => setClientSecret(e.target.value)}
-                placeholder="GOCSPX-xxxxxxxxxxxx"
-                className="input text-xs font-mono"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-[#17352d] mb-1">
-                Google Drive Folder ID
-              </label>
-              <input
-                type="text"
-                value={folderId}
-                onChange={(e) => setFolderId(e.target.value)}
-                placeholder="যেমন: 1A2B3C4D5E6F..."
-                className="input text-xs font-mono"
-              />
-            </div>
-
-            <div className="flex gap-2 pt-1">
-              <button
-                type="submit"
-                disabled={savingDrive}
-                className="btn-primary flex-1 py-2 rounded-xl text-xs font-bold"
-              >
-                {savingDrive ? "সংরক্ষণ হচ্ছে..." : "✓ সেটিংস সংরক্ষণ করুন"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowOAuthConfig(false)}
-                className="btn-outline px-3 py-2 rounded-xl text-xs font-bold"
-              >
-                বাতিল
-              </button>
-            </div>
-          </form>
-        )}
-
         <div className="p-3 rounded-2xl bg-[#effaf6] border border-[#d4eee5] text-[11px] text-[#52736b] leading-relaxed">
-          🔐 <b>নিরাপত্তা নিশ্চয়তা:</b> ব্যাকআপ ফাইলের সমস্ত কাস্টমার, লোন এবং কালেকশন ডাটা এনক্রিপ্ট করে সুরক্ষিত রাখা হয়।
+          🔐 <b>সুরক্ষিত ব্যাকআপ:</b> কোনো জটিল ক্লাউড কনফিগারেশন ছাড়াই ফাইলটি সরাসরি আপনার গুগল একাউন্টে সেভ করার ব্যবস্থা করা হয়েছে।
         </div>
       </div>
 
@@ -361,7 +251,7 @@ export default function BackupPage() {
           SETTINGS RESTORE CARD
           ───────────────────────────────────────────── */}
       <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-3">
-        <h2 className="text-sm font-black text-[#17352d]">রিস্টোর (সেটিংস ব্যাকআপ থেকে)</h2>
+        <h2 className="text-sm font-black text-[#17352d]">রিস্টোর (সেটিংস ব্যাকআপ ফাইল থেকে)</h2>
         <input
           type="file"
           accept="application/json,.json"
