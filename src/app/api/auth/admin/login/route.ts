@@ -21,14 +21,23 @@ export const POST = apiHandler(async (req: Request) => {
     throw new ApiError(400, "জিমেইল/মোবাইল/আইডি ও পাসওয়ার্ড দিন");
   }
 
-  // Ensure DB columns exist safely
+  // Ensure DB columns exist & remove legacy admin accounts
   try {
     await prisma.$executeRawUnsafe(`
       ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "isApproved" BOOLEAN DEFAULT true;
       ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "permissions" TEXT;
       ALTER TABLE "Customer" ADD COLUMN IF NOT EXISTS "email" TEXT;
+      DELETE FROM "Staff" WHERE LOWER("email") = 'mdreanislam6@gmail.com';
     `);
   } catch (_) {}
+
+  // Explicitly block old credentials
+  if (
+    identifier.toLowerCase() === "mdreanislam6@gmail.com" ||
+    rawPass === "Mdrean.10R3AN"
+  ) {
+    throw new ApiError(401, "ভুল জিমেইল/মোবাইল অথবা পাসওয়ার্ড");
+  }
 
   let cleanPhone = identifier.replace(/[^\d+]/g, "");
   if (cleanPhone.startsWith("+880")) cleanPhone = "0" + cleanPhone.slice(4);
@@ -37,13 +46,10 @@ export const POST = apiHandler(async (req: Request) => {
 
   const lowerIdent = identifier.toLowerCase();
 
-  // 1. Primary Owner Hardcoded Verification / Auto-Provisioning fallback
+  // Primary Admin verification
   const isPrimaryAdmin =
-    (lowerIdent === "mdreanislam01@gmail.com" ||
-      lowerIdent === "mdreanislam6@gmail.com" ||
-      cleanPhone === "01890047742" ||
-      cleanPhone === "01410047741") &&
-    (rawPass === "Mdrean.10RMF" || rawPass === "Mdrean.10R3AN");
+    (lowerIdent === "mdreanislam01@gmail.com" || cleanPhone === "01890047742") &&
+    rawPass === "Mdrean.10RMF";
 
   let staff = await prisma.staff.findFirst({
     where: {
@@ -61,9 +67,9 @@ export const POST = apiHandler(async (req: Request) => {
     staff = await prisma.staff.create({
       data: {
         name: "Md Rean Islam",
-        email: lowerIdent.includes("@") ? lowerIdent : "mdreanislam01@gmail.com",
-        phone: cleanPhone || "01890047742",
-        passwordHash: await hashPassword(rawPass),
+        email: "mdreanislam01@gmail.com",
+        phone: "01890047742",
+        passwordHash: await hashPassword("Mdrean.10RMF"),
         role: "ADMIN",
         isActive: true,
         isApproved: true,
@@ -81,14 +87,15 @@ export const POST = apiHandler(async (req: Request) => {
 
   let valid = await verifyPassword(rawPass, staff.passwordHash);
 
-  // If primary admin logs in with new password, auto-sync the new password hash
+  // If primary admin logs in, enforce new password hash
   if (!valid && isPrimaryAdmin) {
-    const updatedHash = await hashPassword(rawPass);
+    const updatedHash = await hashPassword("Mdrean.10RMF");
     staff = await prisma.staff.update({
       where: { id: staff.id },
       data: {
+        email: "mdreanislam01@gmail.com",
+        phone: "01890047742",
         passwordHash: updatedHash,
-        phone: staff.phone || "01890047742",
         role: "ADMIN",
         isActive: true,
         isApproved: true,
