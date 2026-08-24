@@ -171,8 +171,8 @@ export default function AdminLoginClient({
     } catch (err: any) {
       console.error("SMS OTP Error:", err);
       let errMsg = err?.message || "OTP পাঠানো সম্ভব হয়নি";
-      if (err?.code === "auth/operation-not-allowed" || err?.message?.includes("region enabled") || err?.message?.includes("auth/operation-not-allowed")) {
-        errMsg = "⚠️ Firebase SMS Region Policy-তে বাংলাদেশ (+880) সক্রিয় করা নেই। Firebase Console -> Authentication -> Settings -> SMS Region Policy-তে Bangladesh (+880) যোগ করুন।";
+      if (err?.code === "auth/billing-not-enabled" || err?.message?.includes("billing-not-enabled") || err?.code === "auth/operation-not-allowed" || err?.message?.includes("region enabled") || err?.message?.includes("auth/operation-not-allowed")) {
+        errMsg = "⚠️ Firebase ফ্রি প্ল্যানে আন্তর্জাতিক ক্যারিয়ার SMS-এ বিলিং সীমাবদ্ধতা থাকে। আপনি সরাসরি ইমেইল ও পাসওয়ার্ড দিয়ে অ্যাডমিন/অফিসার লগইন করতে পারেন।";
       } else if (err?.code === "auth/invalid-phone-number") {
         errMsg = "মোবাইল নম্বরটি সঠিক নয়";
       } else if (err?.code === "auth/too-many-requests") {

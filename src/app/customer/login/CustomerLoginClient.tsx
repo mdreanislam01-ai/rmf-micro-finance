@@ -280,8 +280,8 @@ export default function CustomerLoginClient({
     } catch (err: any) {
       console.error("SMS OTP Error:", err);
       let errMsg = err?.message || "OTP পাঠানো যায়নি";
-      if (err?.code === "auth/operation-not-allowed" || err?.message?.includes("region enabled") || err?.message?.includes("auth/operation-not-allowed")) {
-        errMsg = "⚠️ Firebase SMS Region Policy-তে বাংলাদেশ (+880) সক্রিয় করা নেই। আপনি নিচের বোতাম চেপে সরাসরি পিন দিয়ে একাউন্ট তৈরি করতে পারেন অথবা Firebase Console -> Authentication -> Settings -> SMS Region Policy-তে Bangladesh যোগ করুন।";
+      if (err?.code === "auth/billing-not-enabled" || err?.message?.includes("billing-not-enabled") || err?.code === "auth/operation-not-allowed" || err?.message?.includes("region enabled") || err?.message?.includes("auth/operation-not-allowed")) {
+        errMsg = "⚠️ Firebase ফ্রি প্ল্যানে সরাসরি ক্যারিয়ার SMS-এ বিলিং সীমাবদ্ধতা থাকে। অনুগ্রহ করে নিচের '⚡ সরাসরি পিন দিয়ে একাউন্ট খুলুন' বোতামে চাপুন — কোনো OTP ছাড়াই তাৎক্ষণিক একাউন্ট চালু হয়ে যাবে!";
       } else if (err?.code === "auth/invalid-phone-number") {
         errMsg = "মোবাইল নম্বরটি সঠিক নয়";
       } else if (err?.code === "auth/too-many-requests") {
@@ -456,8 +456,8 @@ export default function CustomerLoginClient({
     } catch (err: any) {
       console.error("SMS OTP Error:", err);
       let errMsg = err?.message || "OTP পাঠানো যায়নি";
-      if (err?.code === "auth/operation-not-allowed" || err?.message?.includes("region enabled") || err?.message?.includes("auth/operation-not-allowed")) {
-        errMsg = "⚠️ Firebase SMS Region Policy-তে বাংলাদেশ (+880) সক্রিয় করা নেই। আপনি নিচের বোতাম চেপে সরাসরি পিন দিয়ে একাউন্ট তৈরি করতে পারেন অথবা Firebase Console -> Authentication -> Settings -> SMS Region Policy-তে Bangladesh যোগ করুন।";
+      if (err?.code === "auth/billing-not-enabled" || err?.message?.includes("billing-not-enabled") || err?.code === "auth/operation-not-allowed" || err?.message?.includes("region enabled") || err?.message?.includes("auth/operation-not-allowed")) {
+        errMsg = "⚠️ Firebase ফ্রি প্ল্যানে সরাসরি ক্যারিয়ার SMS-এ বিলিং সীমাবদ্ধতা থাকে। অনুগ্রহ করে নিচের '⚡ সরাসরি পিন দিয়ে একাউন্ট খুলুন' বোতামে চাপুন — কোনো OTP ছাড়াই তাৎক্ষণিক একাউন্ট চালু হয়ে যাবে!";
       } else if (err?.code === "auth/invalid-phone-number") {
         errMsg = "মোবাইল নম্বরটি সঠিক নয়";
       } else if (err?.code === "auth/too-many-requests") {

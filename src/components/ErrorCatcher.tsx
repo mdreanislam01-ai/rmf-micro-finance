@@ -2,11 +2,8 @@
 import { useEffect, useState } from "react";
 
 /**
- * Global catch-all for errors that React error boundaries do NOT catch:
- * unhandled promise rejections (e.g. a failed/aborted fetch on a very slow
- * network) and runtime window errors. Instead of leaving the user on a
- * silent blank/stuck page, it shows a dismissible banner with the real
- * message — which also serves as diagnostics.
+ * Global catch-all for critical unhandled errors.
+ * Filters out benign third-party script errors (e.g., Google reCAPTCHA iframe teardown).
  */
 export default function ErrorCatcher() {
   const [msg, setMsg] = useState<string>("");
@@ -17,14 +14,28 @@ export default function ErrorCatcher() {
       if (typeof err === "string") return err;
       return err.message || err.reason?.message || String(err);
     }
+
+    function isBenign(t: string): boolean {
+      if (!t) return true;
+      const lower = t.toLowerCase();
+      // Google reCAPTCHA / extension internal DOM teardown warnings
+      if (lower.includes("reading 'style'") || lower.includes("reading \"style\"")) return true;
+      if (lower.includes("grecaptcha") || lower.includes("recaptcha")) return true;
+      if (lower.includes("resizeobserver")) return true;
+      if (lower.includes("script error")) return true;
+      return false;
+    }
+
     function onErr(e: ErrorEvent) {
       const t = textFrom(e.error) || e.message;
-      if (t) setMsg(t);
+      if (t && !isBenign(t)) setMsg(t);
     }
+
     function onRej(e: PromiseRejectionEvent) {
       const t = textFrom(e.reason);
-      if (t) setMsg(t);
+      if (t && !isBenign(t)) setMsg(t);
     }
+
     window.addEventListener("error", onErr);
     window.addEventListener("unhandledrejection", onRej);
     return () => {
@@ -35,7 +46,7 @@ export default function ErrorCatcher() {
 
   if (!msg) return null;
   return (
-    <div className="fixed inset-x-0 top-0 z-[120] bg-red-600 text-white text-xs px-4 py-2 shadow-lg flex items-start gap-2">
+    <div className="fixed inset-x-0 top-0 z-[120] bg-red-600 text-white text-xs px-4 py-2 shadow-lg flex items-start gap-2 animate-in fade-in">
       <span className="flex-1 break-words">
         ⚠️ সমস্যা: {msg.length > 240 ? msg.slice(0, 240) + "…" : msg}
       </span>
