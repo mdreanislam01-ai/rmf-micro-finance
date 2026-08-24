@@ -5,6 +5,7 @@ import LastErrNote from "@/components/LastErrNote";
 import { ThemeInit } from "@/components/theme";
 import AppLock from "@/components/AppLock";
 import SessionRestore from "@/components/SessionRestore";
+import { Analytics } from "@vercel/analytics/next";
 
 export const metadata: Metadata = {
   title: "RMF Micro Finance",
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ErrorCatcher />
         <LastErrNote />
         {children}
+        <Analytics />
       </body>
     </html>
   );
