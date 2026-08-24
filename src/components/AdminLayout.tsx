@@ -9,7 +9,7 @@ const NAV = [
   { href: "/admin/customers", label: "কাস্টমার", icon: "👥", adminOnly: false },
   { href: "/admin/collection", label: "কালেকশন", icon: "🧾", adminOnly: false },
   { href: "/admin/loans", label: "ঋণ", icon: "💰", adminOnly: false },
-  { href: "/admin/today", label: "আজকের রুট/বকেয়া", icon: "📍", adminOnly: false },
+  { href: "/admin/today", label: "আজকের কিস্তি/বকেয়া", icon: "📍", adminOnly: false },
   { href: "/admin/savings", label: "সঞ্চয়", icon: "🏦", adminOnly: false },
   { href: "/admin/payments", label: "পেমেন্ট", icon: "💳", adminOnly: false },
   { href: "/admin/applications", label: "ঋণ আবেদন", icon: "📨", adminOnly: false },
@@ -75,7 +75,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (pathname?.startsWith("/admin/customers")) return "কাস্টমার";
     if (pathname?.startsWith("/admin/collection")) return "দৈনিক কালেকশন";
     if (pathname?.startsWith("/admin/loans")) return "লোন";
-    if (pathname?.startsWith("/admin/today")) return "আজকের রুট/বকেয়া";
+    if (pathname?.startsWith("/admin/today")) return "আজকের কিস্তি/বকেয়া";
     if (pathname?.startsWith("/admin/savings")) return "সঞ্চয়";
     if (pathname?.startsWith("/admin/payments")) return "পেমেন্ট";
     if (pathname?.startsWith("/admin/applications")) return "ঋণ আবেদন";
