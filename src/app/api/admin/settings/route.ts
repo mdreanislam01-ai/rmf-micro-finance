@@ -23,6 +23,11 @@ const KEYS = [
   "sms_gateway_pass",
   "sms_gateway_api_key",
   "sms_gateway_enabled",
+  "google_drive_client_id",
+  "google_drive_client_secret",
+  "google_drive_folder_id",
+  "google_drive_api_key",
+  "google_drive_auto_backup",
 ];
 
 /** Get all settings */

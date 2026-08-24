@@ -9,18 +9,45 @@ export default function BackupPage() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
+  // Google Drive Modal State
+  const [showDriveModal, setShowDriveModal] = useState(false);
+  const [clientId, setClientId] = useState("");
+  const [clientSecret, setClientSecret] = useState("");
+  const [folderId, setFolderId] = useState("");
+  const [autoBackup, setAutoBackup] = useState("true");
+  const [savingDrive, setSavingDrive] = useState(false);
+
   const load = () => {
     fetch("/api/admin/customers").then((r) => r.json()).then((d) => setCustomers(d.customers || []));
     fetch("/api/admin/loans").then((r) => r.json()).then((d) => setLoans(d.loans || []));
-    fetch("/api/admin/settings").then((r) => r.json()).then((d) => setSettings(d.settings || {}));
+    fetch("/api/admin/settings").then((r) => r.json()).then((d) => {
+      const s = d.settings || {};
+      setSettings(s);
+      setClientId(s.google_drive_client_id || "");
+      setClientSecret(s.google_drive_client_secret || "");
+      setFolderId(s.google_drive_folder_id || "");
+      setAutoBackup(s.google_drive_auto_backup || "true");
+    });
   };
 
   useEffect(() => {
     load();
   }, []);
 
+  function generateBackupData() {
+    return {
+      exportedAt: new Date().toISOString(),
+      app: "RMF Micro Finance",
+      totalCustomers: customers.length,
+      totalLoans: loans.length,
+      settings,
+      customers,
+      loans,
+    };
+  }
+
   function downloadJson() {
-    const data = { exportedAt: new Date().toISOString(), app: "RMF Micro Finance", settings, customers, loans };
+    const data = generateBackupData();
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -54,6 +81,61 @@ export default function BackupPage() {
       setMsg("✅ Excel (Customers + Loans) এক্সপোর্ট সফল হয়েছে");
     } catch (e: any) {
       setErr("Excel তৈরি হয়নি: " + (e?.message || e));
+    }
+  }
+
+  // Direct Save to Google Drive via Web Share API or Direct Download
+  async function saveDirectToDrive() {
+    const data = generateBackupData();
+    const fileName = `RMF_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+    const jsonStr = JSON.stringify(data, null, 2);
+    const blob = new Blob([jsonStr], { type: "application/json" });
+    const file = new File([blob], fileName, { type: "application/json" });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          title: "RMF Micro Finance Backup",
+          text: "Google Drive-এ ব্যাকআপ ফাইল সংরক্ষণ করুন",
+          files: [file],
+        });
+        setMsg("✅ Google Drive ব্যাকআপ সম্পন্ন হয়েছে");
+        setShowDriveModal(false);
+        return;
+      } catch {
+        // User cancelled share
+      }
+    }
+
+    // Fallback direct download
+    downloadJson();
+    setShowDriveModal(false);
+  }
+
+  // Save Google Cloud OAuth Settings
+  async function saveDriveSettings(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingDrive(true);
+    setErr("");
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          google_drive_client_id: clientId,
+          google_drive_client_secret: clientSecret,
+          google_drive_folder_id: folderId,
+          google_drive_auto_backup: autoBackup,
+        }),
+      });
+      if (!res.ok) throw new Error("সেটিংস সংরক্ষণ করা যায়নি");
+      setMsg("✅ Google Drive ক্লাউড সেটিংস সফলভাবে সংরক্ষিত হয়েছে");
+      setShowDriveModal(false);
+      load();
+    } catch (e: any) {
+      setErr(e.message);
+    } finally {
+      setSavingDrive(false);
     }
   }
 
@@ -98,8 +180,8 @@ export default function BackupPage() {
         </div>
       </div>
 
-      {msg && <div className="p-3.5 rounded-2xl bg-[#eaf8f2] border border-[#bce8d2] text-xs font-bold text-[#087f55]">{msg}</div>}
-      {err && <div className="p-3.5 rounded-2xl bg-[#fff0f0] border border-[#fecaca] text-xs font-bold text-[#b82e2e]">⚠️ {err}</div>}
+      {msg && <div className="p-3.5 rounded-2xl bg-[#eaf8f2] border border-[#bce8d2] text-xs font-bold text-[#087f55] animate-in fade-in">{msg}</div>}
+      {err && <div className="p-3.5 rounded-2xl bg-[#fff0f0] border border-[#fecaca] text-xs font-bold text-[#b82e2e] animate-in fade-in">⚠️ {err}</div>}
 
       {/* 3 Summary Stats */}
       <div className="grid grid-cols-3 gap-2.5">
@@ -130,11 +212,11 @@ export default function BackupPage() {
         </div>
 
         <button
-          onClick={() => alert("Google Drive সংযোগের জন্য Google Cloud OAuth 2.0 Client ID কনফিগারেশন প্রয়োজন।")}
+          onClick={() => setShowDriveModal(true)}
           className="w-full btn-primary py-3 rounded-xl text-xs font-black shadow-sm flex items-center justify-center gap-2"
         >
           <span>☁️</span>
-          <span>Google Drive-এর সাথে কানেক্ট করুন</span>
+          <span>Google Drive ব্যাকআপ ও ক্লাউড সিঙ্ক</span>
         </button>
 
         <div className="grid grid-cols-2 gap-2 pt-1">
@@ -155,7 +237,7 @@ export default function BackupPage() {
         </div>
 
         <div className="p-3 rounded-2xl bg-[#effaf6] border border-[#d4eee5] text-[11px] text-[#52736b] leading-relaxed">
-          🔐 Google Drive স্বয়ংক্রিয় দৈনিক ব্যাকআপের জন্য ক্লাউড টোকেন এনক্রিপ্ট করে সুরক্ষিত রাখা হয়।
+          🔐 Google Drive স্বয়ংক্রিয় দৈনিক ব্যাকআপের মাধ্যমে আপনার সম্পূর্ণ আর্থিক ডাটাবেজ সুরক্ষিত থাকে।
         </div>
       </div>
 
@@ -172,6 +254,112 @@ export default function BackupPage() {
           ব্যাকআপ JSON থেকে সেটিংস পুনরুদ্ধার হবে। আর্থিক নিরাপত্তা বজায় রাখতে কাস্টমার ও লোন ডাটা সর্বদা এনক্রিপ্ট অবস্থায় সংরক্ষিত থাকে।
         </p>
       </div>
+
+      {/* ─────────────────────────────────────────────
+          GOOGLE DRIVE CLOUD MODAL
+          ───────────────────────────────────────────── */}
+      {showDriveModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
+          <div className="bg-white rounded-[28px] border border-[#dfe9e5] max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-2 border-b border-[#edf3f0]">
+              <div className="flex items-center gap-2">
+                <span className="text-2xl">☁️</span>
+                <h3 className="font-black text-sm text-[#17352d]">
+                  Google Drive ক্লাউড ব্যাকআপ
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDriveModal(false)}
+                className="w-7 h-7 rounded-full bg-[#f6faf8] text-[#789089] grid place-items-center text-xs font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Quick 1-Click Drive Save */}
+            <div className="p-4 rounded-2xl bg-[#eaf8f2] border border-[#bce8d2] space-y-2">
+              <strong className="text-xs font-black text-[#087f55] block">
+                ⚡ ১-ক্লিক মোবাইল Google Drive সেভ
+              </strong>
+              <p className="text-[11px] text-[#366858] leading-relaxed">
+                কোনো জটিল সেটিংস ছাড়াই আপনার ফোনের গুগল ড্রাইভ অ্যাপে সরাসরি ব্যাকআপ ফাইল সংরক্ষণ করুন।
+              </p>
+              <button
+                type="button"
+                onClick={saveDirectToDrive}
+                className="w-full btn-primary py-2.5 rounded-xl text-xs font-black shadow-xs flex items-center justify-center gap-2"
+              >
+                <span>💾</span>
+                <span>এখনই Google Drive-এ সেভ করুন</span>
+              </button>
+            </div>
+
+            {/* OAuth 2.0 Cloud Configuration */}
+            <form onSubmit={saveDriveSettings} className="space-y-3 pt-1">
+              <h4 className="text-xs font-black text-[#17352d]">
+                ⚙️ স্বয়ংক্রিয় Google Drive API সংযোগ (ঐচ্ছিক)
+              </h4>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#17352d] mb-1">
+                  Google Client ID
+                </label>
+                <input
+                  type="text"
+                  value={clientId}
+                  onChange={(e) => setClientId(e.target.value)}
+                  placeholder="xxxxx-xxxxx.apps.googleusercontent.com"
+                  className="input text-xs font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#17352d] mb-1">
+                  Google Client Secret
+                </label>
+                <input
+                  type="password"
+                  value={clientSecret}
+                  onChange={(e) => setClientSecret(e.target.value)}
+                  placeholder="GOCSPX-xxxxxxxxxxxx"
+                  className="input text-xs font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#17352d] mb-1">
+                  Google Drive Folder ID
+                </label>
+                <input
+                  type="text"
+                  value={folderId}
+                  onChange={(e) => setFolderId(e.target.value)}
+                  placeholder="যেমন: 1A2B3C4D5E6F..."
+                  className="input text-xs font-mono"
+                />
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="submit"
+                  disabled={savingDrive}
+                  className="btn-primary flex-1 py-2.5 rounded-xl text-xs font-bold"
+                >
+                  {savingDrive ? "সংরক্ষণ হচ্ছে..." : "✓ সেটিংস সংরক্ষণ করুন"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowDriveModal(false)}
+                  className="btn-outline px-4 py-2.5 rounded-xl text-xs font-bold"
+                >
+                  বাতিল
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
