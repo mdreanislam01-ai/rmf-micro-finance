@@ -280,9 +280,15 @@ export default function CustomerLoginClient({
     } catch (err: any) {
       console.error("SMS OTP Error:", err);
       let errMsg = err?.message || "OTP পাঠানো যায়নি";
-      if (err?.code === "auth/invalid-phone-number") errMsg = "মোবাইল নম্বরটি সঠিক নয়";
-      else if (err?.code === "auth/too-many-requests") errMsg = "অতিরিক্ত চেষ্টার কারণে সাময়িক ব্লক। কিছুক্ষণ পর চেষ্টা করুন।";
-      else if (err?.code === "auth/quota-exceeded") errMsg = "আজকের ফ্রি এসএমএস কোটা শেষ। অফিসে যোগাযোগ করুন।";
+      if (err?.code === "auth/operation-not-allowed" || err?.message?.includes("region enabled") || err?.message?.includes("auth/operation-not-allowed")) {
+        errMsg = "⚠️ Firebase SMS Region Policy-তে বাংলাদেশ (+880) সক্রিয় করা নেই। আপনি নিচের বোতাম চেপে সরাসরি পিন দিয়ে একাউন্ট তৈরি করতে পারেন অথবা Firebase Console -> Authentication -> Settings -> SMS Region Policy-তে Bangladesh যোগ করুন।";
+      } else if (err?.code === "auth/invalid-phone-number") {
+        errMsg = "মোবাইল নম্বরটি সঠিক নয়";
+      } else if (err?.code === "auth/too-many-requests") {
+        errMsg = "অতিরিক্ত চেষ্টার কারণে সাময়িক ব্লক। কিছুক্ষণ পর চেষ্টা করুন।";
+      } else if (err?.code === "auth/quota-exceeded") {
+        errMsg = "আজকের ফ্রি এসএমএস কোটা শেষ। অফিসে যোগাযোগ করুন।";
+      }
       setStatusMsg({ text: errMsg, isError: true });
     } finally {
       setLoading(false);
@@ -292,6 +298,67 @@ export default function CustomerLoginClient({
   // ─────────────────────────────────────────────
   // 3. Registration - Step 2: Verify OTP & Create Account
   // ─────────────────────────────────────────────
+
+  // ─────────────────────────────────────────────
+  // Direct Register (Fallback when SMS region is restricted)
+  // ─────────────────────────────────────────────
+  const handleDirectRegister = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setStatusMsg(null);
+
+    if (!regName.trim()) {
+      setStatusMsg({ text: "অনুগ্রহ করে আপনার পূর্ণ নাম লিখুন", isError: true });
+      return;
+    }
+    const clean = getCleanMobile(regMobile);
+    if (clean.length < 13) {
+      setStatusMsg({ text: "সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন", isError: true });
+      return;
+    }
+    if (!regPin || regPin.length < 4) {
+      setStatusMsg({ text: "পিন কমপক্ষে ৪ সংখ্যার হতে হবে", isError: true });
+      return;
+    }
+    if (regPin !== regConfirmPin) {
+      setStatusMsg({ text: "উভয় পিন নম্বর একই হতে হবে", isError: true });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/customer/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: regName.trim(),
+          mobile: regMobile.trim(),
+          email: regEmail.trim() || undefined,
+          pin: regPin.trim(),
+          address: regAddress.trim() || undefined,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "একাউন্ট তৈরি করা যায়নি");
+      }
+
+      setStatusMsg({
+        text: `স্বাগতম ${data.name || regName}! আপনার একাউন্ট সফলভাবে তৈরি হয়েছে...`,
+        isError: false,
+      });
+
+      setTimeout(() => {
+        router.push(next || "/customer");
+        router.refresh();
+      }, 800);
+    } catch (err: any) {
+      setStatusMsg({ text: err?.message || "একাউন্ট তৈরি ব্যর্থ হয়েছে", isError: true });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleVerifyRegOTP = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMsg(null);
@@ -389,9 +456,15 @@ export default function CustomerLoginClient({
     } catch (err: any) {
       console.error("SMS OTP Error:", err);
       let errMsg = err?.message || "OTP পাঠানো যায়নি";
-      if (err?.code === "auth/invalid-phone-number") errMsg = "মোবাইল নম্বরটি সঠিক নয়";
-      else if (err?.code === "auth/too-many-requests") errMsg = "অতিরিক্ত চেষ্টার কারণে সাময়িক ব্লক। কিছুক্ষণ পর চেষ্টা করুন।";
-      else if (err?.code === "auth/quota-exceeded") errMsg = "আজকের ফ্রি এসএমএস কোটা শেষ। অফিসে যোগাযোগ করুন।";
+      if (err?.code === "auth/operation-not-allowed" || err?.message?.includes("region enabled") || err?.message?.includes("auth/operation-not-allowed")) {
+        errMsg = "⚠️ Firebase SMS Region Policy-তে বাংলাদেশ (+880) সক্রিয় করা নেই। আপনি নিচের বোতাম চেপে সরাসরি পিন দিয়ে একাউন্ট তৈরি করতে পারেন অথবা Firebase Console -> Authentication -> Settings -> SMS Region Policy-তে Bangladesh যোগ করুন।";
+      } else if (err?.code === "auth/invalid-phone-number") {
+        errMsg = "মোবাইল নম্বরটি সঠিক নয়";
+      } else if (err?.code === "auth/too-many-requests") {
+        errMsg = "অতিরিক্ত চেষ্টার কারণে সাময়িক ব্লক। কিছুক্ষণ পর চেষ্টা করুন।";
+      } else if (err?.code === "auth/quota-exceeded") {
+        errMsg = "আজকের ফ্রি এসএমএস কোটা শেষ। অফিসে যোগাযোগ করুন।";
+      }
       setStatusMsg({ text: errMsg, isError: true });
     } finally {
       setLoading(false);
@@ -804,9 +877,29 @@ export default function CustomerLoginClient({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-md transition mt-2"
+                  className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3 px-4 font-extrabold text-sm shadow-md transition mt-2 flex items-center justify-center gap-2"
                 >
-                  {loading ? "SMS পাঠানো হচ্ছে..." : "📱 SMS OTP পাঠিয়ে একাউন্ট খুলুন"}
+                  <span>📱</span>
+                  <span>{loading ? "SMS পাঠানো হচ্ছে..." : "SMS OTP পাঠিয়ে একাউন্ট খুলুন"}</span>
+                </button>
+
+                <div className="relative my-2">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-[#dceae5]"></div>
+                  </div>
+                  <div className="relative flex justify-center text-xs">
+                    <span className="bg-white px-2 text-[#70827d] font-bold">অথবা দ্রুত রেজিস্ট্রেশন</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleDirectRegister()}
+                  disabled={loading}
+                  className="w-full rounded-xl border-2 border-[#087f5b] hover:bg-[#eaf8f2] text-[#087f5b] py-3 px-4 font-extrabold text-sm transition flex items-center justify-center gap-2 shadow-xs"
+                >
+                  <span>⚡</span>
+                  <span>সরাসরি পিন দিয়ে একাউন্ট খুলুন (OTP ছাড়া)</span>
                 </button>
               </form>
             ) : (

@@ -171,9 +171,15 @@ export default function AdminLoginClient({
     } catch (err: any) {
       console.error("SMS OTP Error:", err);
       let errMsg = err?.message || "OTP পাঠানো সম্ভব হয়নি";
-      if (err?.code === "auth/invalid-phone-number") errMsg = "মোবাইল নম্বরটি সঠিক নয়";
-      else if (err?.code === "auth/too-many-requests") errMsg = "অতিরিক্ত চেষ্টার কারণে সাময়িক ব্লক। কিছুক্ষণ পর চেষ্টা করুন।";
-      else if (err?.code === "auth/quota-exceeded") errMsg = "আজকের ফ্রি এসএমএস কোটা শেষ। সরাসরি অ্যাডমিনের সাথে যোগাযোগ করুন।";
+      if (err?.code === "auth/operation-not-allowed" || err?.message?.includes("region enabled") || err?.message?.includes("auth/operation-not-allowed")) {
+        errMsg = "⚠️ Firebase SMS Region Policy-তে বাংলাদেশ (+880) সক্রিয় করা নেই। Firebase Console -> Authentication -> Settings -> SMS Region Policy-তে Bangladesh (+880) যোগ করুন।";
+      } else if (err?.code === "auth/invalid-phone-number") {
+        errMsg = "মোবাইল নম্বরটি সঠিক নয়";
+      } else if (err?.code === "auth/too-many-requests") {
+        errMsg = "অতিরিক্ত চেষ্টার কারণে সাময়িক ব্লক। কিছুক্ষণ পর চেষ্টা করুন।";
+      } else if (err?.code === "auth/quota-exceeded") {
+        errMsg = "আজকের ফ্রি এসএমএস কোটা শেষ। সরাসরি অ্যাডমিনের সাথে যোগাযোগ করুন।";
+      }
       setStatusMsg({ text: errMsg, isError: true });
     } finally {
       setLoading(false);
