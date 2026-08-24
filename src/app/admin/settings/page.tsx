@@ -14,11 +14,13 @@ export default function SettingsPage() {
     address: "ঢাকা, বাংলাদেশ",
   });
   const [smsGateway, setSmsGateway] = useState({
-    url: "",
+    url: "https://api.sms-gate.app",
+    user: "-W6I3O",
+    pass: "xdnyrooivnzrk2",
     apiKey: "",
     enabled: "true",
   });
-  const [testPhone, setTestPhone] = useState("");
+  const [testPhone, setTestPhone] = useState("01410047741");
   const [testMsg, setTestMsg] = useState("");
   const [testing, setTesting] = useState(false);
   const [msg, setMsg] = useState("");
@@ -32,7 +34,9 @@ export default function SettingsPage() {
     fetch("/api/admin/settings").then((r) => r.json()).then((d) => {
       if (d.settings) {
         setSmsGateway({
-          url: d.settings.sms_gateway_url || "",
+          url: d.settings.sms_gateway_url || "https://api.sms-gate.app",
+          user: d.settings.sms_gateway_user || "-W6I3O",
+          pass: d.settings.sms_gateway_pass || "xdnyrooivnzrk2",
           apiKey: d.settings.sms_gateway_api_key || "",
           enabled: d.settings.sms_gateway_enabled || "true",
         });
@@ -54,6 +58,8 @@ export default function SettingsPage() {
           company_email: info.email,
           company_address: info.address,
           sms_gateway_url: smsGateway.url,
+          sms_gateway_user: smsGateway.user,
+          sms_gateway_pass: smsGateway.pass,
           sms_gateway_api_key: smsGateway.apiKey,
           sms_gateway_enabled: smsGateway.enabled,
         }),
@@ -129,7 +135,7 @@ export default function SettingsPage() {
           <div>
             <h2 className="text-sm font-black text-[#17352d]">ফ্রি Android SMS Gateway কনফিগারেশন</h2>
             <p className="text-[11px] text-[#087f55] font-semibold">
-              আপনার অ্যান্ড্রয়েড ফোনের মাধ্যমে ১০০% ফ্রি SMS ও OTP পাঠানো
+              আপনার ফোনের সিম দিয়ে সরাসরি ১০০% ফ্রি SMS ও OTP পাঠানো
             </p>
           </div>
         </div>
@@ -137,31 +143,42 @@ export default function SettingsPage() {
         <form onSubmit={saveSettings} className="space-y-3">
           <div>
             <label className="block text-xs font-bold text-[#17352d] mb-1">
-              Gateway Server URL (HTTP/HTTPS)
+              Gateway Server Address
             </label>
             <input
               type="text"
               value={smsGateway.url}
               onChange={(e) => setSmsGateway({ ...smsGateway, url: e.target.value })}
-              placeholder="যেমন: https://sms.yourdomain.com অথবা http://192.168.1.100:8080"
+              placeholder="https://api.sms-gate.app"
               className="input font-mono text-xs"
             />
-            <small className="text-[10px] text-[#789089] block mt-1">
-              আপনার ফোনে SMS Gateway অ্যাপ চালু করে প্রাপ্ত Server URL দিন (যেমন: Cloudflare tunnel, ngrok বা কাস্টম ডোমেন)।
-            </small>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-[#17352d] mb-1">
-              X-API-Key (অ্যাপে প্রদর্শিত এপিআই কি)
-            </label>
-            <input
-              type="password"
-              value={smsGateway.apiKey}
-              onChange={(e) => setSmsGateway({ ...smsGateway, apiKey: e.target.value })}
-              placeholder="আপনার SMS Gateway API Key"
-              className="input font-mono text-xs"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-[#17352d] mb-1">
+                Cloud Username
+              </label>
+              <input
+                type="text"
+                value={smsGateway.user}
+                onChange={(e) => setSmsGateway({ ...smsGateway, user: e.target.value })}
+                placeholder="-W6I3O"
+                className="input font-mono text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-[#17352d] mb-1">
+                Cloud Password
+              </label>
+              <input
+                type="text"
+                value={smsGateway.pass}
+                onChange={(e) => setSmsGateway({ ...smsGateway, pass: e.target.value })}
+                placeholder="xdnyrooivnzrk2"
+                className="input font-mono text-xs"
+              />
+            </div>
           </div>
 
           <button
@@ -183,7 +200,7 @@ export default function SettingsPage() {
               onChange={(e) => setTestPhone(e.target.value)}
               placeholder="01XXXXXXXXX"
               required
-              className="input flex-1 text-xs"
+              className="input flex-1 text-xs font-bold"
             />
             <button
               type="submit"
@@ -194,7 +211,7 @@ export default function SettingsPage() {
             </button>
           </form>
           {testMsg && (
-            <p className="text-xs font-bold mt-2 text-[#087f55] bg-[#eaf8f2] p-2 rounded-xl border border-[#bce8d2]">
+            <p className="text-xs font-bold mt-2 text-[#087f55] bg-[#eaf8f2] p-2.5 rounded-xl border border-[#bce8d2]">
               {testMsg}
             </p>
           )}

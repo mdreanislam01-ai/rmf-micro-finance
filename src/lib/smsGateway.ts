@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 export interface GatewayConfig {
   url: string;
   apiKey: string;
+  username?: string;
+  password?: string;
   enabled: boolean;
 }
 
@@ -29,24 +31,41 @@ export async function ensureOtpTable() {
   }
 }
 
-/** Get current SMS Gateway Configuration from Database Settings */
+/** Get current SMS Gateway Configuration from Database Settings or Defaults */
 export async function getGatewayConfig(): Promise<GatewayConfig> {
   const rows = await prisma.setting.findMany({
     where: {
-      key: { in: ["sms_gateway_url", "sms_gateway_api_key", "sms_gateway_enabled"] },
+      key: {
+        in: [
+          "sms_gateway_url",
+          "sms_gateway_api_key",
+          "sms_gateway_user",
+          "sms_gateway_pass",
+          "sms_gateway_enabled",
+        ],
+      },
     },
   });
 
   const map = new Map(rows.map((r) => [r.key, r.value]));
+
+  // Default to SMSGate Cloud Server with user's verified credentials if not set
+  const url = (map.get("sms_gateway_url") || process.env.SMS_GATEWAY_URL || "https://api.sms-gate.app").trim().replace(/\/+$/, "");
+  const username = (map.get("sms_gateway_user") || process.env.SMS_GATEWAY_USER || "-W6I3O").trim();
+  const password = (map.get("sms_gateway_pass") || process.env.SMS_GATEWAY_PASS || "xdnyrooivnzrk2").trim();
+  const apiKey = (map.get("sms_gateway_api_key") || process.env.SMS_GATEWAY_API_KEY || "").trim();
+
   return {
-    url: (map.get("sms_gateway_url") || process.env.SMS_GATEWAY_URL || "").trim().replace(/\/+$/, ""),
-    apiKey: (map.get("sms_gateway_api_key") || process.env.SMS_GATEWAY_API_KEY || "").trim(),
+    url,
+    apiKey,
+    username,
+    password,
     enabled: map.get("sms_gateway_enabled") !== "false",
   };
 }
 
 /**
- * Send an SMS message through the Android SMS Gateway
+ * Send an SMS message through the Android SMS Gateway (Cloud or Local)
  */
 export async function sendSms(
   phoneNumber: string,
@@ -56,41 +75,52 @@ export async function sendSms(
     const config = await getGatewayConfig();
 
     if (!config.url) {
-      console.warn("SMS Gateway URL is not configured.");
       return { success: false, error: "SMS Gateway URL কনফিগার করা নেই" };
     }
 
-    // Clean mobile number (e.g. 017XXXXXXXX or +88017XXXXXXXX)
+    // Standardize mobile number format (e.g. +8801XXXXXXXXX)
     let cleanPhone = phoneNumber.trim().replace(/[^\d+]/g, "");
     if (!cleanPhone.startsWith("+") && cleanPhone.startsWith("01")) {
       cleanPhone = "+88" + cleanPhone;
     }
 
-    const endpoint = `${config.url}/api/send`;
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000); // 10s timeout
+    const timeout = setTimeout(() => controller.abort(), 12000); // 12s timeout
 
-    const headers: Record<string, string> = {
-      "Content-Type": "application/json",
-    };
-    if (config.apiKey) {
-      headers["X-API-Key"] = config.apiKey;
+    let endpoint = "";
+    let headers: Record<string, string> = { "Content-Type": "application/json" };
+    let body: any = {};
+
+    if (config.url.includes("sms-gate.app") || (config.username && config.password)) {
+      // SMSGate Cloud / Local Server protocol
+      endpoint = `${config.url}/3rdparty/v1/message`;
+      const creds = Buffer.from(`${config.username}:${config.password}`).toString("base64");
+      headers["Authorization"] = `Basic ${creds}`;
+      body = {
+        phoneNumbers: [cleanPhone],
+        textMessage: { text: message },
+      };
+    } else {
+      // Generic Android REST SMS Gateway protocol
+      endpoint = `${config.url}/api/send`;
+      if (config.apiKey) headers["X-API-Key"] = config.apiKey;
+      body = {
+        phone_number: cleanPhone,
+        message: message,
+      };
     }
 
     const response = await fetch(endpoint, {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        phone_number: cleanPhone,
-        message: message,
-      }),
+      body: JSON.stringify(body),
       signal: controller.signal,
     });
 
     clearTimeout(timeout);
     const data = await response.json().catch(() => ({}));
 
-    if (!response.ok) {
+    if (!response.ok && response.status !== 202 && response.status !== 200) {
       const errMsg = data.error || data.message || `HTTP ${response.status}`;
       return { success: false, error: errMsg };
     }
@@ -151,7 +181,7 @@ export async function generateAndSendOtp(
     return { success: false, error: "OTP ডাটাবেজে সংরক্ষণ করা যায়নি" };
   }
 
-  const smsText = `[RMF Micro Finance] আপনার ওটিপি কোড হলো ${code}। এটি ৫ মিনিটের জন্য কার্যকর থাকবে।`;
+  const smsText = `[RMF Micro Finance] আপনার OTP কোড হলো ${code}। এটি ৫ মিনিটের জন্য কার্যকর থাকবে।`;
   const result = await sendSms(clean, smsText);
 
   return {

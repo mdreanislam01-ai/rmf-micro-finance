@@ -19,6 +19,8 @@ const KEYS = [
   "penalty_rate",
   "grace_days",
   "sms_gateway_url",
+  "sms_gateway_user",
+  "sms_gateway_pass",
   "sms_gateway_api_key",
   "sms_gateway_enabled",
 ];
