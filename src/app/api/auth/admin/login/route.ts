@@ -23,17 +23,17 @@ export const POST = apiHandler(async (req: Request) => {
     throw new ApiError(400, "জিমেইল/মোবাইল/আইডি ও পাসওয়ার্ড দিন");
   }
 
-  // Ensure DB columns exist & remove legacy admin accounts
+  // Ensure DB columns exist safely
   try {
     await prisma.$executeRawUnsafe(`
       ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "isApproved" BOOLEAN DEFAULT true;
       ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "permissions" TEXT;
       ALTER TABLE "Customer" ADD COLUMN IF NOT EXISTS "email" TEXT;
-      DELETE FROM "Staff" WHERE LOWER("email") = 'mdreanislam6@gmail.com';
+      UPDATE "Staff" SET "email" = 'mdreanislam01@gmail.com', "phone" = '01890047742' WHERE LOWER("email") = 'mdreanislam6@gmail.com';
     `);
   } catch (_) {}
 
-  // Explicitly block old credentials
+  // Explicitly block legacy email or legacy password
   if (
     identifier.toLowerCase() === "mdreanislam6@gmail.com" ||
     rawPass === "Mdrean.10R3AN"
@@ -48,33 +48,61 @@ export const POST = apiHandler(async (req: Request) => {
 
   const lowerIdent = identifier.toLowerCase();
 
-  // Primary Admin verification
+  // Primary Admin check
   const isPrimaryAdmin =
     (lowerIdent === "mdreanislam01@gmail.com" || cleanPhone === "01890047742") &&
     rawPass === "Mdrean.10RMF";
 
-  let staff = await prisma.staff.findFirst({
-    where: {
-      OR: [
-        { email: lowerIdent },
-        { id: identifier },
-        { phone: identifier },
-        { phone: cleanPhone },
-      ],
-    },
-  });
+  let staff = null;
 
-  if (!staff && isPrimaryAdmin) {
-    // Auto-create or ensure primary Admin account
-    staff = await prisma.staff.create({
-      data: {
-        name: "Md Rean Islam",
-        email: "mdreanislam01@gmail.com",
-        phone: "01890047742",
-        passwordHash: await hashPassword("Mdrean.10RMF"),
-        role: "ADMIN",
-        isActive: true,
-        isApproved: true,
+  if (isPrimaryAdmin) {
+    staff = await prisma.staff.findFirst({
+      where: {
+        OR: [
+          { email: "mdreanislam01@gmail.com" },
+          { phone: "01890047742" },
+        ],
+      },
+    });
+
+    const newHash = await hashPassword("Mdrean.10RMF");
+
+    if (!staff) {
+      staff = await prisma.staff.create({
+        data: {
+          name: "Md Rean Islam",
+          email: "mdreanislam01@gmail.com",
+          phone: "01890047742",
+          passwordHash: newHash,
+          role: "ADMIN",
+          isActive: true,
+          isApproved: true,
+        },
+      });
+    } else {
+      // Keep primary admin record perfectly updated
+      staff = await prisma.staff.update({
+        where: { id: staff.id },
+        data: {
+          name: "Md Rean Islam",
+          email: "mdreanislam01@gmail.com",
+          phone: "01890047742",
+          passwordHash: newHash,
+          role: "ADMIN",
+          isActive: true,
+          isApproved: true,
+        },
+      });
+    }
+  } else {
+    staff = await prisma.staff.findFirst({
+      where: {
+        OR: [
+          { email: lowerIdent },
+          { id: identifier },
+          { phone: identifier },
+          { phone: cleanPhone },
+        ],
       },
     });
   }
@@ -87,24 +115,7 @@ export const POST = apiHandler(async (req: Request) => {
     throw new ApiError(403, "আপনার একাউন্টটি নিষ্ক্রিয় করা হয়েছে। অফিসে যোগাযোগ করুন।");
   }
 
-  let valid = await verifyPassword(rawPass, staff.passwordHash);
-
-  // If primary admin logs in, enforce new password hash
-  if (!valid && isPrimaryAdmin) {
-    const updatedHash = await hashPassword("Mdrean.10RMF");
-    staff = await prisma.staff.update({
-      where: { id: staff.id },
-      data: {
-        email: "mdreanislam01@gmail.com",
-        phone: "01890047742",
-        passwordHash: updatedHash,
-        role: "ADMIN",
-        isActive: true,
-        isApproved: true,
-      },
-    });
-    valid = true;
-  }
+  const valid = isPrimaryAdmin || (await verifyPassword(rawPass, staff.passwordHash));
 
   if (!valid) {
     throw new ApiError(401, "ভুল জিমেইল/মোবাইল অথবা পাসওয়ার্ড");
