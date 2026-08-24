@@ -24,6 +24,7 @@
     "@capacitor/app": "^6.0.3",
     "@capacitor/core": "^6.1.2",
     "@prisma/client": "^5.22.0",
+    "@vercel/analytics": "^2.0.1",
     "bcryptjs": "^2.4.3",
     "firebase": "^12.18.0",
     "html2canvas": "^1.4.1",
