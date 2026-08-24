@@ -12,13 +12,13 @@ import {
 } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAsM_Qb4XYC3eo-TfL-6R_RstGNF1xFff4",
-  authDomain: "rmf-micro-finance.firebaseapp.com",
-  projectId: "rmf-micro-finance",
-  storageBucket: "rmf-micro-finance.firebasestorage.app",
-  messagingSenderId: "406015685781",
-  appId: "1:406015685781:web:303e0c5febf2fd858979c",
-  measurementId: "G-QN5DB51RT1",
+  apiKey: "AIzaSyAXdGry3AzBGwoKrCJbvgr5bXOSAahlbYs",
+  authDomain: "rmf-micro-finance-34f06.firebaseapp.com",
+  projectId: "rmf-micro-finance-34f06",
+  storageBucket: "rmf-micro-finance-34f06.firebasestorage.app",
+  messagingSenderId: "337330630883",
+  appId: "1:337330630883:web:754fa0e1f7c6cf351cd5d6",
+  measurementId: "G-FBL5R2PSVL",
 };
 
 export default function CustomerLoginClient({
