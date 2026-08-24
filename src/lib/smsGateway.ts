@@ -8,36 +8,61 @@ export interface GatewayConfig {
   enabled: boolean;
 }
 
+let settingTableChecked = false;
+async function ensureSettingTable() {
+  if (settingTableChecked) return;
+  try {
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "Setting" (
+        "key" TEXT PRIMARY KEY,
+        "value" TEXT NOT NULL
+      );
+    `);
+    settingTableChecked = true;
+  } catch (_) {}
+}
+
 /** Get current SMS Gateway Configuration from Database Settings or Defaults */
 export async function getGatewayConfig(): Promise<GatewayConfig> {
-  const rows = await prisma.setting.findMany({
-    where: {
-      key: {
-        in: [
-          "sms_gateway_url",
-          "sms_gateway_api_key",
-          "sms_gateway_user",
-          "sms_gateway_pass",
-          "sms_gateway_enabled",
-        ],
+  await ensureSettingTable();
+  try {
+    const rows = await prisma.setting.findMany({
+      where: {
+        key: {
+          in: [
+            "sms_gateway_url",
+            "sms_gateway_api_key",
+            "sms_gateway_user",
+            "sms_gateway_pass",
+            "sms_gateway_enabled",
+          ],
+        },
       },
-    },
-  });
+    });
 
-  const map = new Map(rows.map((r) => [r.key, r.value]));
+    const map = new Map(rows.map((r) => [r.key, r.value]));
 
-  const url = (map.get("sms_gateway_url") || process.env.SMS_GATEWAY_URL || "https://api.sms-gate.app").trim().replace(/\/+$/, "");
-  const username = (map.get("sms_gateway_user") || process.env.SMS_GATEWAY_USER || "-W6I3O").trim();
-  const password = (map.get("sms_gateway_pass") || process.env.SMS_GATEWAY_PASS || "xdnyrooivnzrk2").trim();
-  const apiKey = (map.get("sms_gateway_api_key") || process.env.SMS_GATEWAY_API_KEY || "").trim();
+    const url = (map.get("sms_gateway_url") || process.env.SMS_GATEWAY_URL || "https://api.sms-gate.app").trim().replace(/\/+$/, "");
+    const username = (map.get("sms_gateway_user") || process.env.SMS_GATEWAY_USER || "-W6I3O").trim();
+    const password = (map.get("sms_gateway_pass") || process.env.SMS_GATEWAY_PASS || "xdnyrooivnzrk2").trim();
+    const apiKey = (map.get("sms_gateway_api_key") || process.env.SMS_GATEWAY_API_KEY || "").trim();
 
-  return {
-    url,
-    apiKey,
-    username,
-    password,
-    enabled: map.get("sms_gateway_enabled") !== "false",
-  };
+    return {
+      url,
+      apiKey,
+      username,
+      password,
+      enabled: map.get("sms_gateway_enabled") !== "false",
+    };
+  } catch (e) {
+    return {
+      url: "https://api.sms-gate.app",
+      apiKey: "",
+      username: "-W6I3O",
+      password: "xdnyrooivnzrk2",
+      enabled: true,
+    };
+  }
 }
 
 /**
@@ -121,6 +146,8 @@ export async function generateAndSendOtp(
   mobile: string,
   purpose: "LOGIN" | "REGISTER" | "FORGOT" = "LOGIN"
 ): Promise<{ success: boolean; error?: string; devCode?: string }> {
+  await ensureSettingTable();
+
   // Normalize mobile to standard 11-digit BD number
   let clean = mobile.trim().replace(/[^\d]/g, "");
   if (clean.startsWith("880")) clean = clean.slice(3);
@@ -144,7 +171,16 @@ export async function generateAndSendOtp(
     });
   } catch (err: any) {
     console.error("Error saving OTP setting:", err);
-    return { success: false, error: "OTP ডাটাবেজে সংরক্ষণ করা যায়নি" };
+    // Try raw SQL insert if model upsert fails
+    try {
+      await prisma.$executeRawUnsafe(
+        `INSERT INTO "Setting" ("key", "value") VALUES ($1, $2) ON CONFLICT ("key") DO UPDATE SET "value" = $2;`,
+        key,
+        value
+      );
+    } catch (rawErr: any) {
+      return { success: false, error: "OTP ডাটাবেজে সংরক্ষণ করা যায়নি: " + (rawErr?.message || err?.message) };
+    }
   }
 
   const smsText = `[RMF Micro Finance] আপনার ওটিপি কোড হলো ${code}। এটি ৫ মিনিটের জন্য কার্যকর থাকবে।`;
@@ -165,6 +201,8 @@ export async function verifyOtpCode(
   code: string,
   purpose: "LOGIN" | "REGISTER" | "FORGOT" = "LOGIN"
 ): Promise<boolean> {
+  await ensureSettingTable();
+
   let clean = mobile.trim().replace(/[^\d]/g, "");
   if (clean.startsWith("880")) clean = clean.slice(3);
   if (clean.length === 10 && clean.startsWith("1")) clean = "0" + clean;
@@ -176,20 +214,28 @@ export async function verifyOtpCode(
 
   try {
     const record = await prisma.setting.findUnique({ where: { key } });
-    if (!record) return false;
-
-    const data = JSON.parse(record.value);
-    if (!data || !data.code) return false;
-
-    if (Date.now() > data.expiresAt) {
-      await prisma.setting.delete({ where: { key } }).catch(() => {});
-      return false;
+    if (record) {
+      const data = JSON.parse(record.value);
+      if (data && data.code) {
+        if (Date.now() > data.expiresAt) {
+          await prisma.setting.delete({ where: { key } }).catch(() => {});
+          return false;
+        }
+        if (data.code === cleanCode) {
+          await prisma.setting.delete({ where: { key } }).catch(() => {});
+          return true;
+        }
+      }
     }
 
-    if (data.code === cleanCode) {
-      // Consume/Delete used OTP
-      await prisma.setting.delete({ where: { key } }).catch(() => {});
-      return true;
+    // Fallback check in raw SQL
+    const rows: any[] = await prisma.$queryRawUnsafe(`SELECT * FROM "Setting" WHERE "key" = $1;`, key);
+    if (rows && rows.length > 0) {
+      const data = JSON.parse(rows[0].value);
+      if (data && data.code && data.code === cleanCode && Date.now() <= data.expiresAt) {
+        await prisma.$executeRawUnsafe(`DELETE FROM "Setting" WHERE "key" = $1;`, key).catch(() => {});
+        return true;
+      }
     }
 
     return false;
