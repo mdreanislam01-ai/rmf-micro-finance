@@ -12,7 +12,7 @@ import {
 } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAXdGry3AzBGwoKrCJbvgr5bXOSAahlbYs",
+  apiKey: "AIzaSyAXdGry3AzBGwoKrCJbvgr5bXOSAaHlbYs",
   authDomain: "rmf-micro-finance-34f06.firebaseapp.com",
   projectId: "rmf-micro-finance-34f06",
   storageBucket: "rmf-micro-finance-34f06.firebasestorage.app",
