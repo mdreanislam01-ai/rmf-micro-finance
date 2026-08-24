@@ -15,10 +15,10 @@ const DEFAULTS = {
   about_text:
     "RMF Micro Finance একটি বিশ্বস্ত ক্ষুদ্রঋণ ও সঞ্চয় সেবাদানকারী প্রতিষ্ঠান। আমরা মাঠ পর্যায়ে সহজ শর্তে লোন এবং নিরাপদ সঞ্চয়ের সুযোগ প্রদান করি।\n\nআমাদের লক্ষ্য — প্রান্তিক ও খুচ্রো উদ্যোক্তাদের আর্থিকভাবে স্বাবলম্বী করে তোলা।\n\nসেবাসমূহ:\n• সহজ শর্তে ক্ষুদ্রঋণ (দৈনিক/সাপ্তাহিক/মাসিক কিস্তি)\n• নিরাপদ সঞ্চয় স্কিম\n• দ্রুত ও ডিজিটাল পেমেন্ট সুবিধা (বিকাশ, নগদ, রকেট, কার্ড)",
   company_address: "বরিশাল, বাংলাদেশ",
-  company_phone: "",
-  company_email: "mdreanislam6@gmail.com",
+  company_phone: "01890047742",
+  company_email: "mdreanislam01@gmail.com",
   daily_target: "10000",
-  company_whatsapp: "01410047741",
+  company_whatsapp: "01890047742",
   whatsapp_qr: "",
   bkash_qr: "",
   nagad_qr: "",
@@ -28,20 +28,40 @@ const DEFAULTS = {
 
 async function main() {
   // Default admin
-  const email = (process.env.ADMIN_EMAIL || "mdreanislam6@gmail.com").toLowerCase().trim();
-  const password = process.env.ADMIN_PASSWORD || "Mdrean.10R3AN";
+  const email = (process.env.ADMIN_EMAIL || "mdreanislam01@gmail.com").toLowerCase().trim();
+  const password = process.env.ADMIN_PASSWORD || "Mdrean.10RMF";
   const name = process.env.ADMIN_NAME || "Md Rean Islam";
+  const phone = "01890047742";
 
-  const existing = await prisma.staff.findUnique({ where: { email } });
+  const existing = await prisma.staff.findFirst({
+    where: {
+      OR: [{ email }, { phone }],
+    },
+  });
+
   if (existing) {
-    console.log(`✔ Admin already exists: ${email}`);
+    await prisma.staff.update({
+      where: { id: existing.id },
+      data: {
+        email,
+        phone,
+        passwordHash: await bcrypt.hash(password, 10),
+        role: "ADMIN",
+        isActive: true,
+        isApproved: true,
+      },
+    });
+    console.log(`✔ Admin updated: ${email} / ${phone}`);
   } else {
     await prisma.staff.create({
       data: {
         name,
         email,
+        phone,
         passwordHash: await bcrypt.hash(password, 10),
         role: "ADMIN",
+        isActive: true,
+        isApproved: true,
       },
     });
     console.log(`✔ Admin created: ${email}`);
@@ -56,23 +76,6 @@ async function main() {
     });
   }
   console.log("✔ Default settings ensured");
-
-  // Demo customer (optional, only if none exist) — mobile 01700000000 / PIN 1234
-  const count = await prisma.customer.count();
-  if (count === 0) {
-    const c = await prisma.customer.create({
-      data: {
-        name: "ডেমো কাস্টমার",
-        mobile: "01700000000",
-        pinHash: await bcrypt.hash("1234", 10),
-        address: "বরিশাল সদর, বরিশাল",
-        nid: "1234567890",
-        guardian: "ডেমো অভিভাবক",
-      },
-    });
-    await prisma.saving.create({ data: { customerId: c.id, balance: 0 } });
-    console.log("✔ Demo customer created: 01700000000 / PIN 1234");
-  }
 
   console.log("\n✅ Seed complete!");
 }
