@@ -93,7 +93,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <NavProgress />
 
       {/* Top Header Bar for Mobile */}
-      <div className="md:hidden sticky top-0 z-40 bg-white border-b border-[#e4eee9] px-4 py-3 flex items-center justify-between shadow-xs">
+      <div className="md:hidden sticky top-0 z-40 bg-white border-b border-[#e4eee9] px-4 py-3 flex items-center justify-between shadow-xs print:hidden">
         <div className="flex items-center gap-3">
           <button
             onClick={() => setOpen(true)}

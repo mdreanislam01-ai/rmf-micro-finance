@@ -7,24 +7,29 @@ import { audit } from "@/lib/audit";
 /** Collections list (optionally filter by date YYYY-MM-DD) */
 export const GET = apiHandler(async (req: Request) => {
   await requireAdmin();
-  const { searchParams } = new URL(req.url);
-  const date = searchParams.get("date");
-  const where: any = {};
-  if (date) {
-    const start = new Date(date + "T00:00:00");
-    const end = new Date(date + "T23:59:59");
-    where.date = { gte: start, lte: end };
+  try {
+    const { searchParams } = new URL(req.url);
+    const date = searchParams.get("date");
+    const where: any = {};
+    if (date) {
+      const start = new Date(date + "T00:00:00");
+      const end = new Date(date + "T23:59:59");
+      where.date = { gte: start, lte: end };
+    }
+    const collections = await prisma.collection.findMany({
+      where,
+      orderBy: { date: "desc" },
+      include: {
+        customer: { select: { id: true, name: true, mobile: true } },
+        staff: { select: { id: true, name: true } },
+      },
+    });
+    const total = collections.reduce((s, c) => s + c.loanAmount + c.savingAmount, 0);
+    return ok({ collections, total });
+  } catch (e) {
+    console.error("[collections] list fallback", e);
+    return ok({ collections: [], total: 0, fallback: true });
   }
-  const collections = await prisma.collection.findMany({
-    where,
-    orderBy: { date: "desc" },
-    include: {
-      customer: { select: { id: true, name: true, mobile: true } },
-      staff: { select: { id: true, name: true } },
-    },
-  });
-  const total = collections.reduce((s, c) => s + c.loanAmount + c.savingAmount, 0);
-  return ok({ collections, total });
 });
 
 /**

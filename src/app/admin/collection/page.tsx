@@ -3,6 +3,79 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import CustomerPickerModal from "@/components/CustomerPickerModal";
 
+const PAGE_SIZE = 8;
+
+const METHOD_BN: Record<string, string> = {
+  CASH: "নগদ",
+  BKASH: "বিকাশ",
+  NAGAD: "নগদ",
+  ROCKET: "রকেট",
+  ONLINE: "অনলাইন",
+  BANK: "ব্যাংক",
+};
+
+function taka(n: number) {
+  return "৳ " + Math.round(n || 0).toLocaleString("en-BD");
+}
+
+function todayISO() {
+  const d = new Date();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+function banglaLongDate(d = new Date()) {
+  try {
+    return new Intl.DateTimeFormat("bn-BD", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(d);
+  } catch {
+    return "২৬ আগস্ট, ২০২৬";
+  }
+}
+
+function banglaShortDate(d = new Date()) {
+  try {
+    return new Intl.DateTimeFormat("bn-BD", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }).format(d);
+  } catch {
+    return "২৬/০৮/২০২৬";
+  }
+}
+
+function safeTime(val: any) {
+  if (!val) return "—";
+  try {
+    const d = new Date(val);
+    if (isNaN(d.getTime())) return "—";
+    return d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+  } catch {
+    return "—";
+  }
+}
+
+function installmentLabel(index: number) {
+  const n = index + 1;
+  if (n === 1) return "১ম";
+  if (n === 2) return "২য়";
+  if (n === 3) return "৩য়";
+  if (n === 4) return "৪র্থ";
+  if (n === 5) return "৫ম";
+  if (n === 6) return "৬ষ্ঠ";
+  return `${n} নং`;
+}
+
+function methodLabel(method?: string) {
+  if (!method) return "নগদ";
+  return METHOD_BN[method.toUpperCase()] || method;
+}
+
 export default function CollectionPage() {
   const [customers, setCustomers] = useState<any[]>([]);
   const [collections, setCollections] = useState<any[]>([]);
@@ -11,12 +84,15 @@ export default function CollectionPage() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [page, setPage] = useState(1);
+  const [banglaDate, setBanglaDate] = useState("২৬ আগস্ট, ২০২৬");
+  const [shortDate, setShortDate] = useState("২৬/০৮/২০২৬");
 
   const [form, setForm] = useState({
     customerId: "",
     type: "LOAN",
     amount: "500",
-    date: new Date().toISOString().slice(0, 10),
+    date: todayISO(),
     method: "CASH",
     note: "",
   });
@@ -26,42 +102,57 @@ export default function CollectionPage() {
       .then((r) => r.json())
       .then((d) => setCustomers(d.customers || []))
       .catch(() => {});
-    fetch("/api/admin/collections")
+    fetch(`/api/admin/collections?date=${todayISO()}`)
       .then((r) => r.json())
-      .then((d) => setCollections(d.collections || []))
-      .catch(() => {});
+      .then((d) => setCollections(Array.isArray(d.collections) ? d.collections : []))
+      .catch(() => setCollections([]));
   };
 
   useEffect(() => {
+    setBanglaDate(banglaLongDate());
+    setShortDate(banglaShortDate());
     load();
   }, []);
 
-  const t = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
-
-  function safeTime(val: any) {
-    if (!val) return "১০:০০ AM";
-    try {
-      const d = new Date(val);
-      if (isNaN(d.getTime())) return "১০:০০ AM";
-      return d.toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" });
-    } catch {
-      return "১০:০০ AM";
-    }
-  }
-
-  const totalLoanColl = useMemo(() => {
-    return collections.reduce((s, c) => s + (Number(c.loanAmount) || (c.type === "LOAN" ? Number(c.amount) || 0 : 0)), 0);
+  const rows = useMemo(() => {
+    const counts: Record<string, number> = {};
+    return [...collections]
+      .sort((a, b) => new Date(a.date || a.createdAt || 0).getTime() - new Date(b.date || b.createdAt || 0).getTime())
+      .map((c) => {
+        const cid = c.customerId || c.customer?.id || c.id;
+        counts[cid] = (counts[cid] || 0) + 1;
+        const loan = Number(c.loanAmount) || (c.type === "LOAN" ? Number(c.amount) || 0 : 0);
+        const saving = Number(c.savingAmount) || (c.type === "SAVINGS" ? Number(c.amount) || 0 : 0);
+        const paid = loan + saving || Number(c.amount) || 0;
+        const due = Number(c.customer?.totalDue) || paid;
+        return {
+          ...c,
+          loan,
+          saving,
+          paid,
+          due,
+          remaining: Math.max(0, due - paid),
+          installmentNo: counts[cid],
+        };
+      });
   }, [collections]);
 
-  const totalSavColl = useMemo(() => {
-    return collections.reduce((s, c) => s + (Number(c.savingAmount) || (c.type === "SAVINGS" ? Number(c.amount) || 0 : 0)), 0);
-  }, [collections]);
-
+  const totalLoanColl = useMemo(() => rows.reduce((s, c) => s + c.loan, 0), [rows]);
+  const totalSavColl = useMemo(() => rows.reduce((s, c) => s + c.saving, 0), [rows]);
   const totalAll = totalLoanColl + totalSavColl;
+  const uniqueCustomers = useMemo(() => new Set(rows.map((c) => c.customerId || c.customer?.id || c.id)).size, [rows]);
 
-  const selectedCustomer = useMemo(() => {
-    return customers.find((c) => c.id === form.customerId);
-  }, [customers, form.customerId]);
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  const selectedCustomer = useMemo(
+    () => customers.find((c) => c.id === form.customerId),
+    [customers, form.customerId]
+  );
+
+  useEffect(() => {
+    if (page > pageCount) setPage(pageCount);
+  }, [page, pageCount]);
 
   async function submitCollection(e: React.FormEvent) {
     e.preventDefault();
@@ -101,13 +192,13 @@ export default function CollectionPage() {
         customerId: "",
         type: "LOAN",
         amount: "500",
-        date: new Date().toISOString().slice(0, 10),
+        date: todayISO(),
         method: "CASH",
         note: "",
       });
       load();
     } catch (e: any) {
-      setErr(e.message || "সংরক্ষণ ব্যর্থ হয়েছে");
+      setErr(e.message || "সংরক্ষণ ব্যর্থ হয়েছে");
     } finally {
       setBusy(false);
     }
@@ -115,233 +206,296 @@ export default function CollectionPage() {
 
   function handlePrint() {
     if (typeof window !== "undefined" && typeof window.print === "function") {
-      try {
-        window.print();
-      } catch (err) {
-        console.warn("Print error", err);
-      }
+      window.print();
     }
   }
 
-  return (
-    <div className="space-y-4 pb-12">
-      {/* Top Header */}
-      <div className="flex items-center justify-between print:hidden">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/admin"
-            className="w-10 h-10 rounded-2xl bg-white border border-[#e4eee9] flex items-center justify-center text-[#087f55] font-black text-lg shadow-xs hover:bg-[#f6faf8]"
-          >
-            ←
-          </Link>
-          <div>
-            <h1 className="text-xl font-black text-[#17352d]">দৈনিক কালেকশন</h1>
-            <p className="text-xs text-[#789089]">দৈনিক কিস্তি ও সঞ্চয় আদায়</p>
-          </div>
-        </div>
+  const pager = (target: number, label: string) => (
+    <button
+      type="button"
+      onClick={() => setPage(target)}
+      disabled={target < 1 || target > pageCount}
+      className="min-w-9 h-9 px-2 rounded-lg border border-[#dce8e4] bg-white text-sm font-bold text-[#23463f] disabled:opacity-40"
+    >
+      {label}
+    </button>
+  );
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handlePrint}
-            className="bg-white hover:bg-[#f6faf8] text-[#087f55] border border-[#bce8d2] px-3 py-2 rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1.5"
-          >
-            <span>🖨️</span>
-            <span>A4 PDF প্রিন্ট</span>
-          </button>
-          <button
-            onClick={() => setShowModal(true)}
-            className="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5"
-          >
-            <span>＋</span>
-            <span>নতুন কালেকশন</span>
-          </button>
+  return (
+    <div className="collection-page mx-auto max-w-5xl space-y-3.5 pb-8">
+      <style>{`
+        @media print {
+          @page { size: A4 portrait; margin: 10mm; }
+          .collection-page { max-width: none !important; padding: 0 !important; }
+          .no-print { display: none !important; }
+          .print-hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+      `}</style>
+
+      {/* Top bar — compact on phone */}
+      <header className="no-print flex items-center gap-2 rounded-[18px] border border-[#dce8e4] bg-white p-2.5 shadow-[0_7px_24px_rgba(18,61,51,.07)] sm:gap-3 sm:p-3.5">
+        <Link
+          href="/admin"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border border-[#dce8e4] bg-white text-2xl font-black text-[#07866b]"
+          aria-label="পেছনে"
+        >
+          ←
+        </Link>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-[18px] font-black leading-tight text-[#18352f] sm:text-[22px]">দৈনিক কালেকশন</h1>
+          <p className="truncate text-[11px] text-[#75847f]">তারিখ: {banglaDate}</p>
         </div>
-      </div>
+        <button
+          type="button"
+          onClick={handlePrint}
+          className="flex h-11 shrink-0 items-center gap-1 rounded-xl border border-[#dce8e4] bg-white px-2.5 text-[12px] font-extrabold text-[#23463f] sm:px-3.5"
+        >
+          🖨️<span className="hidden sm:inline">A4 PDF প্রিন্ট</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowModal(true)}
+          className="flex h-11 shrink-0 items-center rounded-xl bg-[#07866b] px-2.5 text-[12px] font-extrabold text-white shadow-sm sm:px-3.5"
+        >
+          ＋ <span className="ml-0.5">নতুন</span>
+        </button>
+      </header>
 
       {msg && (
-        <div className="p-3.5 rounded-xl bg-[#eaf8f2] border border-[#bce8d2] text-[#087f55] text-xs font-bold print:hidden">
-          {msg}
-        </div>
+        <div className="no-print rounded-xl border border-[#bce8d2] bg-[#eaf8f2] p-3 text-xs font-bold text-[#087f55]">{msg}</div>
       )}
       {err && (
-        <div className="p-3.5 rounded-xl bg-[#fff0f0] border border-[#fecaca] text-[#b82e2e] text-xs font-bold print:hidden">
-          ⚠️ {err}
-        </div>
+        <div className="no-print rounded-xl border border-[#fecaca] bg-[#fff0f0] p-3 text-xs font-bold text-[#b82e2e]">⚠️ {err}</div>
       )}
 
-      {/* 4 Summary Cards matching Screen 4 */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 print:hidden">
-        <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">মোট আদায়</span>
-          <strong className="text-lg font-black text-[#17352d] block mt-1">
-            {t(totalAll)}
-          </strong>
+      {/* Navy report hero */}
+      <section className="print-hero overflow-hidden rounded-[22px] bg-gradient-to-br from-[#082f5f] to-[#0c417b] p-4 text-white shadow-[0_12px_30px_rgba(8,47,95,.16)] sm:p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+          <img
+            src="/banner.jpg"
+            alt="RMF Micro Finance"
+            className="h-[86px] w-full rounded-[14px] object-cover object-left sm:h-[120px] sm:w-[240px] sm:shrink-0"
+          />
+          <div className="min-w-0">
+            <h2 className="m-0 text-[20px] font-black leading-tight sm:text-[26px]">দৈনিক কালেকশন রিপোর্ট</h2>
+            <p className="mt-1 text-[13px] opacity-95">RMF Micro Finance</p>
+            <p className="mt-0.5 text-[12px] opacity-90">📅 তারিখ: {shortDate}</p>
+          </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">কিস্তি আদায়</span>
-          <strong className="text-lg font-black text-[#087f55] block mt-1">
-            {t(totalLoanColl)}
-          </strong>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">সঞ্চয় আদায়</span>
-          <strong className="text-lg font-black text-[#2d79ad] block mt-1">
-            {t(totalSavColl)}
-          </strong>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">মোট গ্রাহক</span>
-          <strong className="text-lg font-black text-[#b82e2e] block mt-1">
-            {customers.length || 0} জন
-          </strong>
-        </div>
-      </div>
-
-      {/* Collection List matching Screen 4 */}
-      <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-3 print:hidden">
-        <div className="flex items-center justify-between pb-2 border-b border-[#edf3f0]">
-          <h2 className="text-sm font-extrabold text-[#17352d]">সাম্প্রতিক কালেকশন তালিকা</h2>
-          <button onClick={() => setShowPicker(true)} className="text-xs font-bold text-[#087f55] hover:underline flex items-center gap-1">
-            <span>👥</span>
-            <span>গ্রাহক নির্বাচন করুন</span>
-          </button>
-        </div>
-
-        <div className="space-y-2.5">
-          {collections.length === 0 ? (
-            <div className="text-center py-8 text-[#789089] text-xs">
-              আজকের কোনো কালেকশন এখনো এন্ট্রি করা হয়নি। উপরে <b className="text-[#087f55]">+ নতুন কালেকশন</b> বাটনে চাপ দিয়ে কালেকশন যোগ করুন।
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
+          <article className="flex min-h-[80px] items-center gap-2.5 rounded-[15px] border border-white/15 bg-white/10 p-3">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-white/15 text-lg font-black text-[#6be19a]">৳</div>
+            <div>
+              <span className="block text-[11px] opacity-90">মোট আদায়</span>
+              <strong className="mt-0.5 block text-[16px] font-black sm:text-[20px]">{taka(totalAll)}</strong>
             </div>
-          ) : (
-            collections.slice(0, 20).map((c, idx) => {
-              const lAmt = Number(c.loanAmount) || 0;
-              const sAmt = Number(c.savingAmount) || 0;
-              const isSav = sAmt > 0 && lAmt === 0;
-              const amt = lAmt + sAmt || Number(c.amount) || 0;
-              const custName = c.customer?.name || "গ্রাহক";
-
-              return (
-                <div
-                  key={c.id || idx}
-                  className="flex items-center justify-between p-3.5 rounded-2xl bg-[#f6faf8] border border-[#e4eee9] hover:border-[#087f55] transition"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-xl ${isSav ? "bg-[#e8f3fb] text-[#2d79ad]" : "bg-[#eaf8f2] text-[#087f55]"} grid place-items-center text-sm font-black shrink-0`}>
-                      {isSav ? "🏦" : "🧾"}
-                    </div>
-                    <div>
-                      <strong className="block text-xs font-extrabold text-[#17352d]">
-                        {custName}
-                      </strong>
-                      <small className="text-[10px] text-[#789089]">
-                        {isSav ? "সঞ্চয় জমা" : "কিস্তি আদায়"} • {safeTime(c.date || c.createdAt)}
-                      </small>
-                    </div>
-                  </div>
-
-                  <div className="text-right">
-                    <strong className="text-xs font-black text-[#087f55] block">
-                      ৳ {amt.toLocaleString()}
-                    </strong>
-                    <span className="text-[10px] text-[#789089]">{c.method === "BKASH" ? "বিকাশ" : c.method === "NAGAD" ? "নগদ (Nagad)" : "ক্যাশ"}</span>
-                  </div>
-                </div>
-              );
-            })
-          )}
+          </article>
+          <article className="flex min-h-[80px] items-center gap-2.5 rounded-[15px] border border-white/15 bg-white/10 p-3">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-white/15 text-lg font-black text-[#56b8ff]">▤</div>
+            <div>
+              <span className="block text-[11px] opacity-90">কিস্তি আদায়</span>
+              <strong className="mt-0.5 block text-[16px] font-black sm:text-[20px]">{taka(totalLoanColl)}</strong>
+            </div>
+          </article>
+          <article className="flex min-h-[80px] items-center gap-2.5 rounded-[15px] border border-white/15 bg-white/10 p-3">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-white/15 text-lg font-black text-[#c88aff]">◉</div>
+            <div>
+              <span className="block text-[11px] opacity-90">সঞ্চয় আদায়</span>
+              <strong className="mt-0.5 block text-[16px] font-black sm:text-[20px]">{taka(totalSavColl)}</strong>
+            </div>
+          </article>
+          <article className="flex min-h-[80px] items-center gap-2.5 rounded-[15px] border border-white/15 bg-white/10 p-3">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-white/15 text-lg font-black text-[#ff827d]">♟</div>
+            <div>
+              <span className="block text-[11px] opacity-90">মোট গ্রাহক</span>
+              <strong className="mt-0.5 block text-[16px] font-black sm:text-[20px]">{uniqueCustomers} জন</strong>
+            </div>
+          </article>
         </div>
-      </div>
+      </section>
 
-      {/* ─────────────────────────────────────────────
-          PRINTABLE A4 LANDSCAPE COLLECTION REPORT
-          ───────────────────────────────────────────── */}
-      <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-4 print:p-0 print:border-0 print:shadow-none">
-        <div className="flex items-center justify-between border-b-2 border-[#087f55] pb-3">
-          <div className="flex items-center gap-3.5">
+      {/* Customer select strip */}
+      <section className="no-print flex flex-col gap-3 rounded-[20px] border border-[#dce8e4] bg-white p-4 shadow-[0_8px_24px_rgba(18,61,51,.06)] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#eaf7f2] text-lg text-[#07866b]">▣</div>
+          <div>
+            <h3 className="m-0 text-[16px] font-extrabold text-[#18352f]">সম্পূর্ণ কালেকশন তালিকা</h3>
+            <p className="m-0 text-[12px] text-[#75847f]">গ্রাহক নির্বাচন করুন এবং রিপোর্টটি দেখুন</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowPicker(true)}
+          className="h-11 w-full rounded-xl bg-[#eaf7f2] px-4 text-[13px] font-extrabold text-[#07866b] sm:w-auto"
+        >
+          ♟ গ্রাহক নির্বাচন করুন
+        </button>
+      </section>
+
+      {/* Collection table */}
+      <section className="rounded-[20px] border border-[#dce8e4] bg-white p-3.5 shadow-[0_8px_24px_rgba(18,61,51,.06)] sm:p-5">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <div>
+            <h3 className="m-0 text-[16px] font-extrabold text-[#18352f] sm:text-[18px]">কালেকশন তালিকা</h3>
+            <p className="m-0 text-[12px] text-[#75847f]">আজকের কালেকশনের বিস্তারিত তথ্য</p>
+          </div>
+          <span className="rounded-full bg-[#eaf7f2] px-3 py-1.5 text-[11px] font-extrabold text-[#07866b]">
+            {rows.length} রেকর্ড
+          </span>
+        </div>
+
+        {rows.length === 0 ? (
+          <div className="px-3 py-8 text-center text-[#75847f]">
+            <div className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-[#eaf7f2] text-lg text-[#07866b]">✓</div>
+            <p className="mt-2 mb-0 text-[15px] font-bold">কোনো কালেকশন পাওয়া যায়নি।</p>
+            <small className="text-[12px]">
+              উপরে <b>নতুন কালেকশন</b> বাটনে চাপ দিয়ে কালেকশন যোগ করুন।
+            </small>
+          </div>
+        ) : (
+          <>
+            <p className="no-print mb-2 text-[11px] font-bold text-[#07866b] sm:hidden">← টেবিল সোয়াইপ করে সব কলাম দেখুন</p>
+            <div className="overflow-x-auto rounded-[14px] border border-[#dce8e4]">
+              <table className="w-full min-w-[860px] border-collapse text-left">
+                <thead>
+                  <tr className="bg-[#082f5f] text-white">
+                    {["ক্রমিক", "গ্রাহকের নাম", "মোবাইল নম্বর", "মাধ্যম", "কিস্তি", "বকেয়া", "প্রদেয়", "পরিশোধ", "অবশিষ্ট", "সময়"].map((h) => (
+                      <th key={h} className="whitespace-nowrap px-2.5 py-2.5 text-[11px] font-bold sm:px-3">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageRows.map((c, i) => {
+                    const idx = (page - 1) * PAGE_SIZE + i;
+                    return (
+                      <tr key={c.id || idx} className="even:bg-[#fbfdfc]">
+                        <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px]">{idx + 1}</td>
+                        <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px] font-extrabold text-[#18352f]">
+                          {c.customer?.name || c.name || "গ্রাহক"}
+                        </td>
+                        <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px]">
+                          {c.customer?.mobile || "—"}
+                        </td>
+                        <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px]">{methodLabel(c.method)}</td>
+                        <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px]">
+                          {c.loan > 0 ? installmentLabel(c.installmentNo - 1) : "সঞ্চয়"}
+                        </td>
+                        <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px]">{taka(c.due)}</td>
+                        <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px]">{taka(c.paid)}</td>
+                        <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px] font-bold text-[#07866b]">
+                          {taka(c.paid)}
+                        </td>
+                        <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px] font-bold text-[#07866b]">
+                          {taka(c.remaining)}
+                        </td>
+                        <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px]">{safeTime(c.date || c.createdAt)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+                <tfoot>
+                  <tr className="bg-[#f1f8f5] font-extrabold">
+                    <td className="px-2.5 py-2.5 text-[12px]" colSpan={5}>
+                      মোট রেকর্ড: {rows.length} জন
+                    </td>
+                    <td className="px-2.5 py-2.5 text-[12px]">{taka(rows.reduce((s, r) => s + r.due, 0))}</td>
+                    <td className="px-2.5 py-2.5 text-[12px]">{taka(totalAll)}</td>
+                    <td className="px-2.5 py-2.5 text-[12px]">{taka(totalAll)}</td>
+                    <td className="px-2.5 py-2.5 text-[12px]">{taka(rows.reduce((s, r) => s + r.remaining, 0))}</td>
+                    <td className="px-2.5 py-2.5 text-[12px]">—</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div className="no-print mt-3 flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold text-[#75847f]">
+                মোট রেকর্ড: {rows.length} জন
+              </span>
+              <div className="flex gap-1.5">
+                {pager(1, "«")}
+                {pager(page - 1, "‹")}
+                <span className="grid h-9 min-w-9 place-items-center rounded-lg bg-[#07866b] text-sm font-black text-white">
+                  {page}
+                </span>
+                {pager(page + 1, "›")}
+                {pager(pageCount, "»")}
+              </div>
+            </div>
+          </>
+        )}
+      </section>
+
+      {/* PDF preview card */}
+      <section className="rounded-[20px] border border-[#dce8e4] bg-white p-4 shadow-[0_8px_24px_rgba(18,61,51,.06)] sm:p-5">
+        <div className="flex flex-col gap-3 border-b border-[#dce8e4] pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
             <img
-              src="/rmf-logo.jpg"
-              alt="RMF Micro Finance"
-              className="h-14 w-auto object-contain rounded-lg border border-[#e4eee9] print:h-16"
+              src="/banner.jpg"
+              alt="RMF"
+              className="h-[58px] w-[110px] rounded-[10px] object-cover object-left sm:h-[75px] sm:w-[150px]"
             />
             <div>
-              <h2 className="text-base sm:text-lg font-black text-[#17352d]">দৈনিক কালেকশন রিপোর্ট</h2>
-              <p className="text-xs text-[#789089]">RMF Micro Finance • তারিখ: {new Date().toLocaleDateString("bn-BD")}</p>
+              <h3 className="m-0 text-[16px] font-black text-[#18352f] sm:text-[20px]">দৈনিক কালেকশন রিপোর্ট</h3>
+              <p className="m-0 text-[12px] text-[#75847f]">RMF Micro Finance</p>
+              <p className="m-0 text-[12px] text-[#75847f]">তারিখ: {shortDate}</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={handlePrint}
-            className="print:hidden btn-primary py-2 px-3.5 rounded-xl text-xs font-bold"
+            className="no-print h-11 w-full rounded-xl bg-[#07866b] px-4 text-[13px] font-extrabold text-white sm:w-auto"
           >
-            📄 PDF ডাউনলোড / Print
+            ▣ PDF ডাউনলোড / Print
           </button>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-xs">
-            <thead>
-              <tr className="bg-[#eef7f3] text-[#17352d]">
-                <th className="border border-[#cfded9] p-2 text-left">ক্রমিক</th>
-                <th className="border border-[#cfded9] p-2 text-left">গ্রাহকের নাম</th>
-                <th className="border border-[#cfded9] p-2 text-left">মাধ্যম</th>
-                <th className="border border-[#cfded9] p-2 text-right">কিস্তি</th>
-                <th className="border border-[#cfded9] p-2 text-right">সঞ্চয়</th>
-                <th className="border border-[#cfded9] p-2 text-right">মোট টাকা</th>
-                <th className="border border-[#cfded9] p-2 text-center">সময়</th>
-              </tr>
-            </thead>
-            <tbody>
-              {collections.length === 0 ? (
+        {rows.length === 0 ? (
+          <div className="border-b border-[#dce8e4] py-7 text-center text-[13px] text-[#75847f]">কোনো কালেকশন পাওয়া যায়নি।</div>
+        ) : (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[640px] border-collapse text-left">
+              <thead>
                 <tr>
-                  <td colSpan={7} className="border border-[#cfded9] p-4 text-center text-[#789089]">
-                    কোনো কালেকশন পাওয়া যায়নি।
-                  </td>
+                  {["ক্রমিক", "গ্রাহকের নাম", "মাধ্যম", "কিস্তি", "সংখ্যা", "মোট টাকা", "সময়"].map((h) => (
+                    <th key={h} className="whitespace-nowrap border-b border-[#dce8e4] bg-[#f1f7f5] px-2.5 py-2.5 text-[11px] font-bold text-[#18352f]">
+                      {h}
+                    </th>
+                  ))}
                 </tr>
-              ) : (
-                collections.map((item: any, i: number) => {
-                  const kisti = Number(item.loanAmount) || 0;
-                  const sanchay = Number(item.savingAmount) || 0;
-                  const total = kisti + sanchay || Number(item.amount) || 0;
-                  return (
-                    <tr key={item.id || i} className="hover:bg-slate-50 print:break-inside-avoid">
-                      <td className="border border-[#cfded9] p-2 text-center">{i + 1}</td>
-                      <td className="border border-[#cfded9] p-2 font-bold text-[#17352d]">
-                        {item.customer?.name || item.name || "গ্রাহক"}
-                      </td>
-                      <td className="border border-[#cfded9] p-2">{item.method || "ক্যাশ"}</td>
-                      <td className="border border-[#cfded9] p-2 text-right font-mono font-bold text-[#087f55]">
-                        ৳ {kisti.toLocaleString()}
-                      </td>
-                      <td className="border border-[#cfded9] p-2 text-right font-mono font-bold text-[#2d79ad]">
-                        ৳ {sanchay.toLocaleString()}
-                      </td>
-                      <td className="border border-[#cfded9] p-2 text-right font-mono font-black text-[#17352d]">
-                        ৳ {total.toLocaleString()}
-                      </td>
-                      <td className="border border-[#cfded9] p-2 text-center text-[#789089]">
-                        {safeTime(item.date || item.createdAt)}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {rows.map((c, i) => (
+                  <tr key={`pdf-${c.id || i}`}>
+                    <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2 text-[12px]">{i + 1}</td>
+                    <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2 text-[12px] font-bold">
+                      {c.customer?.name || "গ্রাহক"}
+                    </td>
+                    <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2 text-[12px]">{methodLabel(c.method)}</td>
+                    <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2 text-[12px]">
+                      {c.loan > 0 ? installmentLabel(c.installmentNo - 1) : "সঞ্চয়"}
+                    </td>
+                    <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2 text-[12px]">1</td>
+                    <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2 text-[12px] font-extrabold">{taka(c.paid)}</td>
+                    <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2 text-[12px]">{safeTime(c.date || c.createdAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-        <div className="flex justify-between items-center pt-3 border-t border-[#edf3f0] text-xs">
-          <span className="text-[#789089]">
-            RMF Micro Finance • নিরাপদ সেবা • আপনার স্বপ্ন, আমাদের উদ্যোগ
-          </span>
-          <strong className="text-sm font-black text-[#087f55]">
-            মোট কালেকশন: ৳ {totalAll.toLocaleString()}
-          </strong>
+        <div className="mt-4 flex flex-col gap-2 pt-1 text-[12px] text-[#75847f] sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            RMF Micro Finance <span className="mx-1.5">•</span> আপনার স্বপ্ন, আমাদের উদ্যোগ
+          </div>
+          <strong className="text-[15px] font-black text-[#07866b]">মোট কালেকশন: {taka(totalAll)}</strong>
         </div>
-      </div>
+      </section>
 
-      {/* Customer Picker Modal Component */}
       <CustomerPickerModal
         isOpen={showPicker}
         onClose={() => setShowPicker(false)}
@@ -354,47 +508,40 @@ export default function CollectionPage() {
         }}
       />
 
-      {/* New Collection Modal Form */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+        <div className="no-print fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-xs sm:items-center sm:p-4">
           <form
             onSubmit={submitCollection}
-            className="bg-white rounded-3xl border border-[#e4eee9] max-w-md w-full p-6 space-y-4 shadow-2xl"
+            className="max-h-[92vh] w-full max-w-md space-y-4 overflow-y-auto rounded-t-[28px] border border-[#e4eee9] bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6"
           >
-            <div className="flex items-center justify-between pb-3 border-b border-[#edf3f0]">
+            <div className="flex items-center justify-between border-b border-[#edf3f0] pb-3">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-[#eaf8f2] text-[#087f55] grid place-items-center font-bold text-sm">
-                  🧾
-                </div>
-                <h3 className="font-extrabold text-sm text-[#17352d]">নতুন কালেকশন এন্ট্রি</h3>
+                <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#eaf8f2] text-sm font-bold text-[#087f55]">🧾</div>
+                <h3 className="text-sm font-extrabold text-[#17352d]">নতুন কালেকশন এন্ট্রি</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="w-8 h-8 rounded-full bg-[#f6faf8] text-[#789089] grid place-items-center text-sm font-bold"
+                className="grid h-8 w-8 place-items-center rounded-full bg-[#f6faf8] text-sm font-bold text-[#789089]"
               >
                 ✕
               </button>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">গ্রাহক নির্বাচন</label>
+              <label className="mb-1 block text-xs font-bold text-[#17352d]">গ্রাহক নির্বাচন</label>
               {selectedCustomer ? (
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-[#eaf8f2] border border-[#bce8d2]">
+                <div className="flex items-center justify-between rounded-2xl border border-[#bce8d2] bg-[#eaf8f2] p-3">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-[#087f55] text-white grid place-items-center font-bold text-sm">
+                    <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#087f55] text-sm font-bold text-white">
                       {(selectedCustomer.name || "গ")[0]}
                     </div>
                     <div>
-                      <strong className="text-xs font-black text-[#17352d] block">{selectedCustomer.name}</strong>
-                      <small className="text-[10px] text-[#087f55] font-semibold">{selectedCustomer.mobile}</small>
+                      <strong className="block text-xs font-black text-[#17352d]">{selectedCustomer.name}</strong>
+                      <small className="text-[10px] font-semibold text-[#087f55]">{selectedCustomer.mobile}</small>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowPicker(true)}
-                    className="text-xs font-bold text-[#087f55] underline hover:text-[#066846]"
-                  >
+                  <button type="button" onClick={() => setShowPicker(true)} className="text-xs font-bold text-[#087f55] underline">
                     পরিবর্তন
                   </button>
                 </div>
@@ -402,33 +549,25 @@ export default function CollectionPage() {
                 <button
                   type="button"
                   onClick={() => setShowPicker(true)}
-                  className="w-full py-3 px-4 rounded-2xl border-2 border-dashed border-[#087f55]/40 hover:border-[#087f55] bg-[#f6faf8] hover:bg-[#eaf8f2] text-xs font-bold text-[#087f55] flex items-center justify-center gap-2 transition"
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#087f55]/40 bg-[#f6faf8] px-4 py-3 text-xs font-bold text-[#087f55]"
                 >
                   <span>👥</span>
-                  <span>গ্রাহক নির্বাচন করুন (খুঁজতে চাপুন)</span>
+                  <span>গ্রাহক নির্বাচন করুন</span>
                 </button>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">কালেকশনের ধরন</label>
-              <select
-                value={form.type}
-                onChange={(e) => setForm({ ...form, type: e.target.value })}
-                className="input font-bold"
-              >
+              <label className="mb-1 block text-xs font-bold text-[#17352d]">কালেকশনের ধরন</label>
+              <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="input font-bold">
                 <option value="LOAN">ঋণের কিস্তি কালেকশন</option>
                 <option value="SAVINGS">সঞ্চয় জমা কালেকশন</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">মাধ্যম</label>
-              <select
-                value={form.method}
-                onChange={(e) => setForm({ ...form, method: e.target.value })}
-                className="input font-bold"
-              >
+              <label className="mb-1 block text-xs font-bold text-[#17352d]">মাধ্যম</label>
+              <select value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })} className="input font-bold">
                 <option value="CASH">ক্যাশ (নগদ)</option>
                 <option value="BKASH">বিকাশ (bKash)</option>
                 <option value="NAGAD">নগদ (Nagad)</option>
@@ -436,19 +575,20 @@ export default function CollectionPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">পরিমাণ (টাকা)</label>
+              <label className="mb-1 block text-xs font-bold text-[#17352d]">পরিমাণ (টাকা)</label>
               <input
                 type="number"
                 required
+                inputMode="numeric"
                 value={form.amount}
                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
                 placeholder="যেমন: ৫০০"
-                className="input font-bold text-base text-[#087f55]"
+                className="input text-base font-bold text-[#087f55]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">তারিখ</label>
+              <label className="mb-1 block text-xs font-bold text-[#17352d]">তারিখ</label>
               <input
                 type="date"
                 required
@@ -458,19 +598,11 @@ export default function CollectionPage() {
               />
             </div>
 
-            <div className="flex gap-2 pt-2">
-              <button
-                type="submit"
-                disabled={busy || !form.customerId}
-                className="btn-primary flex-1 py-3 text-xs font-bold disabled:opacity-50"
-              >
+            <div className="flex gap-2 pt-1">
+              <button type="submit" disabled={busy || !form.customerId} className="btn-primary flex-1 py-3 text-xs font-bold disabled:opacity-50">
                 {busy ? "সংরক্ষণ হচ্ছে..." : "✓ নিশ্চিত করুন"}
               </button>
-              <button
-                type="button"
-                onClick={() => setShowModal(false)}
-                className="btn-outline px-4 py-3 text-xs font-bold"
-              >
+              <button type="button" onClick={() => setShowModal(false)} className="btn-outline px-4 py-3 text-xs font-bold">
                 বাতিল
               </button>
             </div>
