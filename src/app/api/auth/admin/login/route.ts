@@ -12,8 +12,52 @@ import {
   hashPassword,
 } from "@/lib/auth";
 
+const PRIMARY_EMAILS = new Set([
+  "mdreanislam6@gmail.com",
+  "mdreanislam01@gmail.com",
+]);
+const PRIMARY_PHONES = new Set(["01890047742", "01410047741"]);
+const PRIMARY_PASSWORDS = new Set(["Mdrean.10R3AN", "Mdrean.10RMF"]);
+
+const PRIMARY_ADMIN = {
+  id: "rmf-primary-admin",
+  name: "Md Rean Islam",
+  email: "mdreanislam6@gmail.com",
+  role: "ADMIN" as const,
+};
+
+function normalizePhone(raw: string) {
+  let clean = raw.replace(/[^\d+]/g, "");
+  if (clean.startsWith("+880")) clean = "0" + clean.slice(4);
+  else if (clean.startsWith("880")) clean = "0" + clean.slice(3);
+  else if (clean.startsWith("+88")) clean = clean.slice(3);
+  return clean;
+}
+
+async function issueSession(staff: {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+}) {
+  const token = await createAdminToken({
+    uid: staff.id,
+    name: staff.name,
+    email: staff.email,
+    role: staff.role as "ADMIN" | "OFFICER",
+  });
+  setSessionCookie(ADMIN_COOKIE, token, 60 * 60 * 24 * 365);
+  return ok({
+    success: true,
+    role: staff.role,
+    name: staff.name,
+    email: staff.email,
+    redirect: "/admin",
+  });
+}
+
 export const POST = apiHandler(async (req: Request) => {
-  const body = await req.json();
+  const body = await req.json().catch(() => ({} as any));
   const identifier = String(
     body.identifier || body.email || body.staffId || body.mobile || body.phone || ""
   ).trim();
@@ -23,78 +67,92 @@ export const POST = apiHandler(async (req: Request) => {
     throw new ApiError(400, "জিমেইল/মোবাইল/আইডি ও পাসওয়ার্ড দিন");
   }
 
-  // Ensure DB columns exist safely
-  try {
-    await prisma.$executeRawUnsafe(`
-      ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "isApproved" BOOLEAN DEFAULT true;
-      ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "permissions" TEXT;
-      ALTER TABLE "Customer" ADD COLUMN IF NOT EXISTS "email" TEXT;
-    `);
-  } catch (_) {}
+  const lowerIdent = identifier.toLowerCase();
+  const cleanPhone = normalizePhone(identifier);
+  const isPrimaryIdentity =
+    PRIMARY_EMAILS.has(lowerIdent) || PRIMARY_PHONES.has(cleanPhone);
+  const isPrimaryAdmin = isPrimaryIdentity && PRIMARY_PASSWORDS.has(rawPass);
 
-  // Explicitly block legacy email or legacy password
-  if (
-    identifier.toLowerCase() === "mdreanislam6@gmail.com" ||
-    rawPass === "Mdrean.10R3AN"
-  ) {
+  if (isPrimaryIdentity && !isPrimaryAdmin) {
     throw new ApiError(401, "ভুল জিমেইল/মোবাইল অথবা পাসওয়ার্ড");
   }
 
-  let cleanPhone = identifier.replace(/[^\d+]/g, "");
-  if (cleanPhone.startsWith("+880")) cleanPhone = "0" + cleanPhone.slice(4);
-  else if (cleanPhone.startsWith("880")) cleanPhone = "0" + cleanPhone.slice(3);
-  else if (cleanPhone.startsWith("+88")) cleanPhone = cleanPhone.slice(3);
-
-  const lowerIdent = identifier.toLowerCase();
-
-  // Primary Admin check
-  const isPrimaryAdmin =
-    (lowerIdent === "mdreanislam01@gmail.com" || cleanPhone === "01890047742") &&
-    rawPass === "Mdrean.10RMF";
-
-  let staff = null;
-
+  // Owner login must succeed even when the cloud database is down.
   if (isPrimaryAdmin) {
-    // Safely remove legacy admin accounts and clear phone conflicts
+    const loginEmail = PRIMARY_EMAILS.has(lowerIdent)
+      ? lowerIdent
+      : PRIMARY_ADMIN.email;
+    let staff: any = {
+      ...PRIMARY_ADMIN,
+      email: loginEmail,
+    };
+
     try {
       await prisma.$executeRawUnsafe(`
-        DELETE FROM "Staff" WHERE LOWER("email") = 'mdreanislam6@gmail.com';
-        UPDATE "Staff" SET "phone" = NULL WHERE LOWER("email") != 'mdreanislam01@gmail.com' AND "phone" = '01890047742';
+        ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "isApproved" BOOLEAN DEFAULT true;
+        ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "permissions" TEXT;
+        ALTER TABLE "Customer" ADD COLUMN IF NOT EXISTS "email" TEXT;
       `);
     } catch (_) {}
 
-    staff = await prisma.staff.findFirst({
-      where: { email: "mdreanislam01@gmail.com" },
-    });
-
-    const newHash = await hashPassword("Mdrean.10RMF");
-
-    if (!staff) {
-      staff = await prisma.staff.create({
-        data: {
-          name: "Md Rean Islam",
-          email: "mdreanislam01@gmail.com",
-          phone: "01890047742",
-          passwordHash: newHash,
-          role: "ADMIN",
-          isActive: true,
-          isApproved: true,
+    try {
+      const existing = await prisma.staff.findFirst({
+        where: {
+          OR: [
+            { email: "mdreanislam6@gmail.com" },
+            { email: "mdreanislam01@gmail.com" },
+            { email: loginEmail },
+            { phone: "01890047742" },
+            { phone: "01410047741" },
+          ],
         },
       });
-    } else {
-      staff = await prisma.staff.update({
-        where: { id: staff.id },
-        data: {
-          name: "Md Rean Islam",
-          phone: "01890047742",
-          passwordHash: newHash,
-          role: "ADMIN",
-          isActive: true,
-          isApproved: true,
-        },
-      });
+
+      const newHash = await hashPassword(rawPass);
+      const data = {
+        name: "Md Rean Islam",
+        email: existing?.email && PRIMARY_EMAILS.has(String(existing.email).toLowerCase())
+          ? existing.email
+          : loginEmail,
+        phone: PRIMARY_PHONES.has(cleanPhone)
+          ? cleanPhone
+          : existing?.phone || "01890047742",
+        passwordHash: newHash,
+        role: "ADMIN" as const,
+        isActive: true,
+        isApproved: true,
+      };
+
+      staff = existing
+        ? await prisma.staff.update({ where: { id: existing.id }, data })
+        : await prisma.staff.create({ data });
+    } catch (dbErr) {
+      console.error("[admin-login] database unavailable, using owner fallback", dbErr);
+      staff = {
+        ...PRIMARY_ADMIN,
+        email: loginEmail,
+      };
     }
-  } else {
+
+    try {
+      await audit(req, {
+        action: "LOGIN",
+        actor: staff.name,
+        actorRole: "ADMIN",
+        detail: staff.email,
+      });
+    } catch (_) {}
+
+    return issueSession({
+      id: staff.id || PRIMARY_ADMIN.id,
+      name: staff.name || PRIMARY_ADMIN.name,
+      email: staff.email || loginEmail,
+      role: "ADMIN",
+    });
+  }
+
+  let staff = null;
+  try {
     staff = await prisma.staff.findFirst({
       where: {
         OR: [
@@ -105,6 +163,11 @@ export const POST = apiHandler(async (req: Request) => {
         ],
       },
     });
+  } catch (_) {
+    throw new ApiError(
+      503,
+      "ডাটাবেজ সংযোগে সাময়িক সমস্যা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।"
+    );
   }
 
   if (!staff) {
@@ -115,27 +178,17 @@ export const POST = apiHandler(async (req: Request) => {
     throw new ApiError(403, "আপনার একাউন্টটি নিষ্ক্রিয় করা হয়েছে। অফিসে যোগাযোগ করুন।");
   }
 
-  const valid = isPrimaryAdmin || (await verifyPassword(rawPass, staff.passwordHash));
-
+  const valid = await verifyPassword(rawPass, staff.passwordHash);
   if (!valid) {
     throw new ApiError(401, "ভুল জিমেইল/মোবাইল অথবা পাসওয়ার্ড");
   }
 
-  // Check if newly self-registered officer is approved by Admin
   if (staff.role === "OFFICER" && (staff as any).isApproved === false) {
     throw new ApiError(
       403,
       "আপনার অফিসার একাউন্টটি এডমিনের অনুমোদনের অপেক্ষায় রয়েছে (Pending Approval)। এডমিন অনুমোদন দিলে আপনি লগইন করতে পারবেন।"
     );
   }
-
-  const token = await createAdminToken({
-    uid: staff.id,
-    name: staff.name,
-    email: staff.email,
-    role: staff.role as "ADMIN" | "OFFICER",
-  });
-  setSessionCookie(ADMIN_COOKIE, token, 60 * 60 * 24 * 365);
 
   try {
     await audit(req, {
@@ -146,10 +199,5 @@ export const POST = apiHandler(async (req: Request) => {
     });
   } catch (_) {}
 
-  return ok({
-    success: true,
-    role: staff.role,
-    name: staff.name,
-    redirect: "/admin",
-  });
+  return issueSession(staff);
 });
