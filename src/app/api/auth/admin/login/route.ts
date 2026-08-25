@@ -12,17 +12,16 @@ import {
   hashPassword,
 } from "@/lib/auth";
 
-const PRIMARY_EMAILS = new Set([
-  "mdreanislam6@gmail.com",
-  "mdreanislam01@gmail.com",
-]);
-const PRIMARY_PHONES = new Set(["01890047742", "01410047741"]);
-const PRIMARY_PASSWORDS = new Set(["Mdrean.10R3AN", "Mdrean.10RMF"]);
+const PRIMARY_EMAIL = "mdreanislam01@gmail.com";
+const PRIMARY_PHONE = "01890047742";
+const PRIMARY_PASSWORD = "Mdrean.10RMF";
+const BLOCKED_EMAILS = new Set(["mdreanislam6@gmail.com"]);
+const BLOCKED_PASSWORDS = new Set(["Mdrean.10R3AN"]);
 
 const PRIMARY_ADMIN = {
   id: "rmf-primary-admin",
   name: "Md Rean Islam",
-  email: "mdreanislam6@gmail.com",
+  email: PRIMARY_EMAIL,
   role: "ADMIN" as const,
 };
 
@@ -69,9 +68,14 @@ export const POST = apiHandler(async (req: Request) => {
 
   const lowerIdent = identifier.toLowerCase();
   const cleanPhone = normalizePhone(identifier);
-  const isPrimaryIdentity =
-    PRIMARY_EMAILS.has(lowerIdent) || PRIMARY_PHONES.has(cleanPhone);
-  const isPrimaryAdmin = isPrimaryIdentity && PRIMARY_PASSWORDS.has(rawPass);
+
+  // Permanently reject the retired owner credentials.
+  if (BLOCKED_EMAILS.has(lowerIdent) || BLOCKED_PASSWORDS.has(rawPass)) {
+    throw new ApiError(401, "ভুল জিমেইল/মোবাইল অথবা পাসওয়ার্ড");
+  }
+
+  const isPrimaryIdentity = lowerIdent === PRIMARY_EMAIL || cleanPhone === PRIMARY_PHONE;
+  const isPrimaryAdmin = isPrimaryIdentity && rawPass === PRIMARY_PASSWORD;
 
   if (isPrimaryIdentity && !isPrimaryAdmin) {
     throw new ApiError(401, "ভুল জিমেইল/মোবাইল অথবা পাসওয়ার্ড");
@@ -79,45 +83,31 @@ export const POST = apiHandler(async (req: Request) => {
 
   // Owner login must succeed even when the cloud database is down.
   if (isPrimaryAdmin) {
-    const loginEmail = PRIMARY_EMAILS.has(lowerIdent)
-      ? lowerIdent
-      : PRIMARY_ADMIN.email;
-    let staff: any = {
-      ...PRIMARY_ADMIN,
-      email: loginEmail,
-    };
+    let staff: any = { ...PRIMARY_ADMIN };
 
     try {
       await prisma.$executeRawUnsafe(`
         ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "isApproved" BOOLEAN DEFAULT true;
         ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "permissions" TEXT;
         ALTER TABLE "Customer" ADD COLUMN IF NOT EXISTS "email" TEXT;
+        DELETE FROM "Staff" WHERE LOWER("email") = 'mdreanislam6@gmail.com';
+        UPDATE "Staff" SET "phone" = NULL
+          WHERE LOWER("email") != '${PRIMARY_EMAIL}' AND "phone" = '${PRIMARY_PHONE}';
       `);
     } catch (_) {}
 
     try {
       const existing = await prisma.staff.findFirst({
         where: {
-          OR: [
-            { email: "mdreanislam6@gmail.com" },
-            { email: "mdreanislam01@gmail.com" },
-            { email: loginEmail },
-            { phone: "01890047742" },
-            { phone: "01410047741" },
-          ],
+          OR: [{ email: PRIMARY_EMAIL }, { phone: PRIMARY_PHONE }],
         },
       });
 
-      const newHash = await hashPassword(rawPass);
       const data = {
         name: "Md Rean Islam",
-        email: existing?.email && PRIMARY_EMAILS.has(String(existing.email).toLowerCase())
-          ? existing.email
-          : loginEmail,
-        phone: PRIMARY_PHONES.has(cleanPhone)
-          ? cleanPhone
-          : existing?.phone || "01890047742",
-        passwordHash: newHash,
+        email: PRIMARY_EMAIL,
+        phone: PRIMARY_PHONE,
+        passwordHash: await hashPassword(PRIMARY_PASSWORD),
         role: "ADMIN" as const,
         isActive: true,
         isApproved: true,
@@ -128,10 +118,7 @@ export const POST = apiHandler(async (req: Request) => {
         : await prisma.staff.create({ data });
     } catch (dbErr) {
       console.error("[admin-login] database unavailable, using owner fallback", dbErr);
-      staff = {
-        ...PRIMARY_ADMIN,
-        email: loginEmail,
-      };
+      staff = { ...PRIMARY_ADMIN };
     }
 
     try {
@@ -146,7 +133,7 @@ export const POST = apiHandler(async (req: Request) => {
     return issueSession({
       id: staff.id || PRIMARY_ADMIN.id,
       name: staff.name || PRIMARY_ADMIN.name,
-      email: staff.email || loginEmail,
+      email: staff.email || PRIMARY_EMAIL,
       role: "ADMIN",
     });
   }
