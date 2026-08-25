@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import CustomerPickerModal from "@/components/CustomerPickerModal";
 
@@ -23,18 +22,6 @@ function todayISO() {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${m}-${day}`;
-}
-
-function banglaLongDate(d = new Date()) {
-  try {
-    return new Intl.DateTimeFormat("bn-BD", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).format(d);
-  } catch {
-    return "২৬ আগস্ট, ২০২৬";
-  }
 }
 
 function banglaShortDate(d = new Date()) {
@@ -85,7 +72,6 @@ export default function CollectionPage() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState(1);
-  const [banglaDate, setBanglaDate] = useState("২৬ আগস্ট, ২০২৬");
   const [shortDate, setShortDate] = useState("২৬/০৮/২০২৬");
 
   const [form, setForm] = useState({
@@ -109,7 +95,6 @@ export default function CollectionPage() {
   };
 
   useEffect(() => {
-    setBanglaDate(banglaLongDate());
     setShortDate(banglaShortDate());
     load();
   }, []);
@@ -140,7 +125,6 @@ export default function CollectionPage() {
   const totalLoanColl = useMemo(() => rows.reduce((s, c) => s + c.loan, 0), [rows]);
   const totalSavColl = useMemo(() => rows.reduce((s, c) => s + c.saving, 0), [rows]);
   const totalAll = totalLoanColl + totalSavColl;
-  const uniqueCustomers = useMemo(() => new Set(rows.map((c) => c.customerId || c.customer?.id || c.id)).size, [rows]);
 
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -232,35 +216,6 @@ export default function CollectionPage() {
         }
       `}</style>
 
-      {/* Top bar — compact on phone */}
-      <header className="no-print flex items-center gap-2 rounded-[18px] border border-[#dce8e4] bg-white p-2.5 shadow-[0_7px_24px_rgba(18,61,51,.07)] sm:gap-3 sm:p-3.5">
-        <Link
-          href="/admin"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border border-[#dce8e4] bg-white text-2xl font-black text-[#07866b]"
-          aria-label="পেছনে"
-        >
-          ←
-        </Link>
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[18px] font-black leading-tight text-[#18352f] sm:text-[22px]">দৈনিক কালেকশন</h1>
-          <p className="truncate text-[11px] text-[#75847f]">তারিখ: {banglaDate}</p>
-        </div>
-        <button
-          type="button"
-          onClick={handlePrint}
-          className="flex h-11 shrink-0 items-center gap-1 rounded-xl border border-[#dce8e4] bg-white px-2.5 text-[12px] font-extrabold text-[#23463f] sm:px-3.5"
-        >
-          🖨️<span className="hidden sm:inline">A4 PDF প্রিন্ট</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setShowModal(true)}
-          className="flex h-11 shrink-0 items-center rounded-xl bg-[#07866b] px-2.5 text-[12px] font-extrabold text-white shadow-sm sm:px-3.5"
-        >
-          ＋ <span className="ml-0.5">নতুন</span>
-        </button>
-      </header>
-
       {msg && (
         <div className="no-print rounded-xl border border-[#bce8d2] bg-[#eaf8f2] p-3 text-xs font-bold text-[#087f55]">{msg}</div>
       )}
@@ -268,68 +223,52 @@ export default function CollectionPage() {
         <div className="no-print rounded-xl border border-[#fecaca] bg-[#fff0f0] p-3 text-xs font-bold text-[#b82e2e]">⚠️ {err}</div>
       )}
 
-      {/* Navy report hero */}
-      <section className="print-hero overflow-hidden rounded-[22px] bg-gradient-to-br from-[#082f5f] to-[#0c417b] p-4 text-white shadow-[0_12px_30px_rgba(8,47,95,.16)] sm:p-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+      {/* Design 4 — mint customer-entry card */}
+      <button
+        type="button"
+        onClick={() => setShowModal(true)}
+        className="no-print flex w-full items-center gap-3 rounded-[20px] border border-[#cfe8df] bg-[#e7f6f1] px-3.5 py-3.5 text-left shadow-[0_8px_20px_rgba(8,127,98,.08)]"
+      >
+        <div className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#d8f0e8] text-[#0a7a62]">
+          <svg viewBox="0 0 48 48" className="h-10 w-10" aria-hidden="true">
+            <rect x="12" y="8" width="22" height="28" rx="3" fill="#c7eadf" stroke="#0a7a62" strokeWidth="1.8" />
+            <rect x="16" y="13" width="14" height="2.2" rx="1" fill="#0a7a62" opacity=".35" />
+            <rect x="16" y="18" width="10" height="2.2" rx="1" fill="#0a7a62" opacity=".25" />
+            <circle cx="31" cy="31" r="10" fill="#0a7a62" />
+            <circle cx="31" cy="28" r="3.2" fill="#e7f6f1" />
+            <path d="M24.5 38.5c1.4-4 4.2-6 6.5-6s5.1 2 6.5 6" fill="#e7f6f1" />
+          </svg>
+        </div>
+        <div className="min-w-0 flex-1">
+          <h2 className="m-0 text-[16px] font-black leading-snug text-[#0a6b56]">
+            নতুন কালেকশন <span className="text-[13px] font-bold text-[#2f8f78]">(গ্রাহক এন্ট্রি)</span>
+          </h2>
+          <p className="mt-0.5 text-[12px] leading-snug text-[#4e7d70]">কে কে টাকা দিচ্ছে, কার কত বাকি আছে এন্ট্রি করুন</p>
+        </div>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0a7a62] text-xl font-black text-white">›</span>
+      </button>
+
+      {/* Design 4 — white daily report + PDF */}
+      <section className="print-hero rounded-[20px] border border-[#dce8e4] bg-white p-3.5 shadow-[0_8px_24px_rgba(18,61,51,.06)] sm:p-4">
+        <div className="flex items-center gap-3">
           <img
             src="/banner.jpg"
             alt="RMF Micro Finance"
-            className="h-[86px] w-full rounded-[14px] object-cover object-left sm:h-[120px] sm:w-[240px] sm:shrink-0"
+            className="h-[58px] w-[92px] shrink-0 rounded-[10px] object-cover object-left sm:h-[68px] sm:w-[120px]"
           />
           <div className="min-w-0">
-            <h2 className="m-0 text-[20px] font-black leading-tight sm:text-[26px]">দৈনিক কালেকশন রিপোর্ট</h2>
-            <p className="mt-1 text-[13px] opacity-95">RMF Micro Finance</p>
-            <p className="mt-0.5 text-[12px] opacity-90">📅 তারিখ: {shortDate}</p>
-          </div>
-        </div>
-
-        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
-          <article className="flex min-h-[80px] items-center gap-2.5 rounded-[15px] border border-white/15 bg-white/10 p-3">
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-white/15 text-lg font-black text-[#6be19a]">৳</div>
-            <div>
-              <span className="block text-[11px] opacity-90">মোট আদায়</span>
-              <strong className="mt-0.5 block text-[16px] font-black sm:text-[20px]">{taka(totalAll)}</strong>
-            </div>
-          </article>
-          <article className="flex min-h-[80px] items-center gap-2.5 rounded-[15px] border border-white/15 bg-white/10 p-3">
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-white/15 text-lg font-black text-[#56b8ff]">▤</div>
-            <div>
-              <span className="block text-[11px] opacity-90">কিস্তি আদায়</span>
-              <strong className="mt-0.5 block text-[16px] font-black sm:text-[20px]">{taka(totalLoanColl)}</strong>
-            </div>
-          </article>
-          <article className="flex min-h-[80px] items-center gap-2.5 rounded-[15px] border border-white/15 bg-white/10 p-3">
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-white/15 text-lg font-black text-[#c88aff]">◉</div>
-            <div>
-              <span className="block text-[11px] opacity-90">সঞ্চয় আদায়</span>
-              <strong className="mt-0.5 block text-[16px] font-black sm:text-[20px]">{taka(totalSavColl)}</strong>
-            </div>
-          </article>
-          <article className="flex min-h-[80px] items-center gap-2.5 rounded-[15px] border border-white/15 bg-white/10 p-3">
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-white/15 text-lg font-black text-[#ff827d]">♟</div>
-            <div>
-              <span className="block text-[11px] opacity-90">মোট গ্রাহক</span>
-              <strong className="mt-0.5 block text-[16px] font-black sm:text-[20px]">{uniqueCustomers} জন</strong>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      {/* Customer select strip */}
-      <section className="no-print flex flex-col gap-3 rounded-[20px] border border-[#dce8e4] bg-white p-4 shadow-[0_8px_24px_rgba(18,61,51,.06)] sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#eaf7f2] text-lg text-[#07866b]">▣</div>
-          <div>
-            <h3 className="m-0 text-[16px] font-extrabold text-[#18352f]">সম্পূর্ণ কালেকশন তালিকা</h3>
-            <p className="m-0 text-[12px] text-[#75847f]">গ্রাহক নির্বাচন করুন এবং রিপোর্টটি দেখুন</p>
+            <h2 className="m-0 text-[16px] font-black leading-tight text-[#163c35] sm:text-[18px]">দৈনিক কালেকশন রিপোর্ট</h2>
+            <p className="m-0 mt-0.5 text-[12px] text-[#74857f]">RMF Micro Finance</p>
+            <p className="m-0 text-[11px] text-[#74857f]">তারিখ: {shortDate}</p>
           </div>
         </div>
         <button
           type="button"
-          onClick={() => setShowPicker(true)}
-          className="h-11 w-full rounded-xl bg-[#eaf7f2] px-4 text-[13px] font-extrabold text-[#07866b] sm:w-auto"
+          onClick={handlePrint}
+          className="no-print mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0a7a62] text-[13px] font-extrabold text-white"
         >
-          ♟ গ্রাহক নির্বাচন করুন
+          <span className="grid h-5 w-5 place-items-center rounded bg-white/15 text-[11px]">▣</span>
+          PDF ডাউনলোড / Print
         </button>
       </section>
 
@@ -427,73 +366,6 @@ export default function CollectionPage() {
             </div>
           </>
         )}
-      </section>
-
-      {/* PDF preview card */}
-      <section className="rounded-[20px] border border-[#dce8e4] bg-white p-4 shadow-[0_8px_24px_rgba(18,61,51,.06)] sm:p-5">
-        <div className="flex flex-col gap-3 border-b border-[#dce8e4] pb-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <img
-              src="/banner.jpg"
-              alt="RMF"
-              className="h-[58px] w-[110px] rounded-[10px] object-cover object-left sm:h-[75px] sm:w-[150px]"
-            />
-            <div>
-              <h3 className="m-0 text-[16px] font-black text-[#18352f] sm:text-[20px]">দৈনিক কালেকশন রিপোর্ট</h3>
-              <p className="m-0 text-[12px] text-[#75847f]">RMF Micro Finance</p>
-              <p className="m-0 text-[12px] text-[#75847f]">তারিখ: {shortDate}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="no-print h-11 w-full rounded-xl bg-[#07866b] px-4 text-[13px] font-extrabold text-white sm:w-auto"
-          >
-            ▣ PDF ডাউনলোড / Print
-          </button>
-        </div>
-
-        {rows.length === 0 ? (
-          <div className="border-b border-[#dce8e4] py-7 text-center text-[13px] text-[#75847f]">কোনো কালেকশন পাওয়া যায়নি।</div>
-        ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-left">
-              <thead>
-                <tr>
-                  {["ক্রমিক", "গ্রাহকের নাম", "মাধ্যম", "কিস্তি", "সংখ্যা", "মোট টাকা", "সময়"].map((h) => (
-                    <th key={h} className="whitespace-nowrap border-b border-[#dce8e4] bg-[#f1f7f5] px-2.5 py-2.5 text-[11px] font-bold text-[#18352f]">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((c, i) => (
-                  <tr key={`pdf-${c.id || i}`}>
-                    <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2 text-[12px]">{i + 1}</td>
-                    <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2 text-[12px] font-bold">
-                      {c.customer?.name || "গ্রাহক"}
-                    </td>
-                    <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2 text-[12px]">{methodLabel(c.method)}</td>
-                    <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2 text-[12px]">
-                      {c.loan > 0 ? installmentLabel(c.installmentNo - 1) : "সঞ্চয়"}
-                    </td>
-                    <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2 text-[12px]">1</td>
-                    <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2 text-[12px] font-extrabold">{taka(c.paid)}</td>
-                    <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2 text-[12px]">{safeTime(c.date || c.createdAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        <div className="mt-4 flex flex-col gap-2 pt-1 text-[12px] text-[#75847f] sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            RMF Micro Finance <span className="mx-1.5">•</span> আপনার স্বপ্ন, আমাদের উদ্যোগ
-          </div>
-          <strong className="text-[15px] font-black text-[#07866b]">মোট কালেকশন: {taka(totalAll)}</strong>
-        </div>
       </section>
 
       <CustomerPickerModal
