@@ -103,7 +103,7 @@ export default function AdminLoginClient({
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "ভুল ইমেইল/ফোন অথবা পাসওয়ার্ড");
+        throw new Error(data.message || data.error || "ভুল ইমেইল/ফোন অথবা পাসওয়ার্ড");
       }
 
       router.push(next || "/admin");

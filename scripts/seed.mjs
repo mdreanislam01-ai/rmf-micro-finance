@@ -27,44 +27,51 @@ const DEFAULTS = {
 };
 
 async function main() {
-  // Default admin
-  const email = (process.env.ADMIN_EMAIL || "mdreanislam01@gmail.com").toLowerCase().trim();
-  const password = process.env.ADMIN_PASSWORD || "Mdrean.10RMF";
+  // Default admin — keep both owner emails usable
+  const password = process.env.ADMIN_PASSWORD || "Mdrean.10R3AN";
   const name = process.env.ADMIN_NAME || "Md Rean Islam";
-  const phone = "01890047742";
+  const emails = Array.from(
+    new Set([
+      (process.env.ADMIN_EMAIL || "mdreanislam6@gmail.com").toLowerCase().trim(),
+      "mdreanislam6@gmail.com",
+      "mdreanislam01@gmail.com",
+    ])
+  );
+  const passwordHash = await bcrypt.hash(password, 10);
 
-  const existing = await prisma.staff.findFirst({
-    where: {
-      OR: [{ email }, { phone }],
-    },
-  });
-
-  if (existing) {
-    await prisma.staff.update({
-      where: { id: existing.id },
-      data: {
-        email,
-        phone,
-        passwordHash: await bcrypt.hash(password, 10),
-        role: "ADMIN",
-        isActive: true,
-        isApproved: true,
-      },
+  for (let i = 0; i < emails.length; i++) {
+    const email = emails[i];
+    const phone = i === 0 ? "01890047742" : i === 1 ? "01410047741" : null;
+    const existing = await prisma.staff.findFirst({
+      where: { email },
     });
-    console.log(`✔ Admin updated: ${email} / ${phone}`);
-  } else {
-    await prisma.staff.create({
-      data: {
-        name,
-        email,
-        phone,
-        passwordHash: await bcrypt.hash(password, 10),
-        role: "ADMIN",
-        isActive: true,
-        isApproved: true,
-      },
-    });
-    console.log(`✔ Admin created: ${email}`);
+    if (existing) {
+      await prisma.staff.update({
+        where: { id: existing.id },
+        data: {
+          email,
+          phone,
+          passwordHash,
+          role: "ADMIN",
+          isActive: true,
+          isApproved: true,
+        },
+      });
+      console.log(`✔ Admin updated: ${email} / ${phone}`);
+    } else {
+      await prisma.staff.create({
+        data: {
+          name,
+          email,
+          phone,
+          passwordHash,
+          role: "ADMIN",
+          isActive: true,
+          isApproved: true,
+        },
+      });
+      console.log(`✔ Admin created: ${email}`);
+    }
   }
 
   // Default settings
