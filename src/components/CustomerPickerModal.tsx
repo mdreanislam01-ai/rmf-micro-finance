@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 export interface CustomerPickerItem {
   id: string;
@@ -21,6 +21,80 @@ interface CustomerPickerModalProps {
   customers?: CustomerPickerItem[];
 }
 
+const LETTERS = [
+  "অ", "আ", "ই", "উ", "এ",
+  "ক", "খ", "গ", "ঘ", "ঙ",
+  "চ", "ছ", "জ", "ঝ",
+  "ট", "ঠ", "ড",
+  "ত", "থ", "দ", "ধ", "ন",
+  "প", "ফ", "ব", "ভ", "ম",
+  "য", "র", "ল", "শ", "ষ", "স", "হ",
+];
+
+const PREFIX = /^(মোঃ|মো\.|মো |মিসেস\.?|মিসেস |মি\.|মি |শ্রীমতি|শ্রীমতী|শ্রী)\s*/i;
+
+function firstLetter(name?: string) {
+  const cleaned = String(name || "").trim().replace(PREFIX, "").trim();
+  return cleaned.charAt(0) || "";
+}
+
+function customerCode(id: string, index: number) {
+  const digits = String(id || "").replace(/\D/g, "").slice(-3);
+  if (digits) return `CUS-${digits.padStart(3, "0")}`;
+  return `CUS-${String(index + 1).padStart(3, "0")}`;
+}
+
+function hashName(name: string) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+function isFeminine(name: string) {
+  return /বেগম|আক্তার|আকতার|খাতুন|খাতুন|নাজমা|সেলিনা|ফাতেমা|ফারহানা|ইয়াসমিন|সাবিনা|রহিমা|সালমা|আয়েশা|মরিয়ম|সুমি|রিমা|নাসরিন/i.test(
+    name
+  );
+}
+
+function Avatar({ name, photoUrl }: { name: string; photoUrl?: string | null }) {
+  if (photoUrl) {
+    return (
+      <img
+        src={photoUrl}
+        alt={name}
+        className="mx-auto mb-2 h-[52px] w-[52px] rounded-full object-cover"
+      />
+    );
+  }
+
+  const female = isFeminine(name);
+  const hue = hashName(name) % 5;
+  const tops = ["#1f4b73", "#2d6a4f", "#6b3fa0", "#b45309", "#0f766e"];
+  const skins = ["#f2c7a0", "#e8b48a", "#d9a074", "#f6d2b0", "#c98a62"];
+  const shirts = ["#2563eb", "#0f766e", "#7c3aed", "#dc2626", "#0891b2"];
+  const top = tops[hue];
+  const skin = skins[hue];
+  const shirt = shirts[hue];
+
+  return (
+    <div className="mx-auto mb-2 grid h-[52px] w-[52px] place-items-center overflow-hidden rounded-full bg-[#eaf5f2]">
+      <svg viewBox="0 0 64 64" className="h-12 w-12" aria-hidden="true">
+        <circle cx="32" cy="32" r="32" fill="#eaf5f2" />
+        <circle cx="32" cy="24" r="11" fill={skin} />
+        {female ? (
+          <path d="M16 28c3-12 29-12 32 0-4 8-28 8-32 0Z" fill={top} />
+        ) : (
+          <path d="M20 20c3-8 21-8 24 0v4H20v-4Z" fill={top} />
+        )}
+        <path d="M14 58c2-14 12-20 18-20s16 6 18 20" fill={shirt} />
+        <circle cx="28" cy="24" r="1.2" fill="#2b2118" />
+        <circle cx="36" cy="24" r="1.2" fill="#2b2118" />
+        <path d="M29 29c2 2 4 2 6 0" stroke="#8a5a3a" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+      </svg>
+    </div>
+  );
+}
+
 export default function CustomerPickerModal({
   isOpen,
   onClose,
@@ -31,27 +105,27 @@ export default function CustomerPickerModal({
   const [customers, setCustomers] = useState<CustomerPickerItem[]>(initialCustomers || []);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
-  const [filterType, setFilterType] = useState<"all" | "loan" | "savings" | "due">("all");
+  const [letter, setLetter] = useState("সব");
   const [selectedId, setSelectedId] = useState<string | null>(selectedCustomerId || null);
-  const [showFilterMenu, setShowFilterMenu] = useState(false);
 
   useEffect(() => {
     if (selectedCustomerId) setSelectedId(selectedCustomerId);
   }, [selectedCustomerId]);
 
   useEffect(() => {
-    if (isOpen && (!initialCustomers || initialCustomers.length === 0)) {
-      setLoading(true);
-      fetch("/api/admin/customers")
-        .then((r) => r.json())
-        .then((d) => {
-          if (d.customers) setCustomers(d.customers);
-        })
-        .catch(() => {})
-        .finally(() => setLoading(false));
-    } else if (initialCustomers && initialCustomers.length > 0) {
+    if (!isOpen) return;
+    if (initialCustomers && initialCustomers.length > 0) {
       setCustomers(initialCustomers);
+      return;
     }
+    setLoading(true);
+    fetch("/api/admin/customers")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.customers) setCustomers(d.customers);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, [isOpen, initialCustomers]);
 
   const filteredCustomers = useMemo(() => {
@@ -63,249 +137,150 @@ export default function CustomerPickerModal({
           c.name?.toLowerCase().includes(q) ||
           c.mobile?.includes(q) ||
           c.id?.toLowerCase().includes(q) ||
+          customerCode(c.id, 0).toLowerCase().includes(q) ||
           (c.address && c.address.toLowerCase().includes(q))
       );
     }
-
-    if (filterType === "loan") {
-      list = list.filter((c) => (c.activeLoans || 0) > 0);
-    } else if (filterType === "savings") {
-      list = list.filter((c) => (c.savingBalance || 0) > 0);
-    } else if (filterType === "due") {
-      list = list.filter((c) => (c.totalDue || 0) > 0);
+    if (letter !== "সব") {
+      list = list.filter((c) => firstLetter(c.name) === letter);
     }
-
     return list;
-  }, [customers, search, filterType]);
+  }, [customers, search, letter]);
 
-  const recentCustomers = useMemo(() => {
-    return (customers || []).slice(0, 5);
-  }, [customers]);
-
-  const selectedCustomer = useMemo(() => {
-    return (customers || []).find((c) => c.id === selectedId) || null;
-  }, [customers, selectedId]);
+  const selectedCustomer = useMemo(
+    () => (customers || []).find((c) => c.id === selectedId) || null,
+    [customers, selectedId]
+  );
 
   if (!isOpen) return null;
 
   function handleConfirm() {
-    if (selectedCustomer) {
-      onSelect(selectedCustomer);
-      onClose();
-    }
+    if (!selectedCustomer) return;
+    onSelect(selectedCustomer);
+    onClose();
   }
 
-  // Predefined avatar avatars/colors for fun Bengali styling
-  const avatarColors = [
-    "bg-emerald-100 text-emerald-800",
-    "bg-blue-100 text-blue-800",
-    "bg-amber-100 text-amber-800",
-    "bg-rose-100 text-rose-800",
-    "bg-teal-100 text-teal-800",
-  ];
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in">
-      <div className="bg-white w-full max-w-2xl max-h-[92vh] rounded-[28px] p-4 sm:p-6 sm:pb-5 shadow-2xl flex flex-col border border-[#dfe9e5] overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-[#eef3f1]">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#eef9f4] text-[#087f55] grid place-items-center text-xl sm:text-2xl font-bold shadow-xs">
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-            </div>
-            <div>
-              <h2 className="text-lg sm:text-xl font-black text-[#17342d]">গ্রাহক নির্বাচন করুন</h2>
-              <p className="text-[11px] text-[#687a75]">কালেকশন বা ঋণের জন্য গ্রাহক বাছাই করুন</p>
-            </div>
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/55 sm:items-center sm:p-4">
+      <section className="flex max-h-[92vh] w-full max-w-[720px] flex-col rounded-t-[28px] bg-white px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3 shadow-2xl sm:rounded-[28px] sm:px-5 sm:py-5">
+        <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-[#dbe7e3] sm:hidden" />
+
+        <div className="flex items-center gap-3 border-b border-[#e0e9e6] pb-3">
+          <div className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-[16px] bg-[#eaf8f3] text-xl text-[#087f62]">
+            👥
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="m-0 text-[18px] font-black text-[#173b35] sm:text-[22px]">গ্রাহক নির্বাচন করুন</h2>
+            <p className="m-0 text-[12px] text-[#7c8d89]">নিচের তালিকা থেকে গ্রাহক নির্বাচন করুন</p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-10 h-10 rounded-full bg-[#f4f7f6] hover:bg-[#e4ece9] text-[#4e625c] grid place-items-center text-xl font-bold transition"
-            aria-label="Close modal"
+            className="grid h-11 w-11 place-items-center rounded-2xl border border-[#dfe9e6] bg-white text-xl font-bold text-[#087f62]"
+            aria-label="বন্ধ"
           >
-            ✕
+            ×
           </button>
         </div>
 
-        {/* Search & Filter Row */}
-        <div className="pt-3 pb-2 flex gap-2 sm:gap-3 relative">
-          <div className="flex-1 relative flex items-center">
-            <span className="absolute left-3.5 text-slate-400 text-base">🔍</span>
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="নাম/মোবাইল/আইডি দিয়ে খুঁজুন..."
-              className="w-full h-12 pl-10 pr-3 rounded-2xl border border-[#cfdcd7] text-sm text-[#17342d] placeholder:text-slate-400 outline-none focus:border-[#087f55] focus:ring-2 focus:ring-[#087f55]/15 transition font-medium bg-[#fcfdfd]"
-            />
-            {search && (
-              <button
-                onClick={() => setSearch("")}
-                className="absolute right-3 text-xs bg-slate-200 text-slate-600 rounded-full w-5 h-5 flex items-center justify-center"
-              >
-                ✕
-              </button>
-            )}
-          </div>
-
-          <div className="relative">
-            <button
-              onClick={() => setShowFilterMenu(!showFilterMenu)}
-              className="h-12 px-3 sm:px-4 rounded-2xl border border-[#c7ddd4] bg-white text-[#087f55] font-extrabold text-xs sm:text-sm flex items-center gap-1.5 hover:bg-[#f3fbf7] transition"
-            >
-              <span>▽</span>
-              <span>ফিল্টার</span>
-            </button>
-
-            {showFilterMenu && (
-              <div className="absolute right-0 mt-2 w-44 bg-white rounded-2xl border border-[#dfe9e5] shadow-xl p-2 z-20 space-y-1">
-                <button
-                  onClick={() => { setFilterType("all"); setShowFilterMenu(false); }}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition ${filterType === "all" ? "bg-[#eef9f4] text-[#087f55]" : "text-[#17342d] hover:bg-slate-50"}`}
-                >
-                  সকল গ্রাহক
-                </button>
-                <button
-                  onClick={() => { setFilterType("loan"); setShowFilterMenu(false); }}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition ${filterType === "loan" ? "bg-[#eef9f4] text-[#087f55]" : "text-[#17342d] hover:bg-slate-50"}`}
-                >
-                  চলমান ঋণধারী
-                </button>
-                <button
-                  onClick={() => { setFilterType("due"); setShowFilterMenu(false); }}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition ${filterType === "due" ? "bg-[#eef9f4] text-[#087f55]" : "text-[#17342d] hover:bg-slate-50"}`}
-                >
-                  বকেয়া গ্রাহক
-                </button>
-                <button
-                  onClick={() => { setFilterType("savings"); setShowFilterMenu(false); }}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition ${filterType === "savings" ? "bg-[#eef9f4] text-[#087f55]" : "text-[#17342d] hover:bg-slate-50"}`}
-                >
-                  সঞ্চয়ধারী
-                </button>
-              </div>
-            )}
-          </div>
+        <div className="mt-3 flex h-12 items-center rounded-[17px] border border-[#cfdfda] bg-white px-3">
+          <span className="text-lg text-[#79908a]">⌕</span>
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="নাম / মোবাইল / আইডি দিয়ে খুঁজুন"
+            className="h-full w-full border-0 bg-transparent px-2 text-[14px] text-[#173b35] outline-none placeholder:text-[#8aa09b]"
+          />
         </div>
 
-        {/* Scrollable Container */}
-        <div className="flex-1 overflow-y-auto pr-1 space-y-4 my-2">
-          {/* Recent Customers Section matching the design */}
-          {!search && filterType === "all" && recentCustomers.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between pb-1.5 border-b border-[#e3ebe8]">
-                <h3 className="text-sm font-black text-[#087f55]">সর্বশেষ গ্রাহক</h3>
-              </div>
-              <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 sm:gap-3 mt-2.5">
-                {recentCustomers.map((c, idx) => {
-                  const isSel = c.id === selectedId;
-                  const colorCls = avatarColors[idx % avatarColors.length];
-                  return (
-                    <div
-                      key={`recent-${c.id}`}
-                      onClick={() => setSelectedId(c.id)}
-                      className={`relative border rounded-2xl p-2.5 text-center cursor-pointer transition flex flex-col items-center justify-center ${
-                        isSel
-                          ? "border-2 border-[#087f55] bg-[#f3fbf7] shadow-xs"
-                          : "border-[#dfe9e5] bg-white hover:border-[#087f55]/50"
+        <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <button
+            type="button"
+            onClick={() => setLetter("সব")}
+            className={`h-8 shrink-0 rounded-xl px-3 text-[12px] font-extrabold ${
+              letter === "সব" ? "bg-[#087f62] text-white" : "border border-[#d2e2de] bg-white text-[#173b35]"
+            }`}
+          >
+            সব
+          </button>
+          {LETTERS.map((ch) => (
+            <button
+              key={ch}
+              type="button"
+              onClick={() => setLetter(ch)}
+              className={`h-8 min-w-8 shrink-0 rounded-xl px-2.5 text-[12px] font-extrabold ${
+                letter === ch ? "bg-[#087f62] text-white" : "border border-[#d2e2de] bg-white text-[#173b35]"
+              }`}
+            >
+              {ch}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-2 text-[13px] font-bold text-[#087f62]">
+          সকল গ্রাহক <span className="font-semibold text-[#83928f]">({filteredCustomers.length})</span>
+        </div>
+
+        <div className="mt-2 min-h-[180px] flex-1 overflow-y-auto pb-3">
+          {loading ? (
+            <div className="py-10 text-center text-xs font-bold text-[#7c8d89]">গ্রাহক তালিকা লোড হচ্ছে...</div>
+          ) : filteredCustomers.length === 0 ? (
+            <div className="py-10 text-center text-xs font-bold text-[#7c8d89]">কোন গ্রাহক পাওয়া যায়নি</div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
+              {filteredCustomers.map((c, idx) => {
+                const selected = c.id === selectedId;
+                return (
+                  <button
+                    type="button"
+                    key={c.id}
+                    onClick={() => setSelectedId(c.id)}
+                    className={`relative rounded-[18px] border-[1.5px] bg-white px-2 py-3 text-center ${
+                      selected
+                        ? "border-[#087f62] shadow-[0_0_0_2px_#dff3ed]"
+                        : "border-[#dbe7e3]"
+                    }`}
+                  >
+                    <span
+                      className={`absolute right-2 top-2 grid h-[22px] w-[22px] place-items-center rounded-full text-[11px] font-black ${
+                        selected
+                          ? "border border-[#087f62] bg-[#087f62] text-white"
+                          : "border border-[#b9cbc6] text-transparent"
                       }`}
                     >
-                      {isSel && (
-                        <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#087f55] text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
-                          ✓
-                        </span>
-                      )}
-                      <div className={`w-11 h-11 rounded-full grid place-items-center text-lg font-black ${colorCls} mb-1.5 shadow-xs`}>
-                        {c.name ? c.name[0] : "গ"}
-                      </div>
-                      <span className="text-xs font-black text-[#17342d] truncate w-full block">
-                        {c.name}
-                      </span>
-                      <span className="text-[10px] text-[#687a75] font-semibold block truncate w-full mt-0.5">
-                        {c.mobile}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
+                      ✓
+                    </span>
+                    <Avatar name={c.name || "গ্রাহক"} photoUrl={c.photoUrl} />
+                    <b className="block truncate px-1 text-[13px] font-black text-[#173b35]">{c.name}</b>
+                    <small className="mt-0.5 block text-[11px] text-[#718580]">{c.mobile}</small>
+                    <small className="mt-0.5 block text-[10px] font-bold text-[#83928f]">
+                      {customerCode(c.id, idx)}
+                    </small>
+                  </button>
+                );
+              })}
             </div>
           )}
-
-          {/* All Customers List matching the design */}
-          <div>
-            <div className="flex items-center justify-between pb-1.5 border-b border-[#e3ebe8]">
-              <h3 className="text-sm font-black text-[#087f55]">
-                সকল গ্রাহক <span className="text-xs text-[#687a75] font-normal">({filteredCustomers.length})</span>
-              </h3>
-            </div>
-
-            {loading ? (
-              <div className="py-8 text-center text-xs text-[#687a75] font-bold">গ্রাহক তালিকা লোড হচ্ছে...</div>
-            ) : filteredCustomers.length === 0 ? (
-              <div className="py-8 text-center text-xs text-[#687a75] font-bold">কোন গ্রাহক পাওয়া যায়নি</div>
-            ) : (
-              <div className="grid gap-2 mt-2.5">
-                {filteredCustomers.map((c) => {
-                  const isSel = c.id === selectedId;
-                  return (
-                    <div
-                      key={c.id}
-                      onClick={() => setSelectedId(c.id)}
-                      className={`border rounded-2xl p-3 sm:p-3.5 flex items-center gap-3 sm:gap-4 cursor-pointer transition ${
-                        isSel
-                          ? "border-2 border-[#087f55] bg-[#f4fbf8] shadow-xs"
-                          : "border-[#dfe9e5] bg-white hover:border-[#087f55]/40"
-                      }`}
-                    >
-                      <div className="w-11 h-11 rounded-2xl bg-[#eef9f4] text-[#087f55] grid place-items-center text-xl font-bold shrink-0">
-                        <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
-                      </div>
-
-                      <div className="flex-1 min-w-0">
-                        <strong className="block text-xs sm:text-sm font-black text-[#17342d] truncate">
-                          {c.name}
-                        </strong>
-                        <span className="block text-[11px] text-[#66746f] truncate font-mono mt-0.5">
-                          C-{c.id}
-                        </span>
-                        <span className="block text-xs text-[#087f55] font-black mt-0.5">
-                          {c.mobile}
-                        </span>
-                      </div>
-
-                      {/* Selection radio or indicator */}
-                      <div className="flex items-center gap-2">
-                        {isSel && (
-                          <div className="w-6 h-6 rounded-full bg-[#087f55] text-white flex items-center justify-center text-xs font-bold shadow-xs">
-                            ✓
-                          </div>
-                        )}
-                        <span className="text-xl text-[#087f55] font-bold">›</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
         </div>
 
-        {/* Bottom Confirm Button matching the design */}
-        <div className="pt-2 border-t border-[#eef3f1]">
+        <footer className="flex gap-2.5 border-t border-[#e0e9e6] pt-3">
           <button
+            type="button"
+            onClick={onClose}
+            className="h-12 flex-1 rounded-[17px] border border-[#dbe7e3] bg-white text-[14px] font-extrabold text-[#173b35]"
+          >
+            বাতিল
+          </button>
+          <button
+            type="button"
             onClick={handleConfirm}
             disabled={!selectedId}
-            className="w-full h-12 sm:h-14 rounded-2xl bg-[#087f55] hover:bg-[#066846] disabled:opacity-40 disabled:hover:bg-[#087f55] text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-md transition duration-150 active:scale-[0.99]"
+            className="h-12 flex-[1.4] rounded-[17px] bg-[#087f62] text-[14px] font-extrabold text-white disabled:bg-[#a8d6cb]"
           >
-            <span>✓</span>
-            <span>নির্বাচিত গ্রাহক ব্যবহার করুন</span>
+            ✓ নির্বাচন করুন
           </button>
-        </div>
-      </div>
+        </footer>
+      </section>
     </div>
   );
 }

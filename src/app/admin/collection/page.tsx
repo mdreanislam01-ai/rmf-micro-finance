@@ -515,46 +515,37 @@ export default function CollectionPage() {
             className="max-h-[92vh] w-full max-w-md space-y-4 overflow-y-auto rounded-t-[28px] border border-[#e4eee9] bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6"
           >
             <div className="flex items-center justify-between border-b border-[#edf3f0] pb-3">
-              <div className="flex items-center gap-2">
-                <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#eaf8f2] text-sm font-bold text-[#087f55]">🧾</div>
-                <h3 className="text-sm font-extrabold text-[#17352d]">নতুন কালেকশন এন্ট্রি</h3>
-              </div>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="grid h-8 w-8 place-items-center rounded-full bg-[#f6faf8] text-sm font-bold text-[#789089]"
+                className="grid h-10 w-10 place-items-center rounded-2xl border border-[#dfe9e6] text-lg font-black text-[#087f62]"
+                aria-label="পেছনে"
               >
-                ✕
+                ←
+              </button>
+              <h3 className="text-[16px] font-black text-[#17352d]">নতুন কালেকশন এন্ট্রি</h3>
+              <button
+                type="button"
+                onClick={() => setShowModal(false)}
+                className="grid h-10 w-10 place-items-center rounded-2xl border border-[#dfe9e6] text-xl font-bold text-[#087f62]"
+              >
+                ×
               </button>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#17352d]">গ্রাহক নির্বাচন</label>
-              {selectedCustomer ? (
-                <div className="flex items-center justify-between rounded-2xl border border-[#bce8d2] bg-[#eaf8f2] p-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#087f55] text-sm font-bold text-white">
-                      {(selectedCustomer.name || "গ")[0]}
-                    </div>
-                    <div>
-                      <strong className="block text-xs font-black text-[#17352d]">{selectedCustomer.name}</strong>
-                      <small className="text-[10px] font-semibold text-[#087f55]">{selectedCustomer.mobile}</small>
-                    </div>
-                  </div>
-                  <button type="button" onClick={() => setShowPicker(true)} className="text-xs font-bold text-[#087f55] underline">
-                    পরিবর্তন
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setShowPicker(true)}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#087f55]/40 bg-[#f6faf8] px-4 py-3 text-xs font-bold text-[#087f55]"
-                >
-                  <span>👥</span>
-                  <span>গ্রাহক নির্বাচন করুন</span>
-                </button>
-              )}
+              <label className="mb-1.5 block text-[13px] font-bold text-[#17352d]">গ্রাহক নির্বাচন</label>
+              <button
+                type="button"
+                onClick={() => setShowPicker(true)}
+                className="flex h-[52px] w-full items-center gap-3 rounded-[18px] border-[1.5px] border-[#cfdfda] bg-white px-3.5 text-left"
+              >
+                <span className="text-lg text-[#087f62]">👥</span>
+                <strong className="min-w-0 flex-1 truncate text-[14px] font-semibold text-[#173b35]">
+                  {selectedCustomer ? `${selectedCustomer.name} · ${selectedCustomer.mobile}` : "গ্রাহক নির্বাচন করুন"}
+                </strong>
+                <span className="text-2xl leading-none text-[#87a39c]">›</span>
+              </button>
             </div>
 
             <div>
