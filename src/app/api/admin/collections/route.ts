@@ -78,13 +78,15 @@ export const POST = apiHandler(async (req: Request) => {
     savingTransactionId = tx.id;
   }
 
+  const staffRow = await prisma.staff.findUnique({ where: { id: staff.uid } }).catch(() => null);
+
   const collection = await prisma.collection.create({
     data: {
       customerId,
       loanAmount: loan,
       savingAmount: sav,
       method,
-      staffId: staff.uid,
+      staffId: staffRow?.id || null,
       loanPaymentId,
       savingTransactionId,
       note: note || null,

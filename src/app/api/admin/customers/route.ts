@@ -53,6 +53,16 @@ export const GET = apiHandler(async (req: Request) => {
       activeLoans: activeLoans.length,
       totalDue,
       credit: creditScore(c.loans),
+      loans: c.loans.map((l) => {
+        const paid = l.payments.reduce((s, p) => s + p.amount, 0);
+        return {
+          id: l.id,
+          principal: l.principal,
+          totalPayable: l.totalReceivable,
+          paid,
+          status: l.status,
+        };
+      }),
     };
   });
 
@@ -63,7 +73,7 @@ export const GET = apiHandler(async (req: Request) => {
 export const POST = apiHandler(async (req: Request) => {
   await requireAdmin();
   const body = await req.json();
-  const { name, mobile, pin, address, nid, guardian, officerId, photoUrl, area, lat, lng } = body;
+  const { name, mobile, pin, address, nid, guardian, fatherName, officerId, photoUrl, area, lat, lng } = body;
 
   if (!name || !mobile || !pin) throw new ApiError(400, "নাম, মোবাইল নম্বর ও পিন আবশ্যক");
   if (!/^[0-9]{4,6}$/.test(String(pin))) throw new ApiError(400, "পিন ৪–৬ সংখ্যার হতে হবে");
@@ -80,7 +90,7 @@ export const POST = apiHandler(async (req: Request) => {
       pinHash: await hashPassword(String(pin)),
       address: address || null,
       nid: nid || null,
-      guardian: guardian || null,
+      guardian: guardian || fatherName || null,
       photoUrl: photoUrl || null,
       officerId: officerId || null,
       area: area || null,

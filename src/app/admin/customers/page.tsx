@@ -34,8 +34,12 @@ export default function CustomersPage() {
 
   const load = () => {
     fetch("/api/admin/customers")
-      .then((r) => r.json())
-      .then((d) => setCustomers(d.customers || []));
+      .then(async (r) => {
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || "গ্রাহক তালিকা লোড হয়নি");
+        setCustomers(d.customers || []);
+      })
+      .catch((e) => setErr(e.message || "গ্রাহক তালিকা লোড হয়নি"));
   };
   useEffect(load, []);
 
