@@ -100,7 +100,7 @@ git push -u origin main
 |---|---|
 | `APP_URL` | আপনার ডিপ্লয় করা URL, যেমন `https://rmf-micro-finance.vercel.app` |
 | `JWT_SECRET` | একটি লম্বা র‍্যান্ডম স্ট্রিং |
-| `ADMIN_EMAIL` | `mdreanislam6@gmail.com` |
+| `ADMIN_EMAIL` | `mdreanislam01@gmail.com` |
 | `ADMIN_PASSWORD` | আপনার এডমিন পাসওয়ার্ড |
 | `SPV_API_KEY` | `SPV-ZPWYKJWX-5GXCR3B5` |
 | `SPV_MERCHANT_ID` | `SPV-KKCQO1RV` |
