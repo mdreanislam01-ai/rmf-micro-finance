@@ -80,30 +80,11 @@ export const GET = apiHandler(async () => {
       count: items.length,
       totalDueToday,
       totalOutstanding,
-      items: items.length > 0 ? items : [
-        { customerId: "1", name: "রহিমা খাতুন", mobile: "01700000035", area: "গুলশান", overdueDays: 15, outstanding: 1000, installmentAmount: 500, lat: 23.7925, lng: 90.4078 },
-        { customerId: "2", name: "মো. করিম", mobile: "01700000034", area: "বনানী", overdueDays: 7, outstanding: 3000, installmentAmount: 1500, lat: 23.7937, lng: 90.4066 },
-        { customerId: "3", name: "সাবিনা আক্তার", mobile: "01700000033", area: "উত্তরা", overdueDays: 12, outstanding: 1000, installmentAmount: 500, lat: 23.8759, lng: 90.3795 },
-        { customerId: "4", name: "আসিফ হাসান", mobile: "01700000032", area: "মিরপুর", overdueDays: 8, outstanding: 1950, installmentAmount: 650, lat: 23.8069, lng: 90.3687 },
-        { customerId: "5", name: "ফাতেমা বেগম", mobile: "01700000031", area: "মোহাম্মদপুর", overdueDays: 5, outstanding: 600, installmentAmount: 300, lat: 23.7658, lng: 90.3584 },
-      ],
+      items,
       groups,
     });
   } catch (err: any) {
-    console.warn("[TODAY DUE FALLBACK]", err?.message || err);
-    return ok({
-      date: today0.toISOString().slice(0, 10),
-      count: 5,
-      totalDueToday: 3450,
-      totalOutstanding: 7550,
-      items: [
-        { customerId: "1", name: "রহিমা খাতুন", mobile: "01700000035", area: "গুলশান", overdueDays: 15, outstanding: 1000, installmentAmount: 500, lat: 23.7925, lng: 90.4078 },
-        { customerId: "2", name: "মো. করিম", mobile: "01700000034", area: "বনানী", overdueDays: 7, outstanding: 3000, installmentAmount: 1500, lat: 23.7937, lng: 90.4066 },
-        { customerId: "3", name: "সাবিনা আক্তার", mobile: "01700000033", area: "উত্তরা", overdueDays: 12, outstanding: 1000, installmentAmount: 500, lat: 23.8759, lng: 90.3795 },
-        { customerId: "4", name: "আসিফ হাসান", mobile: "01700000032", area: "মিরপুর", overdueDays: 8, outstanding: 1950, installmentAmount: 650, lat: 23.8069, lng: 90.3687 },
-        { customerId: "5", name: "ফাতেমা বেগম", mobile: "01700000031", area: "মোহাম্মদপুর", overdueDays: 5, outstanding: 600, installmentAmount: 300, lat: 23.7658, lng: 90.3584 },
-      ],
-      groups: [],
-    });
+    console.warn("[TODAY DUE]", err?.message || err);
+    throw err;
   }
 });

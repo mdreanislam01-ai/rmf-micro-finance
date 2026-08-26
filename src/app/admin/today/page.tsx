@@ -273,7 +273,7 @@ export default function TodayDuePage() {
 
           <div className="text-right">
             <small className="block text-[11px] font-medium opacity-85">মোট বকেয়া</small>
-            <b className="mt-0.5 block text-[31px] font-black leading-none">{t(totalDueAmount || 7550)}</b>
+            <b className="mt-0.5 block text-[31px] font-black leading-none">{t(totalDueAmount)}</b>
           </div>
         </div>
       </div>
@@ -311,58 +311,59 @@ export default function TodayDuePage() {
 
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <strong className="block text-[17px] font-extrabold leading-tight text-[#17362e]">
-                            {client.name}
-                          </strong>
-                          <span className="rounded-lg bg-[#ffe8e8] px-2 py-0.5 text-[10px] font-bold text-[#df4343]">
-                            {overdueText}
-                          </span>
-                        </div>
-                        <span className="mt-1 block text-[12px] text-[#879690]">{client.mobile}</span>
-                      </div>
-
-                      <div className="shrink-0 text-right">
-                        <strong className="block whitespace-nowrap text-[28px] font-black leading-none text-[#e43b3b] sm:text-[26px]">
-                          {t(client.outstanding || client.due || client.installmentAmount || 1000)}
+                        <strong className="block text-[20px] font-black leading-tight text-[#173c34]">
+                          {client.name}
                         </strong>
+                        <span className="mt-0.5 block text-[12px] text-[#8c9794]">{client.mobile}</span>
+                        <span className="mt-1.5 inline-block rounded-xl bg-[#fde6e6] px-2.5 py-1 text-[11px] font-bold text-[#d74b4b]">
+                          {overdueText}
+                        </span>
                       </div>
+                      <strong className="shrink-0 whitespace-nowrap text-[25px] font-black leading-none text-[#df3d3d]">
+                        {t(client.outstanding || client.due || client.installmentAmount || 0)}
+                      </strong>
                     </div>
 
-                    <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[#e5eeeb] pt-3 text-[11px] text-[#4e6861]">
-                      <span className="flex min-w-0 items-center gap-1.5 truncate">
+                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#e7eeeb] pt-2.5 text-[12px] text-[#687672]">
+                      <span className="flex min-w-0 items-center gap-1 truncate">
                         <MapOutlineIcon />
                         <span className="truncate">{area}</span>
                       </span>
-                      <span className="flex min-w-0 items-center gap-1.5 truncate">
+                      <span className="flex min-w-0 items-center gap-1 truncate">
                         <CarIcon />
                         <span className="truncate">{dist}</span>
                       </span>
-                      <span className="flex min-w-0 items-center justify-end gap-1.5 truncate text-right sm:justify-start sm:text-left">
+                      <span className="flex min-w-0 items-center gap-1 truncate">
                         <ClockIcon />
                         <span className="truncate">{dur}</span>
                       </span>
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between gap-2">
+                    <div className="mt-3 grid grid-cols-3 gap-2">
                       <button
                         onClick={() => openMap(client)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#d5e4df] bg-white px-4 py-2 text-[11px] font-extrabold text-[#07875f] shadow-xs transition hover:bg-[#f5faf8]"
+                        className="inline-flex h-[43px] items-center justify-center gap-1 rounded-[21px] border border-[#d3e3de] bg-white text-[12px] font-black text-[#078966] transition hover:bg-[#f5faf8]"
                       >
                         <MapOutlineIcon className="h-3.5 w-3.5" />
                         <span>ম্যাপ</span>
                       </button>
-
+                      <a
+                        href={`tel:${client.mobile}`}
+                        className="inline-flex h-[43px] items-center justify-center gap-1 rounded-[21px] border border-[#078966] bg-white text-[12px] font-black text-[#078966] transition hover:bg-[#f5faf8]"
+                      >
+                        <span>☎</span>
+                        <span>কল</span>
+                      </a>
                       <button
                         onClick={() => openSms(client)}
-                        className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-[11px] font-extrabold shadow-xs transition ${
+                        className={`inline-flex h-[43px] items-center justify-center gap-1 rounded-[21px] text-[12px] font-black transition ${
                           isSent
-                            ? "border border-[#bce8d2] bg-[#eaf8f2] text-[#07875f]"
-                            : "bg-[#07875f] text-white hover:bg-[#056844]"
+                            ? "border border-[#bce8d2] bg-[#eaf8f2] text-[#078966]"
+                            : "border border-[#078966] bg-[#078966] text-white hover:bg-[#056844]"
                         }`}
                       >
                         <SmsIcon className="h-3.5 w-3.5" />
-                        <span>{isSent ? "পাঠানো হয়েছে" : "SMS"}</span>
+                        <span>{isSent ? "পাঠানো" : "SMS"}</span>
                       </button>
                     </div>
                   </div>
