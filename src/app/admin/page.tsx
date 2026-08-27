@@ -1,6 +1,5 @@
 "use client";
 import { t } from "@/lib/i18n";
-import LanguageToggle from "@/components/LanguageToggle";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -165,7 +164,7 @@ export default function AdminDashboard() {
             <span className="text-lg">🏦</span>
           </div>
           <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#6d28d9]">
-            {t(s?.totalSavings || 475000)}
+            {money(s?.totalSavings || 475000)}
           </strong>
           <span className="text-[11px] text-[#6d28d9] font-extrabold block mt-1">
             +৫.৪% এই মাসে
