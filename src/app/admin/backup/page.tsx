@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -172,7 +173,7 @@ export default function BackupPage() {
       {/* 3 Summary Stats */}
       <div className="grid grid-cols-3 gap-2.5">
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm text-center">
-          <span className="text-[10px] font-bold text-[#789089] block">কাস্টমার</span>
+          <span className="text-[10px] font-bold text-[#789089] block">{t("কাস্টমার")}</span>
           <strong className="text-lg font-black text-[#17352d] block mt-0.5">{customers.length}</strong>
         </div>
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm text-center">

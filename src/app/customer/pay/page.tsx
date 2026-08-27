@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -114,7 +115,7 @@ export default function CustomerPayPage() {
             ←
           </button>
           <div>
-            <h1 className="text-xl font-black text-[#17352d]">পেমেন্ট</h1>
+            <h1 className="text-xl font-black text-[#17352d]">{t("পেমেন্ট")}</h1>
             <p className="text-xs text-[#789089]">
               {step === 1 ? "অনলাইনে পেমেন্ট করুন" : "নাম্বার নির্বাচন ও পরিমাণ দিন"}
             </p>
@@ -573,7 +574,7 @@ export default function CustomerPayPage() {
                 type="text"
                 value={trxId}
                 onChange={(e) => setTrxId(e.target.value)}
-                placeholder="যেমন: 9J47K2L8"
+                placeholder={t("যেমন: 9J47K2L8")}
                 className="input text-xs font-mono uppercase"
               />
             </div>

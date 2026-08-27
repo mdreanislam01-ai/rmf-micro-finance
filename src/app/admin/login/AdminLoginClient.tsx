@@ -1,4 +1,6 @@
 "use client";
+import { t } from "@/lib/i18n";
+import LanguageToggle from "@/components/LanguageToggle";
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -246,9 +248,9 @@ export default function AdminLoginClient({
   };
 
   const getRoleTitle = () => {
-    if (requestedRole === "field") return "কালেকশন অফিসার লগইন";
-    if (requestedRole === "manager") return "ম্যানেজার লগইন";
-    return "অ্যাডমিন লগইন";
+    if (requestedRole === "field") return t("কালেকশন অফিসার লগইন");
+    if (requestedRole === "manager") return t("ম্যানেজার লগইন");
+    return t("অ্যাডমিন লগইন");
   };
 
   return (
@@ -267,7 +269,7 @@ export default function AdminLoginClient({
           </svg>
         </Link>
         <span className="font-extrabold text-lg text-[#103c32]">{getRoleTitle()}</span>
-        <div className="w-10" />
+        <LanguageToggle compact />
       </header>
 
       {/* Main Card */}
@@ -307,7 +309,7 @@ export default function AdminLoginClient({
         {view === "login" && (
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-[#173b34] mb-1.5">ইমেইল অথবা মোবাইল নম্বর</label>
+              <label className="block text-xs font-bold text-[#173b34] mb-1.5">{t("ইমেইল অথবা মোবাইল নম্বর")}</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#70827d]">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -319,7 +321,7 @@ export default function AdminLoginClient({
                   type="text"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="admin@gmail.com অথবা 01XXXXXXXXX"
+                  placeholder={t("admin@gmail.com অথবা 01XXXXXXXXX")}
                   required
                   autoComplete="username"
                 />
@@ -327,7 +329,7 @@ export default function AdminLoginClient({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#173b34] mb-1.5">পাসওয়ার্ড</label>
+              <label className="block text-xs font-bold text-[#173b34] mb-1.5">{t("পাসওয়ার্ড")}</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#70827d]">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -339,7 +341,7 @@ export default function AdminLoginClient({
                   type={showPass ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="আপনার পাসওয়ার্ড লিখুন"
+                  placeholder={t("আপনার পাসওয়ার্ড লিখুন")}
                   required
                   autoComplete="current-password"
                 />
@@ -358,7 +360,7 @@ export default function AdminLoginClient({
               disabled={loading}
               className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-base shadow-[0_4px_16px_rgba(8,127,91,.25)] transition duration-150 disabled:opacity-50"
             >
-              {loading ? "লগইন হচ্ছে..." : "লগইন করুন"}
+              {loading ? t("লগইন হচ্ছে...") : t("লগইন করুন")}
             </button>
 
             {/* Sub-actions */}
@@ -371,7 +373,7 @@ export default function AdminLoginClient({
                 }}
                 className="text-xs font-bold text-[#087f5b] hover:underline"
               >
-                নতুন অফিসার? রেজিস্ট্রেশনের জন্য আবেদন করুন →
+                {t("নতুন অফিসার? রেজিস্ট্রেশনের জন্য আবেদন করুন →")}
               </button>
             </div>
           </form>
@@ -384,26 +386,26 @@ export default function AdminLoginClient({
           <div className="space-y-4">
             <div className="text-center pb-1">
               <h3 className="text-sm font-extrabold text-[#103c32]">
-                {otpSent ? "OTP যাচাই করুন" : "নতুন কালেকশন অফিসার রেজিস্ট্রেশন"}
+                {otpSent ? t("OTP যাচাই করুন") : t("নতুন কালেকশন অফিসার রেজিস্ট্রেশন")}
               </h3>
             </div>
 
             {!otpSent ? (
               <form onSubmit={handleSendRegisterOTP} className="space-y-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#173b34] mb-1">পূর্ণ নাম *</label>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">{t("পূর্ণ নাম *")}</label>
                   <input
                     className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
-                    placeholder="আপনার নাম"
+                    placeholder={t("আপনার নাম")}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#173b34] mb-1">মোবাইল নম্বর *</label>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">{t("মোবাইল নম্বর *")}</label>
                   <input
                     className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
                     type="tel"
@@ -415,7 +417,7 @@ export default function AdminLoginClient({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#173b34] mb-1">ইমেইল (ঐচ্ছিক)</label>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">{t("ইমেইল (ঐচ্ছিক)")}</label>
                   <input
                     className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
                     type="email"
@@ -427,7 +429,7 @@ export default function AdminLoginClient({
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-xs font-bold text-[#173b34] mb-1">পাসওয়ার্ড *</label>
+                    <label className="block text-xs font-bold text-[#173b34] mb-1">{t("পাসওয়ার্ড *")}</label>
                     <input
                       className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
                       type="password"
@@ -438,7 +440,7 @@ export default function AdminLoginClient({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#173b34] mb-1">পাসওয়ার্ড নিশ্চিত *</label>
+                    <label className="block text-xs font-bold text-[#173b34] mb-1">{t("পাসওয়ার্ড নিশ্চিত *")}</label>
                     <input
                       className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
                       type="password"
@@ -455,7 +457,7 @@ export default function AdminLoginClient({
                   disabled={loading}
                   className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-md transition mt-2"
                 >
-                  {loading ? "SMS পাঠানো হচ্ছে..." : "📱 SMS OTP পাঠিয়ে আবেদন করুন"}
+                  {loading ? t("SMS পাঠানো হচ্ছে...") : t("📱 SMS OTP পাঠিয়ে আবেদন করুন")}
                 </button>
               </form>
             ) : (
@@ -467,7 +469,7 @@ export default function AdminLoginClient({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#173b34] mb-1.5">৬ সংখ্যার OTP কোড</label>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1.5">{t("৬ সংখ্যার OTP কোড")}</label>
                   <input
                     className="w-full rounded-xl border border-[#cfe0da] bg-white py-3 text-center text-2xl tracking-[0.3em] font-extrabold outline-none focus:border-[#087f5b]"
                     type="number"
@@ -484,7 +486,7 @@ export default function AdminLoginClient({
                   disabled={loading}
                   className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-md transition"
                 >
-                  {loading ? "যাচাই হচ্ছে..." : "✓ আবেদন নিশ্চিত করুন"}
+                  {loading ? t("যাচাই হচ্ছে...") : t("✓ আবেদন নিশ্চিত করুন")}
                 </button>
 
                 <button
@@ -495,7 +497,7 @@ export default function AdminLoginClient({
                   }}
                   className="w-full text-center text-xs text-[#70827d] hover:text-[#087f5b]"
                 >
-                  ← সংশোধন বা পুনরায় কোড পাঠান
+                  {t("← সংশোধন বা পুনরায় কোড পাঠান")}
                 </button>
               </form>
             )}
@@ -523,7 +525,7 @@ export default function AdminLoginClient({
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
           </svg>
-          <span>নিরাপদ, বিশ্বাসযোগ্য, আপনার পাশে</span>
+          <span>{t("নিরাপদ, বিশ্বাসযোগ্য, আপনার পাশে")}</span>
         </div>
       </div>
     </main>

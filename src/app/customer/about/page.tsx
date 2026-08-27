@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -23,7 +24,7 @@ export default function AboutPage() {
         >
           ←
         </Link>
-        <h1 className="text-xl font-black text-[#103c32]">আমাদের সম্পর্কে</h1>
+        <h1 className="text-xl font-black text-[#103c32]">{t("আমাদের সম্পর্কে")}</h1>
       </div>
 
       <div className="rounded-[22px] bg-gradient-to-r from-[#087f5b] to-[#0b9b68] text-white p-6 text-center shadow-md">

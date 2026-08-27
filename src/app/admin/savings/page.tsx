@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import CustomerPickerModal from "@/components/CustomerPickerModal";
@@ -66,7 +67,7 @@ export default function SavingsPage() {
             ←
           </Link>
           <div>
-            <h1 className="text-xl font-black text-[#17352d]">সঞ্চয়</h1>
+            <h1 className="text-xl font-black text-[#17352d]">{t("সঞ্চয়")}</h1>
             <p className="text-xs text-[#789089]">সঞ্চয় হিসাব ও লেনদেন খতিয়ান</p>
           </div>
         </div>
@@ -94,7 +95,7 @@ export default function SavingsPage() {
       {/* 4 Summary Cards matching Screen 8 */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">মোট সঞ্চয়</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("মোট সঞ্চয়")}</span>
           <strong className="text-lg font-black text-[#17352d] block mt-1">
             {t(totalSavings)}
           </strong>
@@ -131,7 +132,7 @@ export default function SavingsPage() {
             className="text-xs font-bold text-[#087f55] hover:underline flex items-center gap-1"
           >
             <span>👥</span>
-            <span>গ্রাহক নির্বাচন করুন</span>
+            <span>{t("গ্রাহক নির্বাচন করুন")}</span>
           </button>
         </div>
 
@@ -258,7 +259,7 @@ export default function SavingsPage() {
                 required
                 value={form.amount}
                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                placeholder="যেমন: ৫০০"
+                placeholder={t("যেমন: ৫০০")}
                 className="input font-bold text-base text-[#087f55]"
               />
             </div>
@@ -269,7 +270,7 @@ export default function SavingsPage() {
                 type="text"
                 value={form.note}
                 onChange={(e) => setForm({ ...form, note: e.target.value })}
-                placeholder="মন্তব্য লিখুন..."
+                placeholder={t("মন্তব্য লিখুন...")}
                 className="input"
               />
             </div>

@@ -4,6 +4,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { waLink } from "@/lib/contact";
 import NavProgress from "./NavProgress";
+import LanguageToggle from "./LanguageToggle";
+import { t } from "@/lib/i18n";
 
 const TABS = [
   { href: "/customer", label: "হোম", icon: "🏠" },
@@ -63,15 +65,16 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
           <Link
             href="/customer/tickets"
             className="w-9 h-9 rounded-xl hover:bg-white/10 flex items-center justify-center text-base"
-            title="নোটিফিকেশন ও মেসেজ"
+            title={t("নোটিফিকেশন ও মেসেজ")}
           >
             🔔
           </Link>
+          <LanguageToggle compact />
           <button
             onClick={logout}
             className="text-xs font-bold bg-white/15 hover:bg-red-600 rounded-xl px-3 py-1.5 transition text-white"
           >
-            লগআউট
+            {t("লগআউট")}
           </button>
         </div>
       </header>
@@ -89,7 +92,7 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
                   </div>
                   <div>
                     <strong className="block text-sm font-bold text-[#103c32]">RMF Micro Finance</strong>
-                    <small className="text-[11px] text-[#70827d]">কাস্টমার মেনু</small>
+                    <small className="text-[11px] text-[#70827d]">{t("কাস্টমার মেনু")}</small>
                   </div>
                 </div>
                 <button
@@ -107,7 +110,7 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
                   className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-[#173b34] hover:bg-[#e9f8f1] hover:text-[#087f5b] transition"
                 >
                   <span>🏠</span>
-                  <span>হোম ড্যাশবোর্ড</span>
+                  <span>{t("হোম ড্যাশবোর্ড")}</span>
                 </Link>
                 <Link
                   href="/customer?tab=loan"
@@ -115,7 +118,7 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
                   className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-[#173b34] hover:bg-[#e9f8f1] hover:text-[#087f5b] transition"
                 >
                   <span>📄</span>
-                  <span>ঋণ তথ্য</span>
+                  <span>{t("ঋণ তথ্য")}</span>
                 </Link>
                 <Link
                   href="/customer?tab=savings"
@@ -123,7 +126,7 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
                   className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-[#173b34] hover:bg-[#e9f8f1] hover:text-[#087f5b] transition"
                 >
                   <span>🏦</span>
-                  <span>সঞ্চয় হিসাব</span>
+                  <span>{t("সঞ্চয় হিসাব")}</span>
                 </Link>
                 <Link
                   href="/customer?tab=passbook"
@@ -131,7 +134,7 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
                   className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-[#173b34] hover:bg-[#e9f8f1] hover:text-[#087f5b] transition"
                 >
                   <span>📖</span>
-                  <span>পাসবুক ও স্টেটমেন্ট</span>
+                  <span>{t("পাসবুক ও স্টেটমেন্ট")}</span>
                 </Link>
                 <Link
                   href="/customer/pay"
@@ -139,7 +142,7 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
                   className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-[#173b34] hover:bg-[#e9f8f1] hover:text-[#087f5b] transition"
                 >
                   <span>💳</span>
-                  <span>অনলাইন পেমেন্ট</span>
+                  <span>{t("অনলাইন পেমেন্ট")}</span>
                 </Link>
                 <Link
                   href="/customer/tickets"
@@ -147,7 +150,7 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
                   className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-[#173b34] hover:bg-[#e9f8f1] hover:text-[#087f5b] transition"
                 >
                   <span>💬</span>
-                  <span>সাপোর্ট ও মেসেজ</span>
+                  <span>{t("সাপোর্ট ও মেসেজ")}</span>
                 </Link>
                 <Link
                   href="/customer/about"
@@ -155,7 +158,7 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
                   className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-[#173b34] hover:bg-[#e9f8f1] hover:text-[#087f5b] transition"
                 >
                   <span>ℹ️</span>
-                  <span>আমাদের সম্পর্কে</span>
+                  <span>{t("আমাদের সম্পর্কে")}</span>
                 </Link>
               </div>
             </div>
@@ -166,7 +169,7 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
                 className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#fff0f0] text-[#b82e2e] py-2.5 text-xs font-bold hover:bg-[#fee2e2] transition"
               >
                 <span>🚪</span>
-                <span>লগআউট করুন</span>
+                <span>{t("লগআউট করুন")}</span>
               </button>
             </div>
           </div>
@@ -202,7 +205,7 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
       {/* WhatsApp Quick Chat Button */}
       {wa && (
         <a
-          href={waLink(wa, "আসসালামু আলাইকুম, RMF Micro Finance হেল্পলাইনে যোগাযোগ করতে চাই।")}
+          href={waLink(wa, t("আসসালামু আলাইকুম, RMF Micro Finance হেল্পলাইনে যোগাযোগ করতে চাই।"))}
           target="_blank"
           rel="noreferrer"
           aria-label="WhatsApp Support"

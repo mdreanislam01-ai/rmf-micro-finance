@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -23,7 +24,7 @@ export default function DueReport() {
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         <div className="card">
-          <div className="text-xs font-bold text-slate-500">মোট বকেয়া</div>
+          <div className="text-xs font-bold text-slate-500">{t("মোট বকেয়া")}</div>
           <div className="text-2xl font-extrabold text-red-600 mt-1">{t(total)}</div>
         </div>
         <div className="card">
@@ -41,12 +42,12 @@ export default function DueReport() {
           <table className="w-full">
             <thead className="bg-slate-50">
               <tr>
-                <th className="th">কাস্টমার</th>
-                <th className="th">মোবাইল</th>
+                <th className="th">{t("কাস্টমার")}</th>
+                <th className="th">{t("মোবাইল")}</th>
                 <th className="th">মূল লোন</th>
                 <th className="th">মোট প্রাপ্য</th>
-                <th className="th">পরিশোধিত</th>
-                <th className="th">বকেয়া</th>
+                <th className="th">{t("পরিশোধিত")}</th>
+                <th className="th">{t("বকেয়া")}</th>
                 <th className="th">বাকি কিস্তি</th>
                 <th className="th">অ্যাকশন</th>
               </tr>

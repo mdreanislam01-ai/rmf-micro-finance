@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -255,7 +256,7 @@ export default function TodayDuePage() {
         <button
           onClick={loadData}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#e5eeeb] bg-white text-lg font-black text-[#07875f] shadow-xs transition hover:bg-[#f5faf8]"
-          title="রিফ্রেশ"
+          title={t("রিফ্রেশ")}
         >
           ⟳
         </button>
@@ -265,14 +266,14 @@ export default function TodayDuePage() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,.18),transparent_32%),radial-gradient(circle_at_bottom_left,rgba(255,255,255,.12),transparent_28%)]" />
         <div className="relative flex items-center justify-between gap-2">
           <div>
-            <small className="block text-[11px] font-medium opacity-85">মোট বকেয়া গ্রাহক</small>
+            <small className="block text-[11px] font-medium opacity-85">{t("মোট বকেয়া গ্রাহক")}</small>
             <b className="mt-0.5 block text-[31px] font-black leading-none">{totalOverdueCount} জন</b>
           </div>
 
           <SummaryRoute />
 
           <div className="text-right">
-            <small className="block text-[11px] font-medium opacity-85">মোট বকেয়া</small>
+            <small className="block text-[11px] font-medium opacity-85">{t("মোট বকেয়া")}</small>
             <b className="mt-0.5 block text-[31px] font-black leading-none">{t(totalDueAmount)}</b>
           </div>
         </div>
@@ -283,7 +284,7 @@ export default function TodayDuePage() {
           <span className="text-sm font-extrabold text-[#17362e]">বকেয়া গ্রাহক ও রুট লিস্ট ({totalOverdueCount})</span>
           <span className="flex items-center gap-1 text-[11px] font-bold text-[#07875f]">
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-[#07875f]" />
-            <span>SMS Gateway সক্রিয়</span>
+            <span>{t("SMS Gateway সক্রিয়")}</span>
           </span>
         </div>
 
@@ -292,6 +293,12 @@ export default function TodayDuePage() {
 
           {loading && !data
             ? Array.from({ length: 3 }).map((_, idx) => <CustomerCardSkeleton key={idx} idx={idx} />)
+            : dueList.length === 0
+            ? (
+              <div className="relative rounded-[24px] border border-[#e2ece8] bg-white p-8 text-center text-sm font-bold text-[#899693]">
+                আজ কোনো বকেয়া গ্রাহক নেই
+              </div>
+            )
             : dueList.map((client, idx) => {
                 const numStr = String(idx + 1).padStart(2, "0");
                 const isSent = sentMap[client.customerId || client.name];
@@ -345,14 +352,14 @@ export default function TodayDuePage() {
                         className="inline-flex h-[43px] items-center justify-center gap-1 rounded-[21px] border border-[#d3e3de] bg-white text-[12px] font-black text-[#078966] transition hover:bg-[#f5faf8]"
                       >
                         <MapOutlineIcon className="h-3.5 w-3.5" />
-                        <span>ম্যাপ</span>
+                        <span>{t("ম্যাপ")}</span>
                       </button>
                       <a
                         href={`tel:${client.mobile}`}
                         className="inline-flex h-[43px] items-center justify-center gap-1 rounded-[21px] border border-[#078966] bg-white text-[12px] font-black text-[#078966] transition hover:bg-[#f5faf8]"
                       >
                         <span>☎</span>
-                        <span>কল</span>
+                        <span>{t("কল")}</span>
                       </a>
                       <button
                         onClick={() => openSms(client)}
@@ -384,8 +391,8 @@ export default function TodayDuePage() {
                   📩
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-[#17362e]">বকেয়া SMS পাঠান</h3>
-                  <p className="text-[10px] text-[#789089]">সরাসরি গ্রাহকের নম্বরে রিমাইন্ডার</p>
+                  <h3 className="text-sm font-black text-[#17362e]">{t("বকেয়া SMS পাঠান")}</h3>
+                  <p className="text-[10px] text-[#789089]">{t("সরাসরি গ্রাহকের নম্বরে রিমাইন্ডার")}</p>
                 </div>
               </div>
               <button
@@ -399,15 +406,15 @@ export default function TodayDuePage() {
 
             <div className="space-y-1.5 rounded-2xl border border-[#e4eee9] bg-[#f6faf8] p-3.5 text-xs">
               <div className="flex justify-between gap-2">
-                <span className="text-[#789089]">গ্রাহকের নাম:</span>
+                <span className="text-[#789089]">{t("গ্রাহকের নাম:")}</span>
                 <strong className="text-right text-[#17362e]">{selectedClient.name}</strong>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#789089]">মোবাইল নম্বর:</span>
+                <span className="text-[#789089]">{t("মোবাইল নম্বর:")}</span>
                 <strong className="text-right text-[#07875f]">{selectedClient.mobile}</strong>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#789089]">মোট বকেয়া:</span>
+                <span className="text-[#789089]">{t("মোট বকেয়া:")}</span>
                 <strong className="text-right text-sm text-[#e43b3b]">
                   {t(selectedClient.outstanding || selectedClient.due || selectedClient.installmentAmount || 1000)}
                 </strong>
@@ -415,7 +422,7 @@ export default function TodayDuePage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#17362e]">মেসেজের টেক্সট</label>
+              <label className="mb-1 block text-xs font-bold text-[#17362e]">{t("মেসেজের টেক্সট")}</label>
               <textarea
                 rows={4}
                 value={customMsg}

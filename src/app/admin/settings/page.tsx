@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -114,7 +115,7 @@ export default function SettingsPage() {
             ←
           </Link>
           <div>
-            <h1 className="text-xl font-black text-[#17352d]">সেটিংস</h1>
+            <h1 className="text-xl font-black text-[#17352d]">{t("সেটিংস")}</h1>
             <p className="text-xs text-[#789089]">সিস্টেম কনফিগারেশন ও প্রোফাইল</p>
           </div>
         </div>
@@ -268,7 +269,7 @@ export default function SettingsPage() {
           <div className="flex items-center gap-3">
             <span className="text-xl">🚪</span>
             <div>
-              <strong className="block text-xs font-extrabold">লগআউট</strong>
+              <strong className="block text-xs font-extrabold">{t("লগআউট")}</strong>
               <small className="text-[10px] text-[#913b3b]">বর্তমান সেশন বন্ধ করুন</small>
             </div>
           </div>

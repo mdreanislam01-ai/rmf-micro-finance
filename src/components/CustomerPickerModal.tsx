@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import React, { useEffect, useMemo, useState } from "react";
 
 export interface CustomerPickerItem {
@@ -170,14 +171,14 @@ export default function CustomerPickerModal({
             👥
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="m-0 text-[18px] font-black text-[#173b35] sm:text-[22px]">গ্রাহক নির্বাচন করুন</h2>
+            <h2 className="m-0 text-[18px] font-black text-[#173b35] sm:text-[22px]">{t("গ্রাহক নির্বাচন করুন")}</h2>
             <p className="m-0 text-[12px] text-[#7c8d89]">নিচের তালিকা থেকে গ্রাহক নির্বাচন করুন</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="grid h-11 w-11 place-items-center rounded-2xl border border-[#dfe9e6] bg-white text-xl font-bold text-[#087f62]"
-            aria-label="বন্ধ"
+            aria-label={t("বন্ধ")}
           >
             ×
           </button>
@@ -188,7 +189,7 @@ export default function CustomerPickerModal({
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="নাম / মোবাইল / আইডি দিয়ে খুঁজুন"
+            placeholder={t("নাম / মোবাইল / আইডি দিয়ে খুঁজুন")}
             className="h-full w-full border-0 bg-transparent px-2 text-[14px] text-[#173b35] outline-none placeholder:text-[#8aa09b]"
           />
         </div>
@@ -225,7 +226,7 @@ export default function CustomerPickerModal({
           {loading ? (
             <div className="py-10 text-center text-xs font-bold text-[#7c8d89]">গ্রাহক তালিকা লোড হচ্ছে...</div>
           ) : filteredCustomers.length === 0 ? (
-            <div className="py-10 text-center text-xs font-bold text-[#7c8d89]">কোন গ্রাহক পাওয়া যায়নি</div>
+            <div className="py-10 text-center text-xs font-bold text-[#7c8d89]">{t("কোন গ্রাহক পাওয়া যায়নি")}</div>
           ) : (
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
               {filteredCustomers.map((c, idx) => {

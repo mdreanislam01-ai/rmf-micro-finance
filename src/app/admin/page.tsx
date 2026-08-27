@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -72,7 +73,7 @@ export default function AdminDashboard() {
       {/* Welcome Banner from index.html */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white rounded-3xl border border-[#e4eee9] p-5 sm:p-6 shadow-sm">
         <div>
-          <span className="text-xs font-black text-[#087f55]">স্বাগতম 👋</span>
+          <span className="text-xs font-black text-[#087f55]">{t("স্বাগতম 👋")}</span>
           <h1 className="text-2xl sm:text-3xl font-black text-[#17352d] tracking-tight mt-1">
             আপনার স্বপ্ন, আমাদের উদ্যোগ
           </h1>
@@ -85,7 +86,7 @@ export default function AdminDashboard() {
           className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#087f55] hover:bg-[#056844] text-white px-5 py-3 rounded-2xl text-xs sm:text-sm font-extrabold shadow-[0_8px_18px_rgba(8,127,85,.18)] transition shrink-0"
         >
           <span>＋</span>
-          <span>নতুন কালেকশন</span>
+          <span>{t("নতুন কালেকশন")}</span>
         </Link>
       </div>
 
@@ -105,7 +106,7 @@ export default function AdminDashboard() {
           className="rounded-2xl bg-[#eaf8f2] border border-[#d9efe5] text-[#17352d] p-4 sm:p-5 shadow-sm hover:scale-[1.02] transition block"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#5d746d]">মোট গ্রাহক</span>
+            <span className="text-xs font-bold text-[#5d746d]">{t("মোট গ্রাহক")}</span>
             <span className="text-lg">👥</span>
           </div>
           <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#087f55]">
@@ -122,7 +123,7 @@ export default function AdminDashboard() {
           className="rounded-2xl bg-[#e8f3fb] border border-[#d3e7f7] text-[#17352d] p-4 sm:p-5 shadow-sm hover:scale-[1.02] transition block"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#446c87]">মোট ঋণ বিতরণ</span>
+            <span className="text-xs font-bold text-[#446c87]">{t("মোট ঋণ বিতরণ")}</span>
             <span className="text-lg">💰</span>
           </div>
           <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#1c6fa6]">
@@ -139,7 +140,7 @@ export default function AdminDashboard() {
           className="rounded-2xl bg-[#fff7ed] border border-[#ffedd5] text-[#17352d] p-4 sm:p-5 shadow-sm hover:scale-[1.02] transition block"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#9a6226]">আজকের সংগ্রহ</span>
+            <span className="text-xs font-bold text-[#9a6226]">{t("আজকের সংগ্রহ")}</span>
             <span className="text-lg">🧾</span>
           </div>
           <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#c25e00]">
@@ -156,7 +157,7 @@ export default function AdminDashboard() {
           className="rounded-2xl bg-[#f5f3ff] border border-[#ede9fe] text-[#17352d] p-4 sm:p-5 shadow-sm hover:scale-[1.02] transition block"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#65558f]">মোট সঞ্চয়</span>
+            <span className="text-xs font-bold text-[#65558f]">{t("মোট সঞ্চয়")}</span>
             <span className="text-lg">🏦</span>
           </div>
           <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#6d28d9]">
@@ -173,7 +174,7 @@ export default function AdminDashboard() {
           className="rounded-2xl bg-[#ecfdf5] border border-[#d1fae5] text-[#17352d] p-4 sm:p-5 shadow-sm hover:scale-[1.02] transition block"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#356d5c]">মোট বকেয়া</span>
+            <span className="text-xs font-bold text-[#356d5c]">{t("মোট বকেয়া")}</span>
             <span className="text-lg">💵</span>
           </div>
           <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#047857]">
@@ -190,7 +191,7 @@ export default function AdminDashboard() {
           className="rounded-2xl bg-[#fef2f2] border border-[#fee2e2] text-[#17352d] p-4 sm:p-5 shadow-sm hover:scale-[1.02] transition block"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#884343]">আজকের বকেয়া গ্রাহক</span>
+            <span className="text-xs font-bold text-[#884343]">{t("আজকের বকেয়া গ্রাহক")}</span>
             <span className="text-lg">⚠️</span>
           </div>
           <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#b82e2e]">
@@ -213,7 +214,7 @@ export default function AdminDashboard() {
               <h2 className="text-base font-extrabold text-[#17352d]">
                 সাম্প্রতিক কার্যক্রম
               </h2>
-              <p className="text-xs text-[#789089]">সরাসরি রিয়েলটাইম অডিট হিস্টোরি</p>
+              <p className="text-xs text-[#789089]">{t("সরাসরি রিয়েলটাইম অডিট হিস্টোরি")}</p>
             </div>
             <Link
               href="/admin/audit"
@@ -315,7 +316,7 @@ export default function AdminDashboard() {
                 <strong className="text-xs font-extrabold text-[#17352d] group-hover:text-[#087f55] block">
                   আজকের রুট
                 </strong>
-                <small className="text-[10px] text-[#789089]">বকেয়া আদায়</small>
+                <small className="text-[10px] text-[#789089]">{t("বকেয়া আদায়")}</small>
               </Link>
 
               <Link
@@ -326,7 +327,7 @@ export default function AdminDashboard() {
                 <strong className="text-xs font-extrabold text-[#17352d] group-hover:text-[#087f55] block">
                   রিপোর্ট হাব
                 </strong>
-                <small className="text-[10px] text-[#789089]">PDF ও শিট</small>
+                <small className="text-[10px] text-[#789089]">{t("PDF ও শিট")}</small>
               </Link>
             </div>
           </div>
@@ -334,7 +335,7 @@ export default function AdminDashboard() {
           <div className="bg-[#effaf5] border border-[#cbece0] rounded-2xl p-4 space-y-2">
             <div className="flex items-center gap-2 text-[#087f55] font-extrabold text-xs">
               <span>📄</span>
-              <span>মাসিক স্টেটমেন্ট রিপোর্ট</span>
+              <span>{t("মাসিক স্টেটমেন্ট রিপোর্ট")}</span>
             </div>
             <p className="text-[11px] text-[#55776e] leading-relaxed">
               চলতি মাসের সম্পূর্ণ আয়, ব্যয়, ঋণ বিতরণ ও আদায়ের অফিশিয়াল পিডিএফ ডাউনলোড করুন।

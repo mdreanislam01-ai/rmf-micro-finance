@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { bnOn, toBn } from "@/lib/num";
@@ -46,7 +47,7 @@ export default function ApplicationsPage() {
             ←
           </Link>
           <div>
-            <h1 className="text-xl font-black text-[#17352d]">ঋণ আবেদন</h1>
+            <h1 className="text-xl font-black text-[#17352d]">{t("ঋণ আবেদন")}</h1>
             <p className="text-xs text-[#789089]">অনলাইন থেকে আসা নতুন ঋণের আবেদন</p>
           </div>
         </div>
@@ -74,17 +75,17 @@ export default function ApplicationsPage() {
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3 text-center shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">অনুমোদিত</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("অনুমোদিত")}</span>
           <strong className="text-lg font-black text-[#087f55] block mt-0.5">{approved}</strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3 text-center shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">অপেক্ষমান</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("অপেক্ষমান")}</span>
           <strong className="text-lg font-black text-[#f39a2f] block mt-0.5">{pending}</strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3 text-center shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">প্রত্যাখ্যাত</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("প্রত্যাখ্যাত")}</span>
           <strong className="text-lg font-black text-[#b82e2e] block mt-0.5">{rejected}</strong>
         </div>
       </div>

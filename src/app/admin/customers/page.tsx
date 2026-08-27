@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { waNum, waLink, telLink, fmtBD } from "@/lib/contact";
@@ -126,7 +127,7 @@ export default function CustomersPage() {
             ←
           </Link>
           <div>
-            <h1 className="text-xl font-black text-[#17352d]">কাস্টমার</h1>
+            <h1 className="text-xl font-black text-[#17352d]">{t("কাস্টমার")}</h1>
             <p className="text-xs text-[#789089]">মোট {customers.length} জন নিবন্ধিত গ্রাহক</p>
           </div>
         </div>
@@ -136,7 +137,7 @@ export default function CustomersPage() {
           className="bg-[#087f55] hover:bg-[#056844] text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5"
         >
           <span>＋</span>
-          <span>নতুন গ্রাহক</span>
+          <span>{t("নতুন গ্রাহক")}</span>
         </button>
       </div>
 
@@ -156,8 +157,8 @@ export default function CustomersPage() {
         <form onSubmit={createCustomer} className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-[#edf3f0]">
             <div>
-              <h2 className="text-sm font-extrabold text-[#17352d]">নতুন কাস্টমার — NID Scan</h2>
-              <p className="text-[11px] text-[#789089]">NID স্ক্যান ও OCR অটো-ফিল সহ দ্রুত নিবন্ধন</p>
+              <h2 className="text-sm font-extrabold text-[#17352d]">{t("নতুন কাস্টমার — NID Scan")}</h2>
+              <p className="text-[11px] text-[#789089]">{t("NID স্ক্যান ও OCR অটো-ফিল সহ দ্রুত নিবন্ধন")}</p>
             </div>
             <button
               type="button"
@@ -170,11 +171,11 @@ export default function CustomersPage() {
 
           {/* OCR Steps Progress Banner matching uploads/index.html */}
           <div className="flex items-center justify-between p-3 rounded-2xl bg-[#effaf6] border border-[#d4eee5] text-xs font-bold text-[#087f55]">
-            <span>১. NID ছবি</span>
+            <span>{t("১. NID ছবি")}</span>
             <span className="text-[#789089]">→</span>
-            <span>২. OCR</span>
+            <span>{t("২. OCR")}</span>
             <span className="text-[#789089]">→</span>
-            <span>৩. যাচাই</span>
+            <span>{t("৩. যাচাই")}</span>
           </div>
 
           {/* Camera / Upload Button */}
@@ -223,11 +224,11 @@ export default function CustomersPage() {
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="যেমন: মোছাঃ রহিমা খাতুন"
+                placeholder={t("যেমন: মোছাঃ রহিমা খাতুন")}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">মোবাইল নম্বর *</label>
+              <label className="block text-xs font-bold text-[#17352d] mb-1">{t("মোবাইল নম্বর *")}</label>
               <input
                 className="input font-mono"
                 required
@@ -237,7 +238,7 @@ export default function CustomersPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">লগইন পিন (৪ সংখ্যা) *</label>
+              <label className="block text-xs font-bold text-[#17352d] mb-1">{t("লগইন পিন (৪ সংখ্যা) *")}</label>
               <input
                 className="input text-center font-mono font-bold"
                 required
@@ -248,7 +249,7 @@ export default function CustomersPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">NID নম্বর</label>
+              <label className="block text-xs font-bold text-[#17352d] mb-1">{t("NID নম্বর")}</label>
               <input
                 className="input font-mono"
                 value={form.nid}
@@ -257,7 +258,7 @@ export default function CustomersPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">পিতার নাম / অভিভাবক</label>
+              <label className="block text-xs font-bold text-[#17352d] mb-1">{t("পিতার নাম / অভিভাবক")}</label>
               <input
                 className="input"
                 value={form.fatherName}
@@ -266,7 +267,7 @@ export default function CustomersPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">ঠিকানা / গ্রাম</label>
+              <label className="block text-xs font-bold text-[#17352d] mb-1">{t("ঠিকানা / গ্রাম")}</label>
               <input
                 className="input"
                 value={form.address}
@@ -296,7 +297,7 @@ export default function CustomersPage() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="🔍 গ্রাহক খুঁজুন (নাম/মোবাইল/আইডি)..."
+          placeholder={t("🔍 গ্রাহক খুঁজুন (নাম/মোবাইল/আইডি)...")}
           className="w-full rounded-2xl bg-white border border-[#e4eee9] px-4 py-3 text-xs font-semibold outline-none focus:border-[#087f55] text-[#17352d] shadow-sm placeholder:text-[#789089]"
         />
       </div>
@@ -342,19 +343,19 @@ export default function CustomersPage() {
                 {/* 3-Column Metrics (Screen 2 Mockup) */}
                 <div className="grid grid-cols-3 gap-2 pt-3 text-center text-xs">
                   <div>
-                    <span className="block text-[10px] text-[#789089] font-bold">ঋণ</span>
+                    <span className="block text-[10px] text-[#789089] font-bold">{t("ঋণ")}</span>
                     <strong className="block text-xs font-black text-[#17352d] mt-0.5">
                       {t(loanPrincipal)}
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[10px] text-[#789089] font-bold">সঞ্চয়</span>
+                    <span className="block text-[10px] text-[#789089] font-bold">{t("সঞ্চয়")}</span>
                     <strong className="block text-xs font-black text-[#087f55] mt-0.5">
                       {t(savingBal)}
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[10px] text-[#789089] font-bold">বকেয়া</span>
+                    <span className="block text-[10px] text-[#789089] font-bold">{t("বকেয়া")}</span>
                     <strong className="block text-xs font-black text-[#b82e2e] mt-0.5">
                       {t(remainingDue)}
                     </strong>

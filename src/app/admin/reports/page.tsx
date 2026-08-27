@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useState } from "react";
 import { generateMonthlyReportPdf } from "@/lib/reportPdf";
@@ -47,7 +48,7 @@ export default function ReportsPage() {
             ←
           </Link>
           <div>
-            <h1 className="text-xl font-black text-[#17352d]">রিপোর্ট</h1>
+            <h1 className="text-xl font-black text-[#17352d]">{t("রিপোর্ট")}</h1>
             <p className="text-xs text-[#789089]">সকল আর্থিক ও বিশ্লেষণমূলক রিপোর্ট</p>
           </div>
         </div>

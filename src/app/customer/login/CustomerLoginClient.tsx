@@ -1,4 +1,6 @@
 "use client";
+import { t } from "@/lib/i18n";
+import LanguageToggle from "@/components/LanguageToggle";
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -647,8 +649,8 @@ export default function CustomerLoginClient({
             <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
         </Link>
-        <span className="font-extrabold text-lg text-[#103c32]">কাস্টমার লগইন</span>
-        <div className="w-10" />
+        <span className="font-extrabold text-lg text-[#103c32]">{t("কাস্টমার লগইন")}</span>
+        <LanguageToggle compact />
       </header>
 
       {/* Main Card */}
@@ -663,7 +665,7 @@ export default function CustomerLoginClient({
           </div>
           <h1 className="text-2xl font-black text-[#103c32]">RMF</h1>
           <div className="text-xs font-bold text-[#087f5b] uppercase tracking-wider mb-2">Micro Finance</div>
-          <h2 className="text-xl font-extrabold text-[#103c32]">কাস্টমার লগইন</h2>
+          <h2 className="text-xl font-extrabold text-[#103c32]">{t("কাস্টমার লগইন")}</h2>
           <p className="text-xs font-semibold text-[#70827d] mt-0.5">আপনার তথ্য দেখতে লগইন করুন</p>
         </div>
 
@@ -719,7 +721,7 @@ export default function CustomerLoginClient({
                   type={showPass ? "text" : "password"}
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
-                  placeholder="পাসওয়ার্ড লিখুন"
+                  placeholder={t("পাসওয়ার্ড লিখুন")}
                   required
                   autoComplete="current-password"
                 />
@@ -772,7 +774,7 @@ export default function CustomerLoginClient({
                 <div className="w-full border-t border-[#dceae5]"></div>
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="bg-white px-3 text-[#70827d] font-bold">অথবা</span>
+                <span className="bg-white px-3 text-[#70827d] font-bold">{t("অথবা")}</span>
               </div>
             </div>
 
@@ -835,7 +837,7 @@ export default function CustomerLoginClient({
             ) : (
               <form onSubmit={handleVerifyLoginOTP} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#173b34] mb-1.5">৬ সংখ্যার OTP কোড</label>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1.5">{t("৬ সংখ্যার OTP কোড")}</label>
                   <input
                     className="w-full rounded-xl border border-[#cfe0da] bg-white py-3 text-center text-2xl tracking-[0.3em] font-extrabold outline-none focus:border-[#087f5b]"
                     type="number"
@@ -897,19 +899,19 @@ export default function CustomerLoginClient({
             {!regOtpSent ? (
               <form onSubmit={handleSendRegOTP} className="space-y-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#173b34] mb-1">পূর্ণ নাম *</label>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">{t("পূর্ণ নাম *")}</label>
                   <input
                     className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
                     type="text"
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
                     required
-                    placeholder="আপনার নাম লিখুন"
+                    placeholder={t("আপনার নাম লিখুন")}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#173b34] mb-1">মোবাইল নম্বর *</label>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">{t("মোবাইল নম্বর *")}</label>
                   <input
                     className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
                     type="tel"
@@ -921,7 +923,7 @@ export default function CustomerLoginClient({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#173b34] mb-1">ইমেইল (ঐচ্ছিক)</label>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">{t("ইমেইল (ঐচ্ছিক)")}</label>
                   <input
                     className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
                     type="email"
@@ -965,7 +967,7 @@ export default function CustomerLoginClient({
                     type="text"
                     value={regAddress}
                     onChange={(e) => setRegAddress(e.target.value)}
-                    placeholder="গ্রাম/এলাকা, থানা, জেলা"
+                    placeholder={t("গ্রাম/এলাকা, থানা, জেলা")}
                   />
                 </div>
 
@@ -1006,7 +1008,7 @@ export default function CustomerLoginClient({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#173b34] mb-1.5">৬ সংখ্যার OTP কোড</label>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1.5">{t("৬ সংখ্যার OTP কোড")}</label>
                   <input
                     className="w-full rounded-xl border border-[#cfe0da] bg-white py-3 text-center text-2xl tracking-[0.3em] font-extrabold outline-none focus:border-[#087f5b]"
                     type="number"
@@ -1090,7 +1092,7 @@ export default function CustomerLoginClient({
             ) : (
               <form onSubmit={handleResetPin} className="space-y-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#173b34] mb-1">৬ সংখ্যার OTP কোড</label>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">{t("৬ সংখ্যার OTP কোড")}</label>
                   <input
                     className="w-full rounded-xl border border-[#cfe0da] bg-white py-2.5 text-center text-xl tracking-[0.3em] font-extrabold outline-none focus:border-[#087f5b]"
                     type="number"
@@ -1172,7 +1174,7 @@ export default function CustomerLoginClient({
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
           </svg>
-          <span>নিরাপদ, বিশ্বাসযোগ্য, আপনার পাশে</span>
+          <span>{t("নিরাপদ, বিশ্বাসযোগ্য, আপনার পাশে")}</span>
         </div>
       </div>
     </main>

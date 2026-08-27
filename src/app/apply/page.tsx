@@ -1,4 +1,6 @@
 "use client";
+import { t } from "@/lib/i18n";
+import LanguageToggle from "@/components/LanguageToggle";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -49,7 +51,7 @@ export default function ApplyPage() {
             <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
         </Link>
-        <span className="font-extrabold text-lg text-[#103c32]">অনলাইন ঋণ আবেদন</span>
+        <span className="font-extrabold text-lg text-[#103c32]">{t("অনলাইন ঋণ আবেদন")}</span>
         <div className="w-10" />
       </header>
 
@@ -61,8 +63,8 @@ export default function ApplyPage() {
             </svg>
           </div>
           <h1 className="text-2xl font-black text-[#103c32]">RMF Micro Finance</h1>
-          <h2 className="text-lg font-extrabold text-[#087f5b] mt-0.5">নতুন ক্ষুদ্রঋণের জন্য আবেদন</h2>
-          <p className="text-xs text-[#70827d] mt-1">ঘরে বসেই সহজে ক্ষুদ্র ও মাঝারি ব্যবসার ঋণ পান</p>
+          <h2 className="text-lg font-extrabold text-[#087f5b] mt-0.5">{t("নতুন ক্ষুদ্রঋণের জন্য আবেদন")}</h2>
+          <p className="text-xs text-[#70827d] mt-1">{t("ঘরে বসেই সহজে ক্ষুদ্র ও মাঝারি ব্যবসার ঋণ পান")}</p>
         </div>
 
         {err && (
@@ -79,18 +81,18 @@ export default function ApplyPage() {
 
         <form onSubmit={submit} className="space-y-3.5">
           <div>
-            <label className="block text-xs font-bold text-[#173b34] mb-1">আপনার পূর্ণ নাম *</label>
+            <label className="block text-xs font-bold text-[#173b34] mb-1">{t("আপনার পূর্ণ নাম *")}</label>
             <input
               className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
               required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="যেমন: মোঃ রহিম আলী"
+              placeholder={t("যেমন: মোঃ রহিম আলী")}
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#173b34] mb-1">মোবাইল নম্বর *</label>
+            <label className="block text-xs font-bold text-[#173b34] mb-1">{t("মোবাইল নম্বর *")}</label>
             <input
               className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
               required
@@ -103,16 +105,16 @@ export default function ApplyPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#173b34] mb-1">এনআইডি নম্বর</label>
+              <label className="block text-xs font-bold text-[#173b34] mb-1">{t("এনআইডি নম্বর")}</label>
               <input
                 className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
                 value={form.nid}
                 onChange={(e) => setForm({ ...form, nid: e.target.value })}
-                placeholder="জাতীয় পরিচয়পত্র"
+                placeholder={t("জাতীয় পরিচয়পত্র")}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#173b34] mb-1">প্রয়োজনীয় ঋণ (৳) *</label>
+              <label className="block text-xs font-bold text-[#173b34] mb-1">{t("প্রয়োজনীয় ঋণ (৳) *")}</label>
               <input
                 className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b] font-bold text-[#087f5b]"
                 required
@@ -120,28 +122,28 @@ export default function ApplyPage() {
                 min={1000}
                 value={form.amount}
                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                placeholder="যেমন: 50000"
+                placeholder={t("যেমন: 50000")}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#173b34] mb-1">পূর্ণ ঠিকানা</label>
+            <label className="block text-xs font-bold text-[#173b34] mb-1">{t("পূর্ণ ঠিকানা")}</label>
             <input
               className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
-              placeholder="গ্রাম/রোড, ডাকঘর, থানা, জেলা"
+              placeholder={t("গ্রাম/রোড, ডাকঘর, থানা, জেলা")}
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#173b34] mb-1">ঋণের উদ্দেশ্য</label>
+            <label className="block text-xs font-bold text-[#173b34] mb-1">{t("ঋণের উদ্দেশ্য")}</label>
             <input
               className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
               value={form.purpose}
               onChange={(e) => setForm({ ...form, purpose: e.target.value })}
-              placeholder="যেমন: মুদি দোকান / ডেইরি ফার্ম / কৃষি কাজ"
+              placeholder={t("যেমন: মুদি দোকান / ডেইরি ফার্ম / কৃষি কাজ")}
             />
           </div>
 
@@ -169,7 +171,7 @@ export default function ApplyPage() {
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
           </svg>
-          <span>নিরাপদ, বিশ্বাসযোগ্য, আপনার পাশে</span>
+          <span>{t("নিরাপদ, বিশ্বাসযোগ্য, আপনার পাশে")}</span>
         </div>
       </div>
     </main>

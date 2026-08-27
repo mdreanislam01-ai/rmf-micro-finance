@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -106,12 +107,12 @@ export default function GuarantorsPage() {
               required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="যেমন: মোঃ আব্দুল করিম"
+              placeholder={t("যেমন: মোঃ আব্দুল করিম")}
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#17352d] mb-1">মোবাইল নম্বর *</label>
+            <label className="block text-xs font-bold text-[#17352d] mb-1">{t("মোবাইল নম্বর *")}</label>
             <input
               className="input text-xs font-mono"
               required
@@ -127,17 +128,17 @@ export default function GuarantorsPage() {
               className="input text-xs"
               value={form.relation}
               onChange={(e) => setForm({ ...form, relation: e.target.value })}
-              placeholder="যেমন: স্বামী / ভাই"
+              placeholder={t("যেমন: স্বামী / ভাই")}
             />
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block text-xs font-bold text-[#17352d] mb-1">NID নম্বর</label>
+            <label className="block text-xs font-bold text-[#17352d] mb-1">{t("NID নম্বর")}</label>
             <input
               className="input text-xs font-mono"
               value={form.nid}
               onChange={(e) => setForm({ ...form, nid: e.target.value })}
-              placeholder="10 বা 17 ডিজিটের NID"
+              placeholder={t("10 বা 17 ডিজিটের NID")}
             />
           </div>
         </div>
@@ -209,11 +210,11 @@ export default function GuarantorsPage() {
           <table className="w-full text-xs">
             <thead className="bg-[#f6faf8] text-[#17352d]">
               <tr>
-                <th className="p-2.5 text-left border-b border-[#edf3f0]">নাম</th>
-                <th className="p-2.5 text-left border-b border-[#edf3f0]">মোবাইল</th>
+                <th className="p-2.5 text-left border-b border-[#edf3f0]">{t("নাম")}</th>
+                <th className="p-2.5 text-left border-b border-[#edf3f0]">{t("মোবাইল")}</th>
                 <th className="p-2.5 text-left border-b border-[#edf3f0]">সম্পর্ক</th>
                 <th className="p-2.5 text-left border-b border-[#edf3f0]">NID</th>
-                <th className="p-2.5 text-left border-b border-[#edf3f0]">কাস্টমার</th>
+                <th className="p-2.5 text-left border-b border-[#edf3f0]">{t("কাস্টমার")}</th>
                 <th className="p-2.5 text-center border-b border-[#edf3f0]">অ্যাকশন</th>
               </tr>
             </thead>

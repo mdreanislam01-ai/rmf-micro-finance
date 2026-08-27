@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 
 export default function CustomerTicketsPage() {
@@ -68,7 +69,7 @@ export default function CustomerTicketsPage() {
           </div>
           {open.status !== "CLOSED" && (
             <div className="flex gap-2">
-              <input className="input flex-1" placeholder="উত্তর লিখুন..." value={reply} onChange={(e) => setReply(e.target.value)} />
+              <input className="input flex-1" placeholder={t("উত্তর লিখুন...")} value={reply} onChange={(e) => setReply(e.target.value)} />
               <button onClick={() => sendReply(open.id)} className="btn-primary shrink-0">পাঠান</button>
             </div>
           )}
@@ -77,8 +78,8 @@ export default function CustomerTicketsPage() {
         <>
           <form onSubmit={create} className="card space-y-3">
             <h2 className="font-bold">নতুন টিকেট খুলুন</h2>
-            <input className="input" placeholder="বিষয় *" required value={subject} onChange={(e) => setSubject(e.target.value)} />
-            <textarea className="input" rows={3} placeholder="আপনার সমস্যা লিখুন (ছবি/কাগজপত্রের কথাও লিখতে পারেন) *" required value={message} onChange={(e) => setMessage(e.target.value)} />
+            <input className="input" placeholder={t("বিষয় *")} required value={subject} onChange={(e) => setSubject(e.target.value)} />
+            <textarea className="input" rows={3} placeholder={t("আপনার সমস্যা লিখুন (ছবি/কাগজপত্রের কথাও লিখতে পারেন) *")} required value={message} onChange={(e) => setMessage(e.target.value)} />
             <button className="btn-primary">📨 টিকেট পাঠান</button>
           </form>
           <div className="space-y-2">

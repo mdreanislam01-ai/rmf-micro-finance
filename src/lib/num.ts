@@ -5,6 +5,7 @@ import { loanSchedule } from "@/lib/schedule";
 
 export function bnOn(): boolean {
   try {
+    if (typeof localStorage !== "undefined" && localStorage.getItem("rmf_lang") === "en") return false;
     return typeof localStorage !== "undefined" && localStorage.getItem("rmf_bn") === "1";
   } catch {
     return false;

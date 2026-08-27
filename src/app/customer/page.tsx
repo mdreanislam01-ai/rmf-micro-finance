@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -298,7 +299,7 @@ function CustomerDashboardContent() {
                 <div className="w-11 h-11 rounded-xl bg-[#e9f8f1] group-hover:bg-[#087f5b] group-hover:text-white text-[#087f5b] grid place-items-center text-xl transition mb-1.5">
                   📄
                 </div>
-                <span className="text-xs font-bold text-[#173b34]">ঋণ তথ্য</span>
+                <span className="text-xs font-bold text-[#173b34]">{t("ঋণ তথ্য")}</span>
               </button>
 
               {/* 2. সঞ্চয় */}
@@ -309,7 +310,7 @@ function CustomerDashboardContent() {
                 <div className="w-11 h-11 rounded-xl bg-[#e9f8f1] group-hover:bg-[#087f5b] group-hover:text-white text-[#087f5b] grid place-items-center text-xl transition mb-1.5">
                   🏦
                 </div>
-                <span className="text-xs font-bold text-[#173b34]">সঞ্চয়</span>
+                <span className="text-xs font-bold text-[#173b34]">{t("সঞ্চয়")}</span>
               </button>
 
               {/* 3. কিস্তির হিস্ট্রি */}
@@ -331,7 +332,7 @@ function CustomerDashboardContent() {
                 <div className="w-11 h-11 rounded-xl bg-[#e9f8f1] group-hover:bg-[#087f5b] group-hover:text-white text-[#087f5b] grid place-items-center text-xl transition mb-1.5">
                   📖
                 </div>
-                <span className="text-xs font-bold text-[#173b34]">পাসবুক</span>
+                <span className="text-xs font-bold text-[#173b34]">{t("পাসবুক")}</span>
               </button>
 
               {/* 5. প্রোফাইল */}
@@ -342,7 +343,7 @@ function CustomerDashboardContent() {
                 <div className="w-11 h-11 rounded-xl bg-[#e9f8f1] group-hover:bg-[#087f5b] group-hover:text-white text-[#087f5b] grid place-items-center text-xl transition mb-1.5">
                   👤
                 </div>
-                <span className="text-xs font-bold text-[#173b34]">প্রোফাইল</span>
+                <span className="text-xs font-bold text-[#173b34]">{t("প্রোফাইল")}</span>
               </button>
 
               {/* 6. যোগাযোগ */}
@@ -391,7 +392,7 @@ function CustomerDashboardContent() {
               >
                 ←
               </button>
-              <h1 className="text-xl font-black text-[#103c32]">ঋণ তথ্য</h1>
+              <h1 className="text-xl font-black text-[#103c32]">{t("ঋণ তথ্য")}</h1>
             </div>
             <Link
               href="/apply"
@@ -449,7 +450,7 @@ function CustomerDashboardContent() {
             </div>
 
             <div className="flex items-center justify-between p-3.5">
-              <span className="text-[#70827d] font-semibold">মোট পরিশোধযোগ্য</span>
+              <span className="text-[#70827d] font-semibold">{t("মোট পরিশোধযোগ্য")}</span>
               <strong className="text-[#173b34] font-bold">
                 {t(totalPayable)}
               </strong>
@@ -503,7 +504,7 @@ function CustomerDashboardContent() {
             >
               ←
             </button>
-            <h1 className="text-xl font-black text-[#103c32]">সঞ্চয়</h1>
+            <h1 className="text-xl font-black text-[#103c32]">{t("সঞ্চয়")}</h1>
           </div>
 
           {/* Piggy Bank Card (Screen 7 Mockup) */}
@@ -511,7 +512,7 @@ function CustomerDashboardContent() {
             <div className="w-16 h-16 rounded-2xl bg-white/20 mx-auto grid place-items-center text-3xl">
               🏦
             </div>
-            <span className="text-xs text-emerald-100 font-bold block">মোট সঞ্চয়</span>
+            <span className="text-xs text-emerald-100 font-bold block">{t("মোট সঞ্চয়")}</span>
             <strong className="text-3xl font-black block">{t(savingBal)}</strong>
           </div>
 
@@ -597,7 +598,7 @@ function CustomerDashboardContent() {
               >
                 ←
               </button>
-              <h1 className="text-xl font-black text-[#103c32]">পাসবুক</h1>
+              <h1 className="text-xl font-black text-[#103c32]">{t("পাসবুক")}</h1>
             </div>
             <button
               onClick={downloadStatement}

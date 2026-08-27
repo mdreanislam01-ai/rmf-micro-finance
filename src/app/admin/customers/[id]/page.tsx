@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -163,7 +164,7 @@ export default function CustomerProfile() {
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">মোট সঞ্চয়</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("মোট সঞ্চয়")}</span>
           <strong className="text-lg font-black text-[#087f55] block mt-1">
             {t(savingBal)}
           </strong>
@@ -197,7 +198,7 @@ export default function CustomerProfile() {
             <div className="w-10 h-10 rounded-xl bg-[#eaf8f2] text-[#087f55] grid place-items-center text-lg mb-1">
               🧾
             </div>
-            <span className="text-[10px] font-bold text-[#17352d]">কিস্তি গ্রহণ</span>
+            <span className="text-[10px] font-bold text-[#17352d]">{t("কিস্তি গ্রহণ")}</span>
           </Link>
 
           <button
@@ -227,7 +228,7 @@ export default function CustomerProfile() {
             <div className="w-10 h-10 rounded-xl bg-[#eaf8f2] text-[#087f55] grid place-items-center text-lg mb-1">
               📖
             </div>
-            <span className="text-[10px] font-bold text-[#17352d]">লেনদেন</span>
+            <span className="text-[10px] font-bold text-[#17352d]">{t("লেনদেন")}</span>
           </button>
         </div>
       </div>
@@ -242,8 +243,8 @@ export default function CustomerProfile() {
               value={savingForm.type}
               onChange={(e) => setSavingForm({ ...savingForm, type: e.target.value })}
             >
-              <option value="DEPOSIT">সঞ্চয় জমা</option>
-              <option value="WITHDRAW">সঞ্চয় উত্তোলন</option>
+              <option value="DEPOSIT">{t("সঞ্চয় জমা")}</option>
+              <option value="WITHDRAW">{t("সঞ্চয় উত্তোলন")}</option>
             </select>
             <input
               className="input font-bold"
@@ -251,11 +252,11 @@ export default function CustomerProfile() {
               required
               value={savingForm.amount}
               onChange={(e) => setSavingForm({ ...savingForm, amount: e.target.value })}
-              placeholder="পরিমাণ (৳)"
+              placeholder={t("পরিমাণ (৳)")}
             />
             <div className="flex gap-2">
               <button type="submit" className="btn-primary flex-1 py-2.5 text-xs">নিশ্চিত করুন</button>
-              <button type="button" onClick={() => setShowSavingModal(false)} className="btn-outline px-3 py-2.5 text-xs">বাতিল</button>
+              <button type="button" onClick={() => setShowSavingModal(false)} className="btn-outline px-3 py-2.5 text-xs">{t("বাতিল")}</button>
             </div>
           </form>
         </div>
@@ -278,7 +279,7 @@ export default function CustomerProfile() {
                   🧾
                 </div>
                 <div>
-                  <strong className="block text-xs font-extrabold text-[#17352d]">কিস্তি পরিশোধ</strong>
+                  <strong className="block text-xs font-extrabold text-[#17352d]">{t("কিস্তি পরিশোধ")}</strong>
                   <small className="text-[10px] text-[#789089]">{new Date(p.createdAt).toLocaleDateString("bn-BD")}</small>
                 </div>
               </div>

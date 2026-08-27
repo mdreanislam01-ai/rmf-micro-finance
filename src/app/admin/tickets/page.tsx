@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -49,7 +50,7 @@ export default function TicketsPage() {
             ←
           </Link>
           <div>
-            <h1 className="text-xl font-black text-[#17352d]">সাপোর্ট</h1>
+            <h1 className="text-xl font-black text-[#17352d]">{t("সাপোর্ট")}</h1>
             <p className="text-xs text-[#789089]">গ্রাহকদের টিকেট ও সমস্যা সমাধান</p>
           </div>
         </div>
@@ -69,17 +70,17 @@ export default function TicketsPage() {
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3 text-center shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">খোলা</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("খোলা")}</span>
           <strong className="text-lg font-black text-[#f39a2f] block mt-0.5">{open}</strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3 text-center shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">সমাধান</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("সমাধান")}</span>
           <strong className="text-lg font-black text-[#087f55] block mt-0.5">{resolved}</strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3 text-center shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">রিপ্লাই</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("রিপ্লাই")}</span>
           <strong className="text-lg font-black text-[#2d79ad] block mt-0.5">{replied}</strong>
         </div>
       </div>
@@ -127,7 +128,7 @@ export default function TicketsPage() {
               className="input flex-1 text-xs"
               value={reply}
               onChange={(e) => setReply(e.target.value)}
-              placeholder="উত্তর লিখুন..."
+              placeholder={t("উত্তর লিখুন...")}
             />
             <button
               onClick={() => sendReply(selectedTicket.id)}

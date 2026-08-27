@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { bnOn, toBn } from "@/lib/num";
@@ -98,7 +99,7 @@ export default function AdminPaymentsPage() {
             ←
           </Link>
           <div>
-            <h1 className="text-xl font-black text-[#17352d]">পেমেন্ট</h1>
+            <h1 className="text-xl font-black text-[#17352d]">{t("পেমেন্ট")}</h1>
             <p className="text-xs text-[#789089]">
               {activeTab === "gateway" ? (step === 1 ? "অনলাইনে পেমেন্ট করুন" : "নাম্বার নির্বাচন ও পরিমাণ দিন") : "অনলাইন ও সরাসরি কিস্তি কালেকশন"}
             </p>
@@ -110,7 +111,7 @@ export default function AdminPaymentsPage() {
           className="bg-[#087f55] hover:bg-[#056844] text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5"
         >
           <span>＋</span>
-          <span>নতুন কালেকশন</span>
+          <span>{t("নতুন কালেকশন")}</span>
         </Link>
       </div>
 
@@ -594,13 +595,13 @@ export default function AdminPaymentsPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[#17352d] mb-1">গ্রাহকের নাম</label>
+              <label className="block text-[11px] font-bold text-[#17352d] mb-1">{t("গ্রাহকের নাম")}</label>
               <input
                 type="text"
                 required
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
-                placeholder="গ্রাহকের নাম লিখুন"
+                placeholder={t("গ্রাহকের নাম লিখুন")}
                 className="input text-xs"
               />
             </div>
@@ -623,7 +624,7 @@ export default function AdminPaymentsPage() {
                 type="text"
                 value={trxId}
                 onChange={(e) => setTrxId(e.target.value)}
-                placeholder="ঐচ্ছিক (যেমন: 9J47K2L8)"
+                placeholder={t("ঐচ্ছিক (যেমন: 9J47K2L8)")}
                 className="input text-xs font-mono uppercase"
               />
             </div>

@@ -5,6 +5,7 @@ import LastErrNote from "@/components/LastErrNote";
 import { ThemeInit } from "@/components/theme";
 import AppLock from "@/components/AppLock";
 import SessionRestore from "@/components/SessionRestore";
+import I18nProvider from "@/components/I18nProvider";
 
 export const metadata: Metadata = {
   title: "RMF Micro Finance",
@@ -25,12 +26,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="bn">
       <body>
-        <ThemeInit />
-        <SessionRestore />
-        <AppLock />
-        <ErrorCatcher />
-        <LastErrNote />
-        {children}
+        <I18nProvider>
+          <ThemeInit />
+          <SessionRestore />
+          <AppLock />
+          <ErrorCatcher />
+          <LastErrNote />
+          {children}
+        </I18nProvider>
       </body>
     </html>
   );

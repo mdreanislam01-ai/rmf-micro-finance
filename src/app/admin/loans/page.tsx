@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { calcLoan } from "@/lib/shared";
@@ -100,7 +101,7 @@ export default function LoansPage() {
             ←
           </Link>
           <div>
-            <h1 className="text-xl font-black text-[#17352d]">লোন</h1>
+            <h1 className="text-xl font-black text-[#17352d]">{t("লোন")}</h1>
             <p className="text-xs text-[#789089]">সকল সক্রিয় ও সম্পন্ন ঋণের তালিকা</p>
           </div>
         </div>
@@ -142,7 +143,7 @@ export default function LoansPage() {
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">মোট বকেয়া</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("মোট বকেয়া")}</span>
           <strong className="text-lg font-black text-[#2d79ad] block mt-1">
             {t(totalDue)}
           </strong>
@@ -165,7 +166,7 @@ export default function LoansPage() {
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="ঋণগ্রহীতা খুঁজুন..."
+              placeholder={t("ঋণগ্রহীতা খুঁজুন...")}
               className="px-3 py-1.5 rounded-xl border border-[#dfe9e5] text-xs outline-none focus:border-[#087f55]"
             />
             <button
@@ -209,15 +210,15 @@ export default function LoansPage() {
 
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#edf3f0] text-center">
                   <div>
-                    <span className="text-[10px] text-[#789089] block">মূল ঋণ</span>
+                    <span className="text-[10px] text-[#789089] block">{t("মূল ঋণ")}</span>
                     <strong className="text-xs font-black text-[#17352d]">{t(l.principal)}</strong>
                   </div>
                   <div>
-                    <span className="text-[10px] text-[#789089] block">পরিশোধ</span>
+                    <span className="text-[10px] text-[#789089] block">{t("পরিশোধ")}</span>
                     <strong className="text-xs font-black text-[#087f55]">{t(l.paid || 0)}</strong>
                   </div>
                   <div>
-                    <span className="text-[10px] text-[#789089] block">বকেয়া</span>
+                    <span className="text-[10px] text-[#789089] block">{t("বকেয়া")}</span>
                     <strong className="text-xs font-black text-[#b82e2e]">
                       {t((l.totalPayable || (l.principal * 1.1)) - (l.paid || 0))}
                     </strong>
@@ -336,9 +337,9 @@ export default function LoansPage() {
                   value={form.frequency}
                   onChange={(e) => setForm({ ...form, frequency: e.target.value })}
                 >
-                  <option value="DAILY">দৈনিক</option>
-                  <option value="WEEKLY">সাপ্তাহিক</option>
-                  <option value="MONTHLY">মাসিক</option>
+                  <option value="DAILY">{t("দৈনিক")}</option>
+                  <option value="WEEKLY">{t("সাপ্তাহিক")}</option>
+                  <option value="MONTHLY">{t("মাসিক")}</option>
                 </select>
               </div>
             </div>

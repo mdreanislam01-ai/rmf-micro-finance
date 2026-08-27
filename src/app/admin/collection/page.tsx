@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import CustomerPickerModal from "@/components/CustomerPickerModal";
 
@@ -257,7 +258,7 @@ export default function CollectionPage() {
             className="h-[58px] w-[92px] shrink-0 rounded-[10px] object-cover object-left sm:h-[68px] sm:w-[120px]"
           />
           <div className="min-w-0">
-            <h2 className="m-0 text-[16px] font-black leading-tight text-[#163c35] sm:text-[18px]">দৈনিক কালেকশন রিপোর্ট</h2>
+            <h2 className="m-0 text-[16px] font-black leading-tight text-[#163c35] sm:text-[18px]">{t("দৈনিক কালেকশন রিপোর্ট")}</h2>
             <p className="m-0 mt-0.5 text-[12px] text-[#74857f]">RMF Micro Finance</p>
             <p className="m-0 text-[11px] text-[#74857f]">তারিখ: {shortDate}</p>
           </div>
@@ -289,7 +290,7 @@ export default function CollectionPage() {
             <div className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-[#eaf7f2] text-lg text-[#07866b]">✓</div>
             <p className="mt-2 mb-0 text-[15px] font-bold">কোনো কালেকশন পাওয়া যায়নি।</p>
             <small className="text-[12px]">
-              উপরে <b>নতুন কালেকশন</b> বাটনে চাপ দিয়ে কালেকশন যোগ করুন।
+              উপরে <b>{t("নতুন কালেকশন")}</b> বাটনে চাপ দিয়ে কালেকশন যোগ করুন।
             </small>
           </div>
         ) : (
@@ -391,7 +392,7 @@ export default function CollectionPage() {
                 type="button"
                 onClick={() => setShowModal(false)}
                 className="grid h-10 w-10 place-items-center rounded-2xl border border-[#dfe9e6] text-lg font-black text-[#087f62]"
-                aria-label="পেছনে"
+                aria-label={t("পেছনে")}
               >
                 ←
               </button>
@@ -429,11 +430,11 @@ export default function CollectionPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#17352d]">মাধ্যম</label>
+              <label className="mb-1 block text-xs font-bold text-[#17352d]">{t("মাধ্যম")}</label>
               <select value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })} className="input font-bold">
                 <option value="CASH">ক্যাশ (নগদ)</option>
-                <option value="BKASH">বিকাশ (bKash)</option>
-                <option value="NAGAD">নগদ (Nagad)</option>
+                <option value="BKASH">{t("বিকাশ (bKash)")}</option>
+                <option value="NAGAD">{t("নগদ (Nagad)")}</option>
               </select>
             </div>
 
@@ -445,7 +446,7 @@ export default function CollectionPage() {
                 inputMode="numeric"
                 value={form.amount}
                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                placeholder="যেমন: ৫০০"
+                placeholder={t("যেমন: ৫০০")}
                 className="input text-base font-bold text-[#087f55]"
               />
             </div>

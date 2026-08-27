@@ -3,6 +3,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import NavProgress from "./NavProgress";
+import LanguageToggle from "./LanguageToggle";
+import { t, formatAppDate, useLang } from "@/lib/i18n";
 
 const NAV = [
   { href: "/admin", label: "ড্যাশবোর্ড", icon: "⌂", adminOnly: false },
@@ -32,29 +34,23 @@ const MOBILE_BOTTOM_NAV = [
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { lang } = useLang();
   const [session, setSession] = useState<any>(null);
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [gq, setGq] = useState("");
-  const [banglaDate, setBanglaDate] = useState("২৫ আগস্ট, ২০২৬");
+  const [banglaDate, setBanglaDate] = useState("");
 
   useEffect(() => {
     fetch("/api/admin/session")
       .then((r) => r.json())
       .then((d) => setSession(d.session))
       .catch(() => {});
-
-    try {
-      const formatted = new Intl.DateTimeFormat("bn-BD", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      }).format(new Date());
-      setBanglaDate(formatted);
-    } catch {
-      setBanglaDate("২৫ আগস্ট, ২০২৬");
-    }
   }, []);
+
+  useEffect(() => {
+    setBanglaDate(formatAppDate(new Date(), lang));
+  }, [lang]);
 
   useEffect(() => {
     setPending(null);
@@ -71,20 +67,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (pathname?.startsWith("/admin/login")) return <>{children}</>;
 
   const getPageTitle = () => {
-    if (pathname === "/admin") return "ড্যাশবোর্ড";
-    if (pathname?.startsWith("/admin/customers")) return "কাস্টমার";
-    if (pathname?.startsWith("/admin/collection")) return "দৈনিক কালেকশন";
-    if (pathname?.startsWith("/admin/loans")) return "লোন";
-    if (pathname?.startsWith("/admin/today")) return "আজকের কিস্তি/বকেয়া";
-    if (pathname?.startsWith("/admin/savings")) return "সঞ্চয়";
-    if (pathname?.startsWith("/admin/payments")) return "পেমেন্ট";
-    if (pathname?.startsWith("/admin/applications")) return "ঋণ আবেদন";
-    if (pathname?.startsWith("/admin/tickets")) return "সাপোর্ট";
-    if (pathname?.startsWith("/admin/notifications")) return "নোটিফিকেশন";
-    if (pathname?.startsWith("/admin/reports")) return "রিপোর্ট";
-    if (pathname?.startsWith("/admin/audit")) return "অডিট লগ";
-    if (pathname?.startsWith("/admin/backup")) return "ব্যাকআপ";
-    if (pathname?.startsWith("/admin/settings")) return "সেটিংস";
+    if (pathname === "/admin") return t("ড্যাশবোর্ড");
+    if (pathname?.startsWith("/admin/customers")) return t("কাস্টমার");
+    if (pathname?.startsWith("/admin/collection")) return t("দৈনিক কালেকশন");
+    if (pathname?.startsWith("/admin/loans")) return t("লোন");
+    if (pathname?.startsWith("/admin/today")) return t("আজকের কিস্তি/বকেয়া");
+    if (pathname?.startsWith("/admin/savings")) return t("সঞ্চয়");
+    if (pathname?.startsWith("/admin/payments")) return t("পেমেন্ট");
+    if (pathname?.startsWith("/admin/applications")) return t("ঋণ আবেদন");
+    if (pathname?.startsWith("/admin/tickets")) return t("সাপোর্ট");
+    if (pathname?.startsWith("/admin/notifications")) return t("নোটিফিকেশন");
+    if (pathname?.startsWith("/admin/reports")) return t("রিপোর্ট");
+    if (pathname?.startsWith("/admin/audit")) return t("অডিট লগ");
+    if (pathname?.startsWith("/admin/backup")) return t("ব্যাকআপ");
+    if (pathname?.startsWith("/admin/settings")) return t("সেটিংস");
     return "RMF Micro Finance";
   };
 
@@ -92,9 +88,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="min-h-screen bg-[#f6faf8] text-[#17352d] flex flex-col md:flex-row pb-20 md:pb-0">
       <NavProgress />
 
-      {/* Top Header Bar for Mobile */}
       <div className="md:hidden sticky top-0 z-40 bg-white border-b border-[#e4eee9] px-4 py-3 flex items-center justify-between shadow-xs print:hidden">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={() => setOpen(true)}
             className="w-10 h-10 rounded-xl text-[#087f55] hover:bg-[#eaf8f2] flex items-center justify-center text-2xl font-bold"
@@ -102,17 +97,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           >
             ☰
           </button>
-          <div>
-            <strong className="block text-base font-extrabold text-[#17352d] leading-tight">
+          <div className="min-w-0">
+            <strong className="block text-base font-extrabold text-[#17352d] leading-tight truncate">
               {getPageTitle()}
             </strong>
-            <span className="block text-[11px] text-[#789089]">
-              {banglaDate}
-            </span>
+            <span className="block text-[11px] text-[#789089]">{banglaDate}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
+          <LanguageToggle compact />
           <Link
             href="/admin/notifications"
             className="w-9 h-9 rounded-xl border border-[#e4eee9] grid place-items-center text-base hover:bg-[#eaf8f2] text-[#5f7770]"
@@ -120,64 +114,52 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             🔔
           </Link>
           <div className="w-8 h-8 rounded-full bg-[#087f55] text-white grid place-items-center font-bold text-xs">
-            {session?.name ? session.name[0] : "আ"}
+            {session?.name ? session.name[0] : "A"}
           </div>
         </div>
       </div>
 
-      {/* Sidebar Overlay on Mobile */}
       {open && (
-        <div
-          className="fixed inset-0 bg-black/35 backdrop-blur-xs z-50 md:hidden"
-          onClick={() => setOpen(false)}
-        />
+        <div className="fixed inset-0 bg-black/35 backdrop-blur-xs z-50 md:hidden" onClick={() => setOpen(false)} />
       )}
 
-      {/* Sidebar Drawer matching style.css */}
       <aside
         className={`fixed md:sticky top-0 bottom-0 left-0 z-50 md:z-30 w-[270px] shrink-0 bg-white border-r border-[#e4eee9] flex flex-col justify-between transition-transform duration-250 ${
           open ? "translate-x-0 shadow-2xl" : "-translate-x-full md:translate-x-0"
         } h-screen overflow-y-auto p-4`}
       >
         <div>
-          {/* Brand Header */}
           <div className="flex items-center gap-3 pb-4 mb-2 border-b border-[#edf3f0]">
             <div className="w-11 h-11 rounded-2xl bg-[#087f55] text-white grid place-items-center font-black text-sm shadow-md">
               RMF
             </div>
             <div>
-              <strong className="block text-base font-black text-[#17352d] leading-tight">
-                RMF Micro Finance
-              </strong>
-              <span className="block text-[11px] text-[#789089]">
-                সহজ সেবা • নিরাপদ সংস্থা
-              </span>
+              <strong className="block text-base font-black text-[#17352d] leading-tight">RMF Micro Finance</strong>
+              <span className="block text-[11px] text-[#789089]">{t("সহজ সেবা • নিরাপদ সংস্থা")}</span>
             </div>
           </div>
 
-          {/* Profile Card */}
           <div className="flex items-center gap-2.5 bg-[#eaf8f2] border border-[#d9efe5] p-2.5 rounded-2xl mb-3">
             <div className="w-9 h-9 rounded-full bg-white text-[#087f55] grid place-items-center font-black text-sm shadow-xs shrink-0">
-              {session?.name ? session.name[0] : "আ"}
+              {session?.name ? session.name[0] : "A"}
             </div>
             <div className="flex-1 min-w-0">
               <strong className="block text-xs font-extrabold text-[#17352d] truncate">
-                {session?.name || "অ্যাডমিন ইউজার"}
+                {session?.name || t("অ্যাডমিন ইউজার")}
               </strong>
               <small className="block text-[10px] text-[#789089] truncate">
-                {session?.role === "ADMIN" ? "অ্যাডমিন" : "ম্যানেজার"}
+                {session?.role === "ADMIN" ? t("অ্যাডমিন") : t("ম্যানেজার")}
               </small>
             </div>
-            <button
-              onClick={logout}
-              className="text-[#789089] hover:text-[#b82e2e] p-1 text-sm"
-              title="লগআউট"
-            >
+            <button onClick={logout} className="text-[#789089] hover:text-[#b82e2e] p-1 text-sm" title={t("লগআউট")}>
               🚪
             </button>
           </div>
 
-          {/* Quick Search */}
+          <div className="mb-3 flex justify-center">
+            <LanguageToggle />
+          </div>
+
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -191,12 +173,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <input
               value={gq}
               onChange={(e) => setGq(e.target.value)}
-              placeholder="🔍 কাস্টমার খুঁজুন..."
+              placeholder={t("🔍 কাস্টমার খুঁজুন...")}
               className="w-full rounded-xl bg-[#f6faf8] border border-[#e4eee9] text-xs font-semibold px-3 py-2 outline-none focus:border-[#087f55] focus:bg-white text-[#17352d]"
             />
           </form>
 
-          {/* Navigation Menu */}
           <nav className="space-y-1">
             {items.map((item) => {
               const isCurrent =
@@ -217,69 +198,57 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   }`}
                 >
                   <span className="text-base w-5 text-center">{item.icon}</span>
-                  <span className="flex-1">{item.label}</span>
+                  <span className="flex-1">{t(item.label)}</span>
                 </Link>
               );
             })}
           </nav>
         </div>
 
-        {/* Footer */}
         <div className="pt-3 mt-4 border-t border-[#e4eee9] text-[11px] text-[#087f55]">
-          <div className="font-bold">নিরাপদ লেনদেন</div>
+          <div className="font-bold">{t("নিরাপদ লেনদেন")}</div>
           <small className="text-[#789089]">RMF Micro Finance</small>
         </div>
       </aside>
 
-      {/* Main Container */}
       <main className="flex-1 min-w-0 max-w-6xl mx-auto w-full">
-        {/* Desktop Top Header Bar */}
         <header className="hidden md:flex h-[76px] bg-white border-b border-[#e4eee9] items-center justify-between px-8 sticky top-0 z-20">
           <div>
-            <strong className="block text-xl font-black text-[#17352d]">
-              {getPageTitle()}
-            </strong>
-            <span className="block text-[11px] text-[#789089]">
-              {banglaDate}
-            </span>
+            <strong className="block text-xl font-black text-[#17352d]">{getPageTitle()}</strong>
+            <span className="block text-[11px] text-[#789089]">{banglaDate}</span>
           </div>
 
           <div className="flex items-center gap-3">
+            <LanguageToggle />
             <Link
               href="/admin/notifications"
               className="w-10 h-10 rounded-xl border border-[#e4eee9] grid place-items-center text-base hover:bg-[#eaf8f2] text-[#5f7770]"
-              title="নোটিফিকেশন"
+              title={t("নোটিফিকেশন")}
             >
               🔔
             </Link>
             <div className="w-10 h-10 rounded-xl bg-[#087f55] text-white grid place-items-center font-bold text-sm shadow-sm">
-              {session?.name ? session.name[0] : "আ"}
+              {session?.name ? session.name[0] : "A"}
             </div>
           </div>
         </header>
 
-        {/* Content Wrapper */}
-        <div className="p-4 sm:p-7 max-w-6xl mx-auto">
-          {children}
-        </div>
+        <div className="p-4 sm:p-7 max-w-6xl mx-auto">{children}</div>
       </main>
 
-      {/* Mobile Bottom Navigation Bar matching mockup & HTML */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-[#e4eee9] grid grid-cols-5 z-40 h-[65px] shadow-[0_-7px_22px_rgba(18,75,56,.08)]">
-        {MOBILE_BOTTOM_NAV.map((t) => {
-          const active =
-            t.href === "/admin" ? pathname === "/admin" : (pathname?.startsWith(t.href) ?? false);
-
+        {MOBILE_BOTTOM_NAV.map((nav) => {
+          const active = nav.href === "/admin" ? pathname === "/admin" : (pathname?.startsWith(nav.href) ?? false);
           return (
             <Link
-              key={t.href}
-              href={t.href}
+              key={nav.href}
+              href={nav.href}
               className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition ${
                 active ? "text-[#087f55]" : "text-[#82928d]"
               }`}
             >
-              <span className="text-lg">{t.icon}</span>
-              <span>{t.label}</span>
+              <span className="text-lg">{nav.icon}</span>
+              <span>{t(nav.label)}</span>
             </Link>
           );
         })}
@@ -288,7 +257,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-[#82928d]"
         >
           <span className="text-lg">•••</span>
-          <span>আরও</span>
+          <span>{t("আরও")}</span>
         </button>
       </nav>
     </div>

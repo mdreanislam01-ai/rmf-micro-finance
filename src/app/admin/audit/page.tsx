@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -61,7 +62,7 @@ export default function AuditPage() {
             <option key={k} value={k}>{v}</option>
           ))}
         </select>
-        <input className="input flex-1 min-w-[180px]" placeholder="🔍 নাম / বিস্তারিত / আইডি খুঁজুন..." value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="input flex-1 min-w-[180px]" placeholder={t("🔍 নাম / বিস্তারিত / আইডি খুঁজুন...")} value={q} onChange={(e) => setQ(e.target.value)} />
         <button onClick={load} className="btn-ghost text-xs font-bold">🔄 রিফ্রেশ</button>
       </div>
 
@@ -70,7 +71,7 @@ export default function AuditPage() {
           <table className="w-full text-xs">
             <thead className="bg-[#f6faf8] border-b border-[#e4eee9]">
               <tr>
-                <th className="p-3 text-left font-extrabold text-[#17352d]">সময়</th>
+                <th className="p-3 text-left font-extrabold text-[#17352d]">{t("সময়")}</th>
                 <th className="p-3 text-left font-extrabold text-[#17352d]">কে</th>
                 <th className="p-3 text-left font-extrabold text-[#17352d]">রোল</th>
                 <th className="p-3 text-left font-extrabold text-[#17352d]">অ্যাকশন</th>

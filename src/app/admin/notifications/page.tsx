@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -34,7 +35,7 @@ export default function NotificationsPage() {
             ←
           </Link>
           <div>
-            <h1 className="text-xl font-black text-[#17352d]">নোটিফিকেশন</h1>
+            <h1 className="text-xl font-black text-[#17352d]">{t("নোটিফিকেশন")}</h1>
             <p className="text-xs text-[#789089]">সিস্টেম ও কালেকশন আপডেট</p>
           </div>
         </div>
