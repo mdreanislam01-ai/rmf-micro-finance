@@ -1,173 +1,248 @@
 "use client";
 
 import Link from "next/link";
-import LanguageToggle from "@/components/LanguageToggle";
-import { t } from "@/lib/i18n";
+import { t, useLang } from "@/lib/i18n";
+import "./home.css";
 
-const ROLE_IDS = [
+const LOGIN_TILES = [
   {
-    id: "admin",
     href: "/admin/login?role=admin",
-    title: "অ্যাডমিন লগইন",
+    title: "অ্যাকাউন্ট লগইন",
     desc: "সম্পূর্ণ অ্যাক্সেস ও নিয়ন্ত্রণ",
-    bgColor: "bg-[#e9f8f1]",
-    iconColor: "text-[#087f5b]",
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <circle cx="12" cy="8" r="3.2" />
+        <path d="M5.5 19c1.2-3.2 3.3-4.8 6.5-4.8S17.8 15.8 19 19" strokeLinecap="round" />
+      </svg>
+    ),
   },
   {
-    id: "field",
     href: "/admin/login?role=field",
     title: "কালেকশন অফিসার",
     desc: "কিস্তি সংগ্রহ ও ফিল্ড কাজ",
-    bgColor: "bg-[#edf4ff]",
-    iconColor: "text-[#2d7ff9]",
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <rect x="3" y="6" width="18" height="12" rx="2" />
+        <path d="M3 10h18" />
+        <path d="M7 15h4" strokeLinecap="round" />
+      </svg>
+    ),
   },
   {
-    id: "manager",
     href: "/admin/login?role=manager",
     title: "ম্যানেজার লগইন",
     desc: "রিপোর্ট ও মনিটরিং",
-    bgColor: "bg-[#f3edff]",
-    iconColor: "text-[#7b4ce2]",
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M4 19V10M10 19V6M16 19v-7M20 19H3" strokeLinecap="round" />
+      </svg>
+    ),
   },
   {
-    id: "customer",
     href: "/customer/login",
     title: "কাস্টমার লগইন",
     desc: "নিজের তথ্য দেখুন",
-    bgColor: "bg-[#e9f8f1]",
-    iconColor: "text-[#087f5b]",
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M4 19V9l8-5 8 5v10" strokeLinejoin="round" />
+        <path d="M9 19v-6h6v6" />
+      </svg>
+    ),
   },
 ];
 
-const HIGHLIGHT_TITLES = ["সহজ ব্যবহার", "নিরাপদ ডেটা", "বাংলা ভাষা সাপোর্ট", "সব ডিভাইসে উপযোগী"];
+const INFO_TILES = [
+  {
+    title: "সহজ ব্যবহার",
+    desc: "সহজ ও দ্রুত অভিজ্ঞতা",
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <rect x="7" y="3" width="10" height="18" rx="2" />
+        <path d="M11 17h2" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    title: "নিরাপদ ডেটা",
+    desc: "এনক্রিপ্টেড ও সুরক্ষিত তথ্য",
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M12 3l8 3v6c0 5-3.4 8.4-8 9.5C7.4 20.4 4 17 4 12V6l8-3z" />
+        <path d="M9 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    title: "বাংলা ভাষা সাপোর্ট",
+    desc: "সহজ ভাষায় সেবা নিন",
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M4 14a8 8 0 0116 0" />
+        <path d="M8 14v1a4 4 0 008 0v-1" />
+        <circle cx="12" cy="7" r="2.2" />
+      </svg>
+    ),
+  },
+  {
+    title: "সব রিপোর্ট",
+    desc: "মোবাইল, ট্যাব ও ডেস্কটপে",
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <rect x="6" y="3" width="12" height="18" rx="2" />
+        <path d="M9 8h6M9 12h6M9 16h3" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+];
+
+function ShopMark({ size = 42 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
+      <rect x="12" y="28" width="40" height="24" rx="3" fill="#006b50" />
+      <path d="M8 28 L32 12 L56 28 Z" fill="#006b50" />
+      <rect x="18" y="34" width="10" height="8" rx="1" fill="#c8e86a" />
+      <rect x="36" y="34" width="10" height="18" rx="1" fill="#c8e86a" />
+      <text x="32" y="25" textAnchor="middle" fontSize="9" fontWeight="800" fill="#eaf8f2">
+        RMF
+      </text>
+    </svg>
+  );
+}
 
 export default function HomeClient() {
-  return (
-    <main className="min-h-screen bg-gradient-to-b from-[#f4fff9] via-[#e9f8f1] to-[#f4faf7] py-6 px-4 sm:py-10">
-      <div className="max-w-4xl mx-auto space-y-6">
-        <div className="bg-white rounded-[24px] border-2 border-[#087f5b] shadow-[0_8px_24px_rgba(15,74,59,.09)] p-4 sm:p-5">
-          <LanguageToggle large />
-        </div>
+  const { lang, setLang } = useLang();
 
-        <div className="grid md:grid-cols-2 gap-6 items-stretch">
-          <div className="relative overflow-hidden bg-white rounded-[28px] border-2 border-[#087f5b] shadow-[0_8px_24px_rgba(15,74,59,.09)] flex flex-col justify-between p-6 sm:p-8 text-center min-h-[580px]">
-            <div className="space-y-4">
-              <div className="mx-auto w-20 h-20 rounded-2xl bg-[#087f5b] flex flex-col items-center justify-center text-white shadow-[0_8px_20px_rgba(8,127,91,.25)] p-2">
-                <svg className="w-9 h-9" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" />
+  return (
+    <div className="rmf-home-page">
+      <main className="rmf-homepage">
+        <section className="rmf-hero">
+          <div className="rmf-topbar">
+            <a href="#rmf-services" className="rmf-iconbtn" aria-label={t("মেনু")}>
+              ☰
+            </a>
+            <span className="rmf-iconbtn" aria-hidden>
+              🔔
+            </span>
+          </div>
+
+          <div className="rmf-brand">
+            <div className="rmf-logo">
+              <ShopMark />
+            </div>
+            <div className="rmf-name">RMF</div>
+            <div className="rmf-sub">MICRO FINANCE</div>
+            <div className="rmf-slogan">
+              {t("ছোট সহায়্য")}
+              <br />
+              {t("বড় স্বপ্নের পথে")}
+            </div>
+            <div className="rmf-heart">♥</div>
+          </div>
+          <div className="rmf-leaf" aria-hidden>
+            🌿
+          </div>
+        </section>
+
+        <section className="rmf-action-wrap">
+          <div className="rmf-shop">
+            <img src="/home-shops.png" alt="" />
+          </div>
+          <div className="rmf-action-col">
+            <Link href="/apply" className="rmf-action-card">
+              <div className="rmf-action-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M4 6l8 6 8-6" />
+                  <rect x="4" y="6" width="16" height="12" rx="2" />
                 </svg>
               </div>
-              <div>
-                <h1 className="text-3xl sm:text-4xl font-extrabold text-[#103c32] tracking-tight">RMF</h1>
-                <div className="text-sm font-bold text-[#087f5b] tracking-wider uppercase">Micro Finance</div>
-              </div>
-              <div className="py-2">
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#103c32] leading-snug">
-                  {t("ছোট সঞ্চয়")} <br />
-                  <span className="text-[#087f5b]">{t("বড় স্বপ্নের পথে")}</span>
-                </h2>
-              </div>
-            </div>
-
-            <div className="my-4 relative z-10">
-              <div className="max-w-[260px] mx-auto rounded-2xl overflow-hidden shadow-md border border-[#dceae5]">
-                <img src="/hero-family.png" alt="RMF Family" className="w-full h-auto object-cover max-h-[190px]" />
-              </div>
-            </div>
-
-            <div className="relative mt-4 pt-8 pb-3 -mx-8 -mb-8 bg-gradient-to-t from-[#087f5b] to-[#0b9b68] text-white rounded-t-[40px] text-center shadow-inner">
-              <p className="text-base sm:text-lg font-bold">
-                {t("আপনার আর্থিক উন্নয়নে")} <br />
-                <span className="text-emerald-100">{t("আমরা আছি পাশে")}</span>
-              </p>
-              <div className="text-[11px] text-emerald-200 mt-2">© RMF Micro Finance</div>
-            </div>
+              <div className="rmf-action-title">{t("নতুন খাতের অনলাইন আবেদন করুন")}</div>
+              <div className="rmf-arrow">›</div>
+            </Link>
+            <div className="rmf-safe">🔒 {t("নিরাপদ, বিশ্বাসযোগ্য, আপনার পাশে")}</div>
           </div>
+        </section>
 
-          <div className="bg-white rounded-[28px] border border-[#dceae5] shadow-[0_8px_24px_rgba(15,74,59,.09)] p-6 sm:p-8 flex flex-col justify-between">
-            <div>
-              <div className="text-center pb-4 border-b border-[#edf3f0]">
-                <div className="inline-flex items-center gap-2 mb-2">
-                  <div className="w-8 h-8 rounded-lg bg-[#087f5b] text-white grid place-items-center text-xs font-black">
-                    RMF
-                  </div>
-                  <span className="font-extrabold text-[#103c32]">RMF Micro Finance</span>
-                </div>
-                <h2 className="text-2xl font-black text-[#103c32]">{t("আপনি কে?")}</h2>
-                <p className="text-xs sm:text-sm font-semibold text-[#70827d] mt-1">
-                  {t("আপনার জন্য সঠিক পোর্টাল নির্বাচন করুন")}
-                </p>
-              </div>
+        <section className="rmf-services" id="rmf-services">
+          <div className="rmf-kicker">RMF Micro Finance</div>
+          <div className="rmf-question">{t("আপনি কী করতে চান?")}</div>
 
-              <div className="grid gap-3 mt-5">
-                {ROLE_IDS.map((r) => (
-                  <Link
-                    key={r.id}
-                    href={r.href}
-                    className="group border border-[#dceae5] hover:border-[#087f5b] rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 bg-white hover:bg-[#f4faf7] transition duration-200 shadow-sm"
-                  >
-                    <div className={`w-12 h-12 rounded-xl ${r.bgColor} flex items-center justify-center shrink-0 group-hover:scale-105 transition`}>
-                      <span className={`text-xl font-black ${r.iconColor}`}>{r.id[0].toUpperCase()}</span>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <strong className="block text-sm sm:text-base font-bold text-[#173b34]">{t(r.title)}</strong>
-                      <small className="block text-xs text-[#70827d] mt-0.5">{t(r.desc)}</small>
-                    </div>
-                    <span className="text-lg text-[#087f5b] font-bold group-hover:translate-x-1 transition">›</span>
-                  </Link>
-                ))}
-              </div>
-
-              <div className="mt-4 pt-4 border-t border-[#edf3f0]">
-                <Link
-                  href="/apply"
-                  className="w-full flex items-center justify-between rounded-xl bg-gradient-to-r from-[#087f5b] to-[#0b9b68] text-white p-3.5 shadow-md hover:shadow-lg transition font-bold text-sm"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-lg">📨</span>
-                    <span>{t("নতুন ঋণের অনলাইন আবেদন")}</span>
-                  </div>
-                  <span>{t("আবেদন করুন →")}</span>
-                </Link>
-              </div>
-            </div>
-
-            <div className="mt-6 flex items-center justify-center gap-2 rounded-xl bg-[#e9f8f1] py-2.5 px-4 text-xs font-bold text-[#087f5b]">
-              <span>{t("নিরাপদ, বিশ্বাসযোগ্য, আপনার পাশে")}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-[24px] border border-[#dceae5] p-5 sm:p-6 shadow-sm">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 border-b border-[#edf3f0] text-center sm:text-left">
-            <div>
-              <h3 className="text-lg font-extrabold text-[#103c32]">RMF Micro Finance</h3>
-              <p className="text-xs text-[#087f5b] font-bold">{t("সহজ ঋণ | নিরাপদ সঞ্চয় | উন্নত ভবিষ্যৎ")}</p>
-            </div>
-            <div className="text-sm font-black text-[#087f5b] bg-[#e9f8f1] px-4 py-2 rounded-full">
-              {t("আপনার স্বপ্ন, আমাদের উদ্যোগ")}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-5">
-            {HIGHLIGHT_TITLES.map((title) => (
-              <div key={title} className="flex items-center gap-3 p-2">
-                <div className="w-10 h-10 rounded-xl bg-[#e9f8f1] grid place-items-center shrink-0 text-[#087f5b] font-black">
-                  ✓
-                </div>
-                <div className="text-xs sm:text-sm font-bold text-[#173b34]">{t(title)}</div>
+          <div className="rmf-grid">
+            {LOGIN_TILES.map((tile) => (
+              <Link key={tile.href} href={tile.href} className="rmf-tile">
+                <div className="rmf-tile-icon">{tile.icon}</div>
+                <b>{t(tile.title)}</b>
+                <small>{t(tile.desc)}</small>
+              </Link>
+            ))}
+            {INFO_TILES.map((tile) => (
+              <div key={tile.title} className="rmf-tile">
+                <div className="rmf-tile-icon">{tile.icon}</div>
+                <b>{t(tile.title)}</b>
+                <small>{t(tile.desc)}</small>
               </div>
             ))}
           </div>
-        </div>
 
-        <footer className="text-center text-xs text-[#70827d] space-y-1">
-          <p>
-            © {new Date().getFullYear()} RMF Micro Finance • {t("সর্বস্বত্ব সংরক্ষিত")}
-          </p>
-          <p>rmfbd.online • 09649997742</p>
+          <div className="rmf-language">
+            <div className="rmf-language-title">Language Support</div>
+            <div className="rmf-lang-row">
+              <button
+                type="button"
+                className={`rmf-lang${lang === "bn" ? " is-on" : ""}`}
+                onClick={() => setLang("bn")}
+                aria-pressed={lang === "bn"}
+              >
+                <div className="rmf-lang-badge">অ</div>
+                <div>
+                  <strong>{t("বাংলা সাপোর্ট")}</strong>
+                  <span>{t("বাংলা ভাষায় ব্যবহার")}</span>
+                </div>
+                <em>›</em>
+              </button>
+              <button
+                type="button"
+                className={`rmf-lang${lang === "en" ? " is-on" : ""}`}
+                onClick={() => setLang("en")}
+                aria-pressed={lang === "en"}
+              >
+                <div className="rmf-lang-badge">A</div>
+                <div>
+                  <strong>English Support</strong>
+                  <span>{lang === "en" ? "Use in English" : "English সাপোর্ট"}</span>
+                </div>
+                <em>›</em>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <footer className="rmf-footer">
+          <div className="rmf-footer-grid">
+            <div className="rmf-foot-item">
+              <div className="rmf-foot-logo">
+                <ShopMark size={28} />
+              </div>
+              MICRO FINANCE
+            </div>
+            <div className="rmf-foot-item">
+              🌐
+              <strong>{t("ওয়েবসাইট")}</strong>
+              rmfbd.online
+            </div>
+            <div className="rmf-foot-item">
+              ☎
+              <strong>{t("হটলাইন")}</strong>
+              09649997742
+            </div>
+            <div className="rmf-foot-item">
+              ⌖
+              <strong>{t("আমাদের ঠিকানা")}</strong>
+              {t("আপনার পাশে, সবসময়")}
+            </div>
+          </div>
+          <div className="rmf-copy">© {new Date().getFullYear()} RMF Micro Finance • {t("সর্বস্বত্ব সংরক্ষিত")}</div>
         </footer>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

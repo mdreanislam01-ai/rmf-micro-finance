@@ -52,7 +52,7 @@ export default function ApplyPage() {
           </svg>
         </Link>
         <span className="font-extrabold text-lg text-[#103c32]">{t("অনলাইন ঋণ আবেদন")}</span>
-        <div className="w-10" />
+        <LanguageToggle compact />
       </header>
 
       <div className="max-w-lg w-full mx-auto bg-white rounded-[28px] border border-[#dceae5] shadow-[0_8px_24px_rgba(15,74,59,.09)] p-6 sm:p-8 my-auto">
