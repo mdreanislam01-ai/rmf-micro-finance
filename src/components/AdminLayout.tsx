@@ -6,7 +6,7 @@ import NavProgress from "./NavProgress";
 import LanguageToggle from "./LanguageToggle";
 import { t, formatAppDate, useLang } from "@/lib/i18n";
 
-const NAV = [
+const NAV = [ // live drawer
   { href: "/admin", label: "ড্যাশবোর্ড", icon: "⌂", adminOnly: false },
   { href: "/admin/customers", label: "কাস্টমার", icon: "👥", adminOnly: false },
   { href: "/admin/collection", label: "কালেকশন", icon: "🗓️", adminOnly: false },
