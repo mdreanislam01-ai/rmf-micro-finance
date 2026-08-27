@@ -181,22 +181,22 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
 
       {/* Bottom Navigation Bar matching Screen 2 Mockup */}
       <nav className="fixed bottom-0 inset-x-0 bg-white border-t border-[#dceae5] flex items-center justify-around z-30 py-2 shadow-lg">
-        {TABS.map((t) => {
+        {TABS.map((tab) => {
           const active =
-            t.href === "/customer"
+            tab.href === "/customer"
               ? pathname === "/customer"
-              : (pathname?.startsWith(t.href) ?? false);
+              : (pathname?.startsWith(tab.href) ?? false);
 
           return (
             <Link
-              key={t.href}
-              href={t.href}
+              key={tab.href}
+              href={tab.href}
               className={`flex-1 flex flex-col items-center justify-center py-1 text-[11px] font-bold transition ${
                 active ? "text-[#087f5b]" : "text-[#70827d] hover:text-[#087f5b]"
               }`}
             >
-              <span className="text-xl mb-0.5">{t.icon}</span>
-              <span>{t.label}</span>
+              <span className="text-xl mb-0.5">{tab.icon}</span>
+              <span>{t(tab.label)}</span>
             </Link>
           );
         })}

@@ -472,4 +472,9 @@ export const EN: Record<string, string> = {
   "আমাদের ঠিকানা": "Our location",
   "আপনার পাশে, সবসময়": "Always by your side",
   "মেনু": "Menu",
+  "মোট ৩৭ জন": "Total 37 people",
+  "১৮টি ঋণ": "18 loans",
+  "মো. করিম — কিস্তি আদায় ৳ ৫০০": "Md. Karim — installment ৳ 500",
+  "রহিমা খাতুন — সঞ্চয় জমা ৳ ২০০": "Rahima Khatun — savings ৳ 200",
+  "সাবিনা আক্তার — কিস্তি আদায় ৳ ৬০০": "Sabina Akter — installment ৳ 600",
 };
