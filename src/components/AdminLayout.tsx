@@ -7,28 +7,28 @@ import LanguageToggle from "./LanguageToggle";
 import { t, formatAppDate, useLang } from "@/lib/i18n";
 
 const NAV = [
-  { href: "/admin", label: t("ড্যাশবোর্ড"), icon: "⌂", adminOnly: false },
-  { href: "/admin/customers", label: t("কাস্টমার"), icon: "👥", adminOnly: false },
-  { href: "/admin/collection", label: t("কালেকশন"), icon: "🧾", adminOnly: false },
-  { href: "/admin/loans", label: t("ঋণ"), icon: "💰", adminOnly: false },
-  { href: "/admin/today", label: t("আজকের কিস্তি/বকেয়া"), icon: "📍", adminOnly: false },
-  { href: "/admin/savings", label: t("সঞ্চয়"), icon: "🏦", adminOnly: false },
-  { href: "/admin/payments", label: t("পেমেন্ট"), icon: "💳", adminOnly: false },
-  { href: "/admin/applications", label: t("ঋণ আবেদন"), icon: "📨", adminOnly: false },
-  { href: "/admin/tickets", label: t("সাপোর্ট"), icon: "💬", adminOnly: false },
-  { href: "/admin/notifications", label: t("নোটিফিকেশন"), icon: "🔔", adminOnly: false },
-  { href: "/admin/reports", label: t("রিপোর্ট"), icon: "📊", adminOnly: false },
-  { href: "/admin/audit", label: t("অডিট লগ"), icon: "📜", adminOnly: true },
-  { href: "/admin/guarantors", label: t("গ্যারান্টর/দায়"), icon: "🤝", adminOnly: false },
-  { href: "/admin/backup", label: t("ডেটা ব্যাকআপ"), icon: "💾", adminOnly: true },
-  { href: "/admin/settings", label: t("সেটিংস"), icon: "⚙️", adminOnly: true },
+  { href: "/admin", label: "ড্যাশবোর্ড", icon: "⌂", adminOnly: false },
+  { href: "/admin/customers", label: "কাস্টমার", icon: "👥", adminOnly: false },
+  { href: "/admin/collection", label: "কালেকশন", icon: "🗓️", adminOnly: false },
+  { href: "/admin/loans", label: "ঋণ", icon: "💰", adminOnly: false },
+  { href: "/admin/today", label: "আজকের কিস্তি/বকেয়া", icon: "📍", adminOnly: false },
+  { href: "/admin/savings", label: "সঞ্চয়", icon: "🏦", adminOnly: false },
+  { href: "/admin/payments", label: "পেমেন্ট", icon: "💳", adminOnly: false },
+  { href: "/admin/applications", label: "ঋণ আবেদন", icon: "✉️", adminOnly: false },
+  { href: "/admin/tickets", label: "সাপোর্ট", icon: "💬", adminOnly: false },
+  { href: "/admin/notifications", label: "নোটিফিকেশন", icon: "🔔", adminOnly: false },
+  { href: "/admin/reports", label: "রিপোর্ট", icon: "📊", adminOnly: false },
+  { href: "/admin/audit", label: "অডিট লগ", icon: "📜", adminOnly: true },
+  { href: "/admin/guarantors", label: "গ্যারান্টর/দায়", icon: "🤝", adminOnly: false },
+  { href: "/admin/backup", label: "ডেটা ব্যাকআপ", icon: "💾", adminOnly: true },
+  { href: "/admin/settings", label: "সেটিংস", icon: "⚙️", adminOnly: true },
 ];
 
 const MOBILE_BOTTOM_NAV = [
-  { href: "/admin", label: t("ড্যাশবোর্ড"), icon: "⌂" },
-  { href: "/admin/customers", label: t("গ্রাহক"), icon: "👥" },
-  { href: "/admin/collection", label: t("কাজ"), icon: "🧾" },
-  { href: "/admin/reports", label: t("রিপোর্ট"), icon: "📊" },
+  { href: "/admin", label: "ড্যাশবোর্ড", icon: "⌂" },
+  { href: "/admin/customers", label: "গ্রাহক", icon: "👥" },
+  { href: "/admin/collection", label: "কাজ", icon: "🧾" },
+  { href: "/admin/reports", label: "রিপোর্ট", icon: "📊" },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -124,36 +124,36 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       )}
 
       <aside
-        className={`fixed md:sticky top-0 bottom-0 left-0 z-50 md:z-30 w-[270px] shrink-0 bg-white border-r border-[#e4eee9] flex flex-col justify-between transition-transform duration-250 ${
+        className={`fixed md:sticky top-0 bottom-0 left-0 z-50 md:z-30 w-[84%] max-w-[340px] md:w-[270px] md:max-w-none shrink-0 bg-white border-r border-[#e4eee9] flex flex-col transition-transform duration-250 ${
           open ? "translate-x-0 shadow-2xl" : "-translate-x-full md:translate-x-0"
-        } h-screen overflow-y-auto p-4`}
+        } h-screen overflow-y-auto`}
       >
-        <div>
-          <div className="flex items-center gap-3 pb-4 mb-2 border-b border-[#edf3f0]">
-            <div className="w-11 h-11 rounded-2xl bg-[#087f55] text-white grid place-items-center font-black text-sm shadow-md">
-              RMF
-            </div>
-            <div>
-              <strong className="block text-base font-black text-[#17352d] leading-tight">RMF Micro Finance</strong>
-              <span className="block text-[11px] text-[#789089]">{t("সহজ সেবা • নিরাপদ সংস্থা")}</span>
-            </div>
+        <div className="flex items-center gap-3 px-5 pt-5 pb-3.5 border-b border-[#edf0ef]">
+          <div className="w-14 h-14 rounded-[18px] bg-[#07805f] text-white grid place-items-center font-black text-base shadow-[0_7px_15px_#0871582b]">
+            RMF
           </div>
+          <div className="min-w-0">
+            <strong className="block text-[19px] font-extrabold text-[#17352d] leading-tight">RMF Micro Finance</strong>
+            <span className="block text-xs text-[#9aaba6] mt-0.5">{t("সহজ সেবা • নিরাপদ সংস্থা")}</span>
+          </div>
+        </div>
 
-          <div className="flex items-center gap-2.5 bg-[#eaf8f2] border border-[#d9efe5] p-2.5 rounded-2xl mb-3">
-            <div className="w-9 h-9 rounded-full bg-white text-[#087f55] grid place-items-center font-black text-sm shadow-xs shrink-0">
+        <div className="px-5 pt-2.5 pb-6 flex-1">
+          <div className="h-[76px] rounded-[22px] bg-[#eefaf6] border border-[#d9eee7] flex items-center px-3.5 mb-3.5 shadow-[0_5px_14px_#0b70521a]">
+            <div className="w-12 h-12 rounded-full bg-white text-[#087158] grid place-items-center font-bold text-xl shrink-0 mr-3">
               {session?.name ? session.name[0] : "A"}
             </div>
             <div className="flex-1 min-w-0">
-              <strong className="block text-xs font-extrabold text-[#17352d] truncate">
+              <strong className="block text-[15px] font-extrabold text-[#17352d] truncate">
                 {session?.name || t("অ্যাডমিন ইউজার")}
               </strong>
-              <small className="block text-[10px] text-[#789089] truncate">
+              <small className="block text-[11px] text-[#81918d] truncate">
                 {session?.role === "ADMIN" ? t("অ্যাডমিন") : t("ম্যানেজার")}
               </small>
             </div>
-            <button onClick={logout} className="text-[#789089] hover:text-[#b82e2e] p-1 text-sm" title={t("লগআউট")}>
-              🚪
-            </button>
+            <span className="text-[#07805f] text-[21px] ml-auto pl-2" aria-hidden>
+              🛡️
+            </span>
           </div>
 
           <form
@@ -164,17 +164,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 setOpen(false);
               }
             }}
-            className="mb-3"
+            className="mb-3.5"
           >
             <input
               value={gq}
               onChange={(e) => setGq(e.target.value)}
               placeholder={t("🔍 কাস্টমার খুঁজুন...")}
-              className="w-full rounded-xl bg-[#f6faf8] border border-[#e4eee9] text-xs font-semibold px-3 py-2 outline-none focus:border-[#087f55] focus:bg-white text-[#17352d]"
+              className="w-full h-11 rounded-[17px] bg-[#fbfcfc] border border-[#dce5e2] text-[15px] font-medium px-3.5 outline-none focus:border-[#087f55] focus:bg-white text-[#17352d] placeholder:text-[#a8b4b1]"
             />
           </form>
 
-          <nav className="space-y-1">
+          <nav className="flex flex-col gap-1">
             {items.map((item) => {
               const isCurrent =
                 item.href === "/admin" ? pathname === "/admin" : (pathname?.startsWith(item.href) ?? false);
@@ -187,23 +187,28 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     setOpen(false);
                     if (!isCurrent) setPending(item.href);
                   }}
-                  className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${
+                  className={`min-h-[52px] rounded-2xl px-3 flex items-center text-[15px] transition ${
                     active
-                      ? "bg-[#087f55] text-white font-extrabold shadow-[0_7px_18px_rgba(8,127,85,.18)]"
-                      : "text-[#5d746d] hover:bg-[#f0f8f5] hover:text-[#087f55]"
+                      ? "bg-[#e6f6f0] text-[#07805f] font-bold border border-[#a6dfcf] shadow-[0_5px_15px_#08715818]"
+                      : "text-[#526a64] font-medium hover:bg-[#f0f8f5]"
                   }`}
                 >
-                  <span className="text-base w-5 text-center">{item.icon}</span>
-                  <span className="flex-1">{t(item.label)}</span>
+                  <span className="w-[34px] text-center text-[21px] mr-2">{item.icon}</span>
+                  <span className="flex-1 leading-snug">{t(item.label)}</span>
+                  <span className="text-xl text-[#71827e]">›</span>
                 </Link>
               );
             })}
           </nav>
-        </div>
 
-        <div className="pt-3 mt-4 border-t border-[#e4eee9] text-[11px] text-[#087f55]">
-          <div className="font-bold">{t("নিরাপদ লেনদেন")}</div>
-          <small className="text-[#789089]">RMF Micro Finance</small>
+          <button
+            type="button"
+            onClick={logout}
+            className="mt-4 w-full h-14 rounded-[18px] border-[1.5px] border-[#ffb8b8] bg-[#fff4f4] text-[#ef3d3d] font-bold text-base flex items-center justify-center gap-3"
+          >
+            <span className="text-[23px] leading-none">⇥</span>
+            <span>{t("লগআউট")}</span>
+          </button>
         </div>
       </aside>
 
@@ -215,6 +220,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
 
           <div className="flex items-center gap-3">
+            <LanguageToggle compact />
             <Link
               href="/admin/notifications"
               className="w-10 h-10 rounded-xl border border-[#e4eee9] grid place-items-center text-base hover:bg-[#eaf8f2] text-[#5f7770]"
