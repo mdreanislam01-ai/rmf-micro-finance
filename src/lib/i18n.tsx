@@ -5,7 +5,7 @@ import { EN } from "./i18n-dict";
 
 export type Lang = "bn" | "en";
 
-const STORAGE_KEY = "rmf_lang";
+export const STORAGE_KEY = "rmf_lang";
 
 let currentLang: Lang = "bn";
 
@@ -27,33 +27,53 @@ const LangContext = createContext<Ctx>({
   t,
 });
 
+function isLang(v: unknown): v is Lang {
+  return v === "en" || v === "bn";
+}
+
+function readCookie(): Lang | null {
+  try {
+    const m = document.cookie.match(/(?:^|; )rmf_lang=([^;]*)/);
+    const v = m ? decodeURIComponent(m[1]) : "";
+    return isLang(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 function readStored(): Lang {
   try {
     const v = localStorage.getItem(STORAGE_KEY);
-    if (v === "en" || v === "bn") return v;
+    if (isLang(v)) return v;
   } catch {}
-  return "bn";
+  return readCookie() || "bn";
 }
 
 function applyLang(l: Lang) {
   currentLang = l;
   try {
     localStorage.setItem(STORAGE_KEY, l);
+    document.cookie = `${STORAGE_KEY}=${l}; path=/; max-age=31536000; SameSite=Lax`;
     document.documentElement.lang = l === "en" ? "en" : "bn";
     document.documentElement.setAttribute("data-lang", l);
   } catch {}
 }
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("bn");
-  const [ready, setReady] = useState(false);
+export function LanguageProvider({
+  children,
+  initialLang = "bn",
+}: {
+  children: React.ReactNode;
+  initialLang?: Lang;
+}) {
+  currentLang = initialLang;
+  const [lang, setLangState] = useState<Lang>(initialLang);
 
   useEffect(() => {
     const stored = readStored();
     applyLang(stored);
-    setLangState(stored);
-    setReady(true);
-  }, []);
+    if (stored !== initialLang) setLangState(stored);
+  }, [initialLang]);
 
   const setLang = (l: Lang) => {
     applyLang(l);
@@ -64,7 +84,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <LangContext.Provider value={value}>
-      <div key={ready ? lang : "boot"} className="contents">
+      <div key={lang} className="contents">
         {children}
       </div>
     </LangContext.Provider>
