@@ -1,5 +1,6 @@
 "use client";
 import { t } from "@/lib/i18n";
+import LanguageToggle from "@/components/LanguageToggle";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -45,9 +46,9 @@ export default function AdminDashboard() {
   }, []);
 
   const s = data?.summary;
-  const t = (n: number) => {
-    const s = "৳ " + Math.round(n || 0).toLocaleString();
-    return bnOn() ? toBn(s) : s;
+  const money = (n: number) => {
+    const formatted = "৳ " + Math.round(n || 0).toLocaleString();
+    return bnOn() ? toBn(formatted) : formatted;
   };
 
   const last7 = data?.last7 || [];
@@ -72,7 +73,7 @@ export default function AdminDashboard() {
     <div className="space-y-6">
       {/* Welcome Banner from index.html */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white rounded-3xl border border-[#e4eee9] p-5 sm:p-6 shadow-sm">
-        <div>
+        <div className="w-full">
           <span className="text-xs font-black text-[#087f55]">{t("স্বাগতম 👋")}</span>
           <h1 className="text-2xl sm:text-3xl font-black text-[#17352d] tracking-tight mt-1">
             আপনার স্বপ্ন, আমাদের উদ্যোগ
@@ -80,6 +81,9 @@ export default function AdminDashboard() {
           <p className="text-xs sm:text-sm text-[#789089] mt-0.5">
             RMF Micro Finance-এর সঙ্গে সহজ ও নিরাপদ আর্থিক ব্যবস্থাপনা।
           </p>
+          <div className="mt-4 max-w-sm">
+            <LanguageToggle large />
+          </div>
         </div>
         <Link
           href="/admin/collection"
@@ -127,7 +131,7 @@ export default function AdminDashboard() {
             <span className="text-lg">💰</span>
           </div>
           <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#1c6fa6]">
-            {t(s?.totalDisbursed || 2500000)}
+            {money(s?.totalDisbursed || 2500000)}
           </strong>
           <span className="text-[11px] text-[#55829e] font-semibold block mt-1">
             সক্রিয় লোন পোর্টফোলিও
@@ -144,7 +148,7 @@ export default function AdminDashboard() {
             <span className="text-lg">🧾</span>
           </div>
           <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#c25e00]">
-            {t(s?.todayCollection || 12850)}
+            {money(s?.todayCollection || 12850)}
           </strong>
           <span className="text-[11px] text-[#9a6226] font-semibold block mt-1">
             আজকের সংগৃহীত কিস্তি
@@ -178,7 +182,7 @@ export default function AdminDashboard() {
             <span className="text-lg">💵</span>
           </div>
           <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#047857]">
-            {t(s?.totalDue || 1480000)}
+            {money(s?.totalDue || 1480000)}
           </strong>
           <span className="text-[11px] text-[#356d5c] font-semibold block mt-1">
             অবশিষ্ট কিস্তি পাওনা

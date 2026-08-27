@@ -45,8 +45,8 @@ export default function HomeClient() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-[#f4fff9] via-[#e9f8f1] to-[#f4faf7] py-6 px-4 sm:py-10">
       <div className="max-w-4xl mx-auto space-y-6">
-        <div className="flex justify-end">
-          <LanguageToggle />
+        <div className="bg-white rounded-[24px] border-2 border-[#087f5b] shadow-[0_8px_24px_rgba(15,74,59,.09)] p-4 sm:p-5">
+          <LanguageToggle large />
         </div>
 
         <div className="grid md:grid-cols-2 gap-6 items-stretch">
