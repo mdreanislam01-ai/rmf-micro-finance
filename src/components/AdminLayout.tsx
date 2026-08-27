@@ -7,28 +7,28 @@ import LanguageToggle from "./LanguageToggle";
 import { t, formatAppDate, useLang } from "@/lib/i18n";
 
 const NAV = [
-  { href: "/admin", label: "ড্যাশবোর্ড", icon: "⌂", adminOnly: false },
-  { href: "/admin/customers", label: "কাস্টমার", icon: "👥", adminOnly: false },
-  { href: "/admin/collection", label: "কালেকশন", icon: "🧾", adminOnly: false },
-  { href: "/admin/loans", label: "ঋণ", icon: "💰", adminOnly: false },
-  { href: "/admin/today", label: "আজকের কিস্তি/বকেয়া", icon: "📍", adminOnly: false },
-  { href: "/admin/savings", label: "সঞ্চয়", icon: "🏦", adminOnly: false },
-  { href: "/admin/payments", label: "পেমেন্ট", icon: "💳", adminOnly: false },
-  { href: "/admin/applications", label: "ঋণ আবেদন", icon: "📨", adminOnly: false },
-  { href: "/admin/tickets", label: "সাপোর্ট", icon: "💬", adminOnly: false },
-  { href: "/admin/notifications", label: "নোটিফিকেশন", icon: "🔔", adminOnly: false },
-  { href: "/admin/reports", label: "রিপোর্ট", icon: "📊", adminOnly: false },
-  { href: "/admin/audit", label: "অডিট লগ", icon: "📜", adminOnly: true },
-  { href: "/admin/guarantors", label: "গ্যারান্টর/দায়", icon: "🤝", adminOnly: false },
-  { href: "/admin/backup", label: "ডেটা ব্যাকআপ", icon: "💾", adminOnly: true },
-  { href: "/admin/settings", label: "সেটিংস", icon: "⚙️", adminOnly: true },
+  { href: "/admin", label: t("ড্যাশবোর্ড"), icon: "⌂", adminOnly: false },
+  { href: "/admin/customers", label: t("কাস্টমার"), icon: "👥", adminOnly: false },
+  { href: "/admin/collection", label: t("কালেকশন"), icon: "🧾", adminOnly: false },
+  { href: "/admin/loans", label: t("ঋণ"), icon: "💰", adminOnly: false },
+  { href: "/admin/today", label: t("আজকের কিস্তি/বকেয়া"), icon: "📍", adminOnly: false },
+  { href: "/admin/savings", label: t("সঞ্চয়"), icon: "🏦", adminOnly: false },
+  { href: "/admin/payments", label: t("পেমেন্ট"), icon: "💳", adminOnly: false },
+  { href: "/admin/applications", label: t("ঋণ আবেদন"), icon: "📨", adminOnly: false },
+  { href: "/admin/tickets", label: t("সাপোর্ট"), icon: "💬", adminOnly: false },
+  { href: "/admin/notifications", label: t("নোটিফিকেশন"), icon: "🔔", adminOnly: false },
+  { href: "/admin/reports", label: t("রিপোর্ট"), icon: "📊", adminOnly: false },
+  { href: "/admin/audit", label: t("অডিট লগ"), icon: "📜", adminOnly: true },
+  { href: "/admin/guarantors", label: t("গ্যারান্টর/দায়"), icon: "🤝", adminOnly: false },
+  { href: "/admin/backup", label: t("ডেটা ব্যাকআপ"), icon: "💾", adminOnly: true },
+  { href: "/admin/settings", label: t("সেটিংস"), icon: "⚙️", adminOnly: true },
 ];
 
 const MOBILE_BOTTOM_NAV = [
-  { href: "/admin", label: "ড্যাশবোর্ড", icon: "⌂" },
-  { href: "/admin/customers", label: "গ্রাহক", icon: "👥" },
-  { href: "/admin/collection", label: "কাজ", icon: "🧾" },
-  { href: "/admin/reports", label: "রিপোর্ট", icon: "📊" },
+  { href: "/admin", label: t("ড্যাশবোর্ড"), icon: "⌂" },
+  { href: "/admin/customers", label: t("গ্রাহক"), icon: "👥" },
+  { href: "/admin/collection", label: t("কাজ"), icon: "🧾" },
+  { href: "/admin/reports", label: t("রিপোর্ট"), icon: "📊" },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

@@ -208,7 +208,7 @@ export default function HomeClient() {
                 <div className="rmf-lang-badge">A</div>
                 <div>
                   <strong>English Support</strong>
-                  <span>{lang === "en" ? "Use in English" : "English সাপোর্ট"}</span>
+                  <span>{lang === "en" ? "Use in English" : t("English সাপোর্ট")}</span>
                 </div>
                 <em>›</em>
               </button>

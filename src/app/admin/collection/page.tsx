@@ -1,5 +1,5 @@
 "use client";
-import { t } from "@/lib/i18n";
+import { t, getLang } from "@/lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import CustomerPickerModal from "@/components/CustomerPickerModal";
 
@@ -27,13 +27,14 @@ function todayISO() {
 
 function banglaShortDate(d = new Date()) {
   try {
-    return new Intl.DateTimeFormat("bn-BD", {
+    const loc = getLang() === "en" ? "en-GB" : "bn-BD";
+    return new Intl.DateTimeFormat(loc, {
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
     }).format(d);
   } catch {
-    return "২৬/০৮/২০২৬";
+    return new Date().toLocaleDateString("en-GB");
   }
 }
 
@@ -50,18 +51,19 @@ function safeTime(val: any) {
 
 function installmentLabel(index: number) {
   const n = index + 1;
-  if (n === 1) return "১ম";
-  if (n === 2) return "২য়";
-  if (n === 3) return "৩য়";
-  if (n === 4) return "৪র্থ";
-  if (n === 5) return "৫ম";
-  if (n === 6) return "৬ষ্ঠ";
-  return `${n} নং`;
+  if (n === 1) return t("১ম");
+  if (n === 2) return t("২য়");
+  if (n === 3) return t("৩য়");
+  if (n === 4) return t("৪র্থ");
+  if (n === 5) return t("৫ম");
+  if (n === 6) return t("৬ষ্ঠ");
+  return `${n} ${t("নং")}`;
 }
 
 function methodLabel(method?: string) {
-  if (!method) return "নগদ";
-  return METHOD_BN[method.toUpperCase()] || method;
+  if (!method) return t("নগদ");
+  const label = METHOD_BN[method.toUpperCase()] || method;
+  return t(label);
 }
 
 export default function CollectionPage() {
@@ -142,12 +144,12 @@ export default function CollectionPage() {
   async function submitCollection(e: React.FormEvent) {
     e.preventDefault();
     if (!form.customerId) {
-      setErr("অনুগ্রহ করে একজন গ্রাহক নির্বাচন করুন");
+      setErr(t("অনুগ্রহ করে একজন গ্রাহক নির্বাচন করুন"));
       return;
     }
     const amt = Number(form.amount) || 0;
     if (amt <= 0) {
-      setErr("সঠিক টাকার পরিমাণ লিখুন");
+      setErr(t("সঠিক টাকার পরিমাণ লিখুন"));
       return;
     }
 
@@ -170,8 +172,8 @@ export default function CollectionPage() {
         body: JSON.stringify(payload),
       });
       const d = await res.json();
-      if (!res.ok) throw new Error(d.error || "কালেকশন এন্ট্রি করা যায়নি");
-      setMsg("✅ কালেকশন সফলভাবে সংরক্ষণ করা হয়েছে");
+      if (!res.ok) throw new Error(d.error || t("কালেকশন এন্ট্রি করা যায়নি"));
+      setMsg(t("✅ কালেকশন সফলভাবে সংরক্ষণ করা হয়েছে"));
       setShowModal(false);
       setForm({
         customerId: "",
@@ -183,7 +185,7 @@ export default function CollectionPage() {
       });
       load();
     } catch (e: any) {
-      setErr(e.message || "সংরক্ষণ ব্যর্থ হয়েছে");
+      setErr(e.message || t("সংরক্ষণ ব্যর্থ হয়েছে"));
     } finally {
       setBusy(false);
     }
@@ -242,9 +244,9 @@ export default function CollectionPage() {
         </div>
         <div className="min-w-0 flex-1">
           <h2 className="m-0 text-[16px] font-black leading-snug text-[#0a6b56]">
-            নতুন কালেকশন <span className="text-[13px] font-bold text-[#2f8f78]">(গ্রাহক এন্ট্রি)</span>
+            {t("নতুন কালেকশন")} <span className="text-[13px] font-bold text-[#2f8f78]">{t("(গ্রাহক এন্ট্রি)")}</span>
           </h2>
-          <p className="mt-0.5 text-[12px] leading-snug text-[#4e7d70]">কে কে টাকা দিচ্ছে, কার কত বাকি আছে এন্ট্রি করুন</p>
+          <p className="mt-0.5 text-[12px] leading-snug text-[#4e7d70]">{t("কে কে টাকা দিচ্ছে, কার কত বাকি আছে এন্ট্রি করুন")}</p>
         </div>
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0a7a62] text-xl font-black text-white">›</span>
       </button>
@@ -260,7 +262,7 @@ export default function CollectionPage() {
           <div className="min-w-0">
             <h2 className="m-0 text-[16px] font-black leading-tight text-[#163c35] sm:text-[18px]">{t("দৈনিক কালেকশন রিপোর্ট")}</h2>
             <p className="m-0 mt-0.5 text-[12px] text-[#74857f]">RMF Micro Finance</p>
-            <p className="m-0 text-[11px] text-[#74857f]">তারিখ: {shortDate}</p>
+            <p className="m-0 text-[11px] text-[#74857f]">{t("তারিখ")}: {shortDate}</p>
           </div>
         </div>
         <button
@@ -269,7 +271,7 @@ export default function CollectionPage() {
           className="no-print mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0a7a62] text-[13px] font-extrabold text-white"
         >
           <span className="grid h-5 w-5 place-items-center rounded bg-white/15 text-[11px]">▣</span>
-          PDF ডাউনলোড / Print
+          {t("PDF ডাউনলোড / Print")}
         </button>
       </section>
 
@@ -277,32 +279,32 @@ export default function CollectionPage() {
       <section className="rounded-[20px] border border-[#dce8e4] bg-white p-3.5 shadow-[0_8px_24px_rgba(18,61,51,.06)] sm:p-5">
         <div className="mb-3 flex items-end justify-between gap-3">
           <div>
-            <h3 className="m-0 text-[16px] font-extrabold text-[#18352f] sm:text-[18px]">কালেকশন তালিকা</h3>
-            <p className="m-0 text-[12px] text-[#75847f]">আজকের কালেকশনের বিস্তারিত তথ্য</p>
+            <h3 className="m-0 text-[16px] font-extrabold text-[#18352f] sm:text-[18px]">{t("কালেকশন তালিকা")}</h3>
+            <p className="m-0 text-[12px] text-[#75847f]">{t("আজকের কালেকশনের বিস্তারিত তথ্য")}</p>
           </div>
           <span className="rounded-full bg-[#eaf7f2] px-3 py-1.5 text-[11px] font-extrabold text-[#07866b]">
-            {rows.length} রেকর্ড
+            {rows.length} {t("রেকর্ড")}
           </span>
         </div>
 
         {rows.length === 0 ? (
           <div className="px-3 py-8 text-center text-[#75847f]">
             <div className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-[#eaf7f2] text-lg text-[#07866b]">✓</div>
-            <p className="mt-2 mb-0 text-[15px] font-bold">কোনো কালেকশন পাওয়া যায়নি।</p>
+            <p className="mt-2 mb-0 text-[15px] font-bold">{t("কোনো কালেকশন পাওয়া যায়নি।")}</p>
             <small className="text-[12px]">
-              উপরে <b>{t("নতুন কালেকশন")}</b> বাটনে চাপ দিয়ে কালেকশন যোগ করুন।
+              {t("উপরে")} <b>{t("নতুন কালেকশন")}</b> {t("বাটনে চাপ দিয়ে কালেকশন যোগ করুন।")}
             </small>
           </div>
         ) : (
           <>
-            <p className="no-print mb-2 text-[11px] font-bold text-[#07866b] sm:hidden">← টেবিল সোয়াইপ করে সব কলাম দেখুন</p>
+            <p className="no-print mb-2 text-[11px] font-bold text-[#07866b] sm:hidden">{t("← টেবিল সোয়াইপ করে সব কলাম দেখুন")}</p>
             <div className="overflow-x-auto rounded-[14px] border border-[#dce8e4]">
               <table className="w-full min-w-[860px] border-collapse text-left">
                 <thead>
                   <tr className="bg-[#082f5f] text-white">
                     {["ক্রমিক", "গ্রাহকের নাম", "মোবাইল নম্বর", "মাধ্যম", "কিস্তি", "বকেয়া", "প্রদেয়", "পরিশোধ", "অবশিষ্ট", "সময়"].map((h) => (
-                      <th key={h} className="whitespace-nowrap px-2.5 py-2.5 text-[11px] font-bold sm:px-3">
-                        {h}
+                      <th key={t(h)} className="whitespace-nowrap px-2.5 py-2.5 text-[11px] font-bold sm:px-3">
+                        {t(h)}
                       </th>
                     ))}
                   </tr>
@@ -314,14 +316,14 @@ export default function CollectionPage() {
                       <tr key={c.id || idx} className="even:bg-[#fbfdfc]">
                         <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px]">{idx + 1}</td>
                         <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px] font-extrabold text-[#18352f]">
-                          {c.customer?.name || c.name || "গ্রাহক"}
+                          {c.customer?.name || c.name || t("গ্রাহক")}
                         </td>
                         <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px]">
                           {c.customer?.mobile || "—"}
                         </td>
                         <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px]">{methodLabel(c.method)}</td>
                         <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px]">
-                          {c.loan > 0 ? installmentLabel(c.installmentNo - 1) : "সঞ্চয়"}
+                          {c.loan > 0 ? installmentLabel(c.installmentNo - 1) : t("সঞ্চয়")}
                         </td>
                         <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px]">{taka(c.due)}</td>
                         <td className="whitespace-nowrap border-b border-[#dce8e4] px-2.5 py-2.5 text-[12px]">{taka(c.paid)}</td>
@@ -339,7 +341,7 @@ export default function CollectionPage() {
                 <tfoot>
                   <tr className="bg-[#f1f8f5] font-extrabold">
                     <td className="px-2.5 py-2.5 text-[12px]" colSpan={5}>
-                      মোট রেকর্ড: {rows.length} জন
+                      {t("মোট রেকর্ড")}: {rows.length} {t("জন")}
                     </td>
                     <td className="px-2.5 py-2.5 text-[12px]">{taka(rows.reduce((s, r) => s + r.due, 0))}</td>
                     <td className="px-2.5 py-2.5 text-[12px]">{taka(totalAll)}</td>
@@ -353,7 +355,7 @@ export default function CollectionPage() {
 
             <div className="no-print mt-3 flex items-center justify-between gap-2">
               <span className="text-[11px] font-bold text-[#75847f]">
-                মোট রেকর্ড: {rows.length} জন
+                {t("মোট রেকর্ড")}: {rows.length} {t("জন")}
               </span>
               <div className="flex gap-1.5">
                 {pager(1, "«")}
@@ -396,7 +398,7 @@ export default function CollectionPage() {
               >
                 ←
               </button>
-              <h3 className="text-[16px] font-black text-[#17352d]">নতুন কালেকশন এন্ট্রি</h3>
+              <h3 className="text-[16px] font-black text-[#17352d]">{t("নতুন কালেকশন এন্ট্রি")}</h3>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
@@ -407,7 +409,7 @@ export default function CollectionPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[13px] font-bold text-[#17352d]">গ্রাহক নির্বাচন</label>
+              <label className="mb-1.5 block text-[13px] font-bold text-[#17352d]">{t("গ্রাহক নির্বাচন")}</label>
               <button
                 type="button"
                 onClick={() => setShowPicker(true)}
@@ -415,31 +417,31 @@ export default function CollectionPage() {
               >
                 <span className="text-lg text-[#087f62]">👥</span>
                 <strong className="min-w-0 flex-1 truncate text-[14px] font-semibold text-[#173b35]">
-                  {selectedCustomer ? `${selectedCustomer.name} · ${selectedCustomer.mobile}` : "গ্রাহক নির্বাচন করুন"}
+                  {selectedCustomer ? `${selectedCustomer.name} · ${selectedCustomer.mobile}` : t("গ্রাহক নির্বাচন করুন")}
                 </strong>
                 <span className="text-2xl leading-none text-[#87a39c]">›</span>
               </button>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#17352d]">কালেকশনের ধরন</label>
+              <label className="mb-1 block text-xs font-bold text-[#17352d]">{t("কালেকশনের ধরন")}</label>
               <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="input font-bold">
-                <option value="LOAN">ঋণের কিস্তি কালেকশন</option>
-                <option value="SAVINGS">সঞ্চয় জমা কালেকশন</option>
+                <option value="LOAN">{t("ঋণের কিস্তি কালেকশন")}</option>
+                <option value="SAVINGS">{t("সঞ্চয় জমা কালেকশন")}</option>
               </select>
             </div>
 
             <div>
               <label className="mb-1 block text-xs font-bold text-[#17352d]">{t("মাধ্যম")}</label>
               <select value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })} className="input font-bold">
-                <option value="CASH">ক্যাশ (নগদ)</option>
+                <option value="CASH">{t("ক্যাশ (নগদ)")}</option>
                 <option value="BKASH">{t("বিকাশ (bKash)")}</option>
                 <option value="NAGAD">{t("নগদ (Nagad)")}</option>
               </select>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#17352d]">পরিমাণ (টাকা)</label>
+              <label className="mb-1 block text-xs font-bold text-[#17352d]">{t("পরিমাণ (টাকা)")}</label>
               <input
                 type="number"
                 required
@@ -452,7 +454,7 @@ export default function CollectionPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#17352d]">তারিখ</label>
+              <label className="mb-1 block text-xs font-bold text-[#17352d]">{t("তারিখ")}</label>
               <input
                 type="date"
                 required
@@ -464,10 +466,10 @@ export default function CollectionPage() {
 
             <div className="flex gap-2 pt-1">
               <button type="submit" disabled={busy || !form.customerId} className="btn-primary flex-1 py-3 text-xs font-bold disabled:opacity-50">
-                {busy ? "সংরক্ষণ হচ্ছে..." : "✓ নিশ্চিত করুন"}
+                {busy ? t("সংরক্ষণ হচ্ছে...") : t("✓ নিশ্চিত করুন")}
               </button>
               <button type="button" onClick={() => setShowModal(false)} className="btn-outline px-4 py-3 text-xs font-bold">
-                বাতিল
+                {t("বাতিল")}
               </button>
             </div>
           </form>

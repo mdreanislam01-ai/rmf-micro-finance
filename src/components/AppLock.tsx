@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 
 // Simple client-side hash for the lock PIN (app-lock convenience, not crypto).
@@ -52,20 +53,20 @@ export default function AppLock() {
       const mod: any = await import("@aparajita/capacitor-biometric-auth");
       const BiometricAuth = mod.BiometricAuth;
       await BiometricAuth.authenticate({
-        reason: "RMF Micro Finance আনলক করুন",
-        cancelTitle: "বাতিল",
+        reason: t("RMF Micro Finance আনলক করুন"),
+        cancelTitle: t("বাতিল"),
       });
       unlock();
     } catch (e: any) {
       const code = e?.code || e?.message || "";
       if (/biometrics are not available|no biometric|not enrolled|biometryNotEnrolled|biometryNotAvailable/i.test(String(code))) {
         setBioState("unavailable");
-        setErr("বায়োমেট্রিক পাওয়া যায়নি — পিন দিয়ে আনলক করুন।");
+        setErr(t("বায়োমেট্রিক পাওয়া যায়নি — পিন দিয়ে আনলক করুন।"));
       } else if (/cancel/i.test(String(code))) {
-        setErr("বাতিল করা হয়েছে।");
+        setErr(t("বাতিল করা হয়েছে।"));
       } else {
         setBioState("unavailable");
-        setErr("পিন দিয়ে আনলক করুন।");
+        setErr(t("পিন দিয়ে আনলক করুন।"));
       }
     } finally {
       setBioState("");
@@ -80,7 +81,7 @@ export default function AppLock() {
       stored = "";
     }
     if (stored && hashPin(pin) === stored) unlock();
-    else setErr("ভুল পিন।");
+    else setErr(t("ভুল পিন।"));
   }
 
   if (!locked) return null;
@@ -89,7 +90,7 @@ export default function AppLock() {
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/95 p-6">
       <div className="w-full max-w-sm rounded-3xl bg-white p-7 text-center shadow-2xl">
         <div className="text-5xl mb-2">🔒</div>
-        <h1 className="text-lg font-extrabold text-slate-800">অ্যাপ লক করা আছে</h1>
+        <h1 className="text-lg font-extrabold text-slate-800">{t("অ্যাপ লক করা আছে")}</h1>
         <p className="text-xs text-slate-500 mt-1">RMF Micro Finance</p>
 
         <button
@@ -97,10 +98,10 @@ export default function AppLock() {
           disabled={bioState === "trying"}
           className="btn-primary w-full mt-5 py-3"
         >
-          {bioState === "trying" ? "যাচাই হচ্ছে..." : "👆 বায়োমেট্রিক দিয়ে আনলক"}
+          {bioState === "trying" ? t("যাচাই হচ্ছে...") : t("👆 বায়োমেট্রিক দিয়ে আনলক")}
         </button>
 
-        <div className="my-4 text-xs text-slate-400">অথবা পিন দিন</div>
+        <div className="my-4 text-xs text-slate-400">{t("অথবা পিন দিন")}</div>
         <div className="flex gap-2">
           <input
             type="password"
@@ -110,7 +111,7 @@ export default function AppLock() {
             value={pin}
             onChange={(e) => setPin(e.target.value)}
           />
-          <button onClick={tryPin} className="btn-primary shrink-0">আনলক</button>
+          <button onClick={tryPin} className="btn-primary shrink-0">{t("আনলক")}</button>
         </div>
         {err && <div className="mt-3 text-sm text-red-600">{err}</div>}
       </div>

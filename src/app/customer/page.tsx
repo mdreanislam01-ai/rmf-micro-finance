@@ -81,7 +81,7 @@ function CustomerDashboardContent() {
         id: "sav-" + st.id,
         date: new Date(st.createdAt),
         type: st.type === "DEPOSIT" ? "SAVINGS_DEPOSIT" : "SAVINGS_WITHDRAW",
-        title: st.type === "DEPOSIT" ? "সঞ্চয় জমা" : "সঞ্চয় উত্তোলন",
+        title: st.type === "DEPOSIT" ? t("সঞ্চয় জমা") : t("সঞ্চয় উত্তোলন"),
         amount: st.amount,
         isCredit: st.type === "DEPOSIT",
       });
@@ -130,7 +130,7 @@ function CustomerDashboardContent() {
     try {
       await generateStatementPdf(data);
     } catch (e: any) {
-      setErr("স্টেটমেন্ট তৈরি হয়নি: " + (e?.message || e));
+      setErr(t("স্টেটমেন্ট তৈরি হয়নি: ") + (e?.message || e));
     } finally {
       setBusyPdf(false);
     }
@@ -140,13 +140,13 @@ function CustomerDashboardContent() {
     return (
       <div className="card text-center p-8 space-y-3">
         <div className="text-3xl">⚠️</div>
-        <h2 className="text-lg font-bold text-[#b82e2e]">তথ্য লোড করা যায়নি</h2>
+        <h2 className="text-lg font-bold text-[#b82e2e]">{t("তথ্য লোড করা যায়নি")}</h2>
         <p className="text-xs text-[#70827d]">{err}</p>
         <button
           onClick={() => window.location.reload()}
           className="btn-primary mt-2"
         >
-          পুনরায় চেষ্টা করুন
+          {t("পুনরায় চেষ্টা করুন")}
         </button>
       </div>
     );
@@ -189,7 +189,7 @@ function CustomerDashboardContent() {
               👤
             </div>
             <div className="flex-1 min-w-0">
-              <span className="text-xs font-bold text-[#70827d] block">স্বাগতম,</span>
+              <span className="text-xs font-bold text-[#70827d] block">{t("স্বাগতম,")}</span>
               <strong className="text-base sm:text-lg font-extrabold text-[#103c32] block truncate">
                 {c?.name || "গ্রাহক"}
               </strong>
@@ -203,24 +203,24 @@ function CustomerDashboardContent() {
           <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-r from-[#087f5b] to-[#0b9b68] text-white p-5 shadow-[0_8px_20px_rgba(8,127,91,.25)]">
             <div className="flex items-start justify-between">
               <div>
-                <span className="text-xs font-bold text-emerald-100 uppercase tracking-wide">মোট ঋণ পরিমাণ</span>
+                <span className="text-xs font-bold text-emerald-100 uppercase tracking-wide">{t("মোট ঋণ পরিমাণ")}</span>
                 <div className="text-3xl font-black mt-1">
                   {money(totalLoanPrincipal)}
                 </div>
               </div>
               <span className="bg-white/20 backdrop-blur-xs text-white text-xs font-bold px-3 py-1 rounded-full border border-white/30">
-                {activeLoan?.status === "ACTIVE" ? "সক্রিয়" : activeLoan ? "পরিশোধিত" : "কোন ঋণ নেই"}
+                {activeLoan?.status === "ACTIVE" ? t("সক্রিয়") : activeLoan ? t("পরিশোধিত") : t("কোন ঋণ নেই")}
               </span>
             </div>
 
             {activeLoan && (
               <div className="mt-4 pt-3 border-t border-white/20 flex items-center justify-between text-xs font-semibold text-emerald-100">
-                <span>কিস্তি: {money(activeLoan.installmentAmount)} ({activeLoan.frequency === "DAILY" ? "দৈনিক" : activeLoan.frequency === "MONTHLY" ? "মাসিক" : "সাপ্তাহিক"})</span>
+                <span>{t("কিস্তি")}: {money(activeLoan.installmentAmount)} ({activeLoan.frequency === "DAILY" ? t("দৈনিক") : activeLoan.frequency === "MONTHLY" ? t("মাসিক") : t("সাপ্তাহিক")})</span>
                 <button
                   onClick={() => setActiveTab("loan")}
                   className="bg-white text-[#087f5b] font-bold px-3 py-1 rounded-lg text-xs hover:bg-emerald-50 transition"
                 >
-                  বিস্তারিত দেখুন →
+                  {t("বিস্তারিত দেখুন →")}
                 </button>
               </div>
             )}
@@ -237,7 +237,7 @@ function CustomerDashboardContent() {
               <div className="w-9 h-9 rounded-xl bg-[#e9f8f1] grid place-items-center text-lg mb-2 text-[#087f5b]">
                 🏦
               </div>
-              <span className="text-xs font-bold text-[#70827d] block">মোট জমা সঞ্চয়</span>
+              <span className="text-xs font-bold text-[#70827d] block">{t("মোট জমা সঞ্চয়")}</span>
               <strong className="text-lg font-black text-[#173b34] block mt-0.5">
                 {money(savingBal)}
               </strong>
@@ -248,12 +248,12 @@ function CustomerDashboardContent() {
               <div className="w-9 h-9 rounded-xl bg-[#edf4ff] grid place-items-center text-lg mb-2 text-[#2d7ff9]">
                 📅
               </div>
-              <span className="text-xs font-bold text-[#70827d] block">আজকের কিস্তি</span>
+              <span className="text-xs font-bold text-[#70827d] block">{t("আজকের কিস্তি")}</span>
               <strong className="text-lg font-black text-[#173b34] block mt-0.5">
                 {money(todayInstallmentAmt)}
               </strong>
               <small className={`block text-[10px] font-bold mt-0.5 ${todayInstallmentPaid ? "text-[#087f5b]" : "text-[#a86700]"}`}>
-                {todayInstallmentPaid ? "(পরিশোধ করা হয়েছে)" : "(আজকের বাকি)"}
+                {todayInstallmentPaid ? t("(পরিশোধ করা হয়েছে)") : t("(আজকের বাকি)")}
               </small>
             </div>
 
@@ -262,7 +262,7 @@ function CustomerDashboardContent() {
               <div className="w-9 h-9 rounded-xl bg-[#f3edff] grid place-items-center text-lg mb-2 text-[#7b4ce2]">
                 🧾
               </div>
-              <span className="text-xs font-bold text-[#70827d] block">মোট পরিশোধিত</span>
+              <span className="text-xs font-bold text-[#70827d] block">{t("মোট পরিশোধিত")}</span>
               <strong className="text-lg font-black text-[#173b34] block mt-0.5">
                 {money(totalLoanPaid)}
               </strong>
@@ -276,7 +276,7 @@ function CustomerDashboardContent() {
               <div className="w-9 h-9 rounded-xl bg-[#fff4df] grid place-items-center text-lg mb-2 text-[#a86700]">
                 ⏱️
               </div>
-              <span className="text-xs font-bold text-[#70827d] block">বাকি কিস্তি</span>
+              <span className="text-xs font-bold text-[#70827d] block">{t("বাকি কিস্তি")}</span>
               <strong className="text-lg font-black text-[#173b34] block mt-0.5">
                 {bnOn() ? toBn(String(remainingInstallmentsCount)) : remainingInstallmentsCount} টি
               </strong>
@@ -287,7 +287,7 @@ function CustomerDashboardContent() {
           {/* 6 Quick Actions Grid (Screen 2 Mockup) */}
           <div className="bg-white rounded-[22px] border border-[#dceae5] p-4 sm:p-5 shadow-sm">
             <h3 className="text-xs font-black uppercase tracking-wider text-[#70827d] mb-3">
-              কুইক সার্ভিস
+              {t("কুইক সার্ভিস")}
             </h3>
             
             <div className="grid grid-cols-3 gap-3 text-center">
@@ -321,7 +321,7 @@ function CustomerDashboardContent() {
                 <div className="w-11 h-11 rounded-xl bg-[#e9f8f1] group-hover:bg-[#087f5b] group-hover:text-white text-[#087f5b] grid place-items-center text-xl transition mb-1.5">
                   📑
                 </div>
-                <span className="text-xs font-bold text-[#173b34]">কিস্তির হিস্ট্রি</span>
+                <span className="text-xs font-bold text-[#173b34]">{t("কিস্তির হিস্ট্রি")}</span>
               </button>
 
               {/* 4. পাসবুক */}
@@ -354,7 +354,7 @@ function CustomerDashboardContent() {
                 <div className="w-11 h-11 rounded-xl bg-[#e9f8f1] group-hover:bg-[#087f5b] group-hover:text-white text-[#087f5b] grid place-items-center text-xl transition mb-1.5">
                   📞
                 </div>
-                <span className="text-xs font-bold text-[#173b34]">যোগাযোগ</span>
+                <span className="text-xs font-bold text-[#173b34]">{t("যোগাযোগ")}</span>
               </button>
             </div>
           </div>
@@ -367,8 +367,8 @@ function CustomerDashboardContent() {
             <div className="flex items-center gap-3">
               <span className="text-2xl">💳</span>
               <div>
-                <strong className="block text-sm font-bold">অনলাইন কিস্তি বা সঞ্চয় জমা দিন</strong>
-                <small className="text-xs text-emerald-100">bKash, Nagad ও কার্ড দিয়ে পেমেন্ট</small>
+                <strong className="block text-sm font-bold">{t("অনলাইন কিস্তি বা সঞ্চয় জমা দিন")}</strong>
+                <small className="text-xs text-emerald-100">{t("bKash, Nagad ও কার্ড দিয়ে পেমেন্ট")}</small>
               </div>
             </div>
             <span className="text-xl font-bold">›</span>
@@ -399,7 +399,7 @@ function CustomerDashboardContent() {
               className="bg-[#087f5b] text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm hover:bg-[#06684b] transition flex items-center gap-1.5"
             >
               <span>+</span>
-              <span>নতুন ঋণ</span>
+              <span>{t("নতুন ঋণ")}</span>
             </Link>
           </div>
 
@@ -410,40 +410,40 @@ function CustomerDashboardContent() {
                 💰
               </div>
               <div>
-                <span className="text-xs text-emerald-100 font-bold block">মোট ঋণ পরিমাণ</span>
+                <span className="text-xs text-emerald-100 font-bold block">{t("মোট ঋণ পরিমাণ")}</span>
                 <strong className="text-2xl font-black block">{money(totalLoanPrincipal)}</strong>
               </div>
             </div>
             <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">
-              {activeLoan?.status === "ACTIVE" ? "সক্রিয়" : "অপেক্ষমান"}
+              {activeLoan?.status === "ACTIVE" ? t("সক্রিয়") : t("অপেক্ষমান")}
             </span>
           </div>
 
           {/* Key-Value Breakdown List (Screen 6 Mockup) */}
           <div className="bg-white rounded-2xl border border-[#dceae5] divide-y divide-[#edf3f0] shadow-sm text-sm">
             <div className="flex items-center justify-between p-3.5">
-              <span className="text-[#70827d] font-semibold">ঋণ শুরুর তারিখ</span>
+              <span className="text-[#70827d] font-semibold">{t("ঋণ শুরুর তারিখ")}</span>
               <strong className="text-[#173b34]">
                 {activeLoan?.startDate ? new Date(activeLoan.startDate).toLocaleDateString("bn-BD") : "12-05-2025"}
               </strong>
             </div>
 
             <div className="flex items-center justify-between p-3.5">
-              <span className="text-[#70827d] font-semibold">ঋণের মেয়াদ</span>
+              <span className="text-[#70827d] font-semibold">{t("ঋণের মেয়াদ")}</span>
               <strong className="text-[#173b34]">
                 {activeLoan?.installmentCount || 20} কিস্তি
               </strong>
             </div>
 
             <div className="flex items-center justify-between p-3.5">
-              <span className="text-[#70827d] font-semibold">সেবার চার্জ (ইন্টারেস্ট)</span>
+              <span className="text-[#70827d] font-semibold">{t("সেবার চার্জ (ইন্টারেস্ট)")}</span>
               <strong className="text-[#173b34]">
                 {activeLoan?.serviceChargePct || 10}%
               </strong>
             </div>
 
             <div className="flex items-center justify-between p-3.5">
-              <span className="text-[#70827d] font-semibold">কিস্তির পরিমাণ ({activeLoan?.frequency === "DAILY" ? "দৈনিক" : activeLoan?.frequency === "MONTHLY" ? "মাসিক" : "সাপ্তাহিক"})</span>
+              <span className="text-[#70827d] font-semibold">{t("কিস্তির পরিমাণ")} ({activeLoan?.frequency === "DAILY" ? t("দৈনিক") : activeLoan?.frequency === "MONTHLY" ? t("মাসিক") : t("সাপ্তাহিক")})</span>
               <strong className="text-[#087f5b] font-bold">
                 {money(activeLoan?.installmentAmount || 500)}
               </strong>
@@ -457,23 +457,23 @@ function CustomerDashboardContent() {
             </div>
 
             <div className="flex items-center justify-between p-3.5">
-              <span className="text-[#70827d] font-semibold">মোট পরিশোধিত</span>
+              <span className="text-[#70827d] font-semibold">{t("মোট পরিশোধিত")}</span>
               <strong className="text-[#087f5b] font-bold">
                 {money(totalLoanPaid)}
               </strong>
             </div>
 
             <div className="flex items-center justify-between p-3.5">
-              <span className="text-[#70827d] font-semibold">অবশিষ্ট ব্যালেন্স</span>
+              <span className="text-[#70827d] font-semibold">{t("অবশিষ্ট ব্যালেন্স")}</span>
               <strong className="text-[#b82e2e] font-bold">
                 {money(remainingLoanBalance)}
               </strong>
             </div>
 
             <div className="flex items-center justify-between p-3.5">
-              <span className="text-[#70827d] font-semibold">ঋণের অবস্থা</span>
+              <span className="text-[#70827d] font-semibold">{t("ঋণের অবস্থা")}</span>
               <span className="badge">
-                {activeLoan?.status === "ACTIVE" ? "সক্রিয়" : "সম্পন্ন"}
+                {activeLoan?.status === "ACTIVE" ? t("সক্রিয়") : t("সম্পন্ন")}
               </span>
             </div>
           </div>
@@ -484,7 +484,7 @@ function CustomerDashboardContent() {
             className="w-full rounded-xl bg-white border border-[#087f5b] text-[#087f5b] hover:bg-[#e9f8f1] p-3.5 font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition"
           >
             <span>📑</span>
-            <span>কিস্তির ইতিহাস দেখুন</span>
+            <span>{t("কিস্তির ইতিহাস দেখুন")}</span>
           </button>
 
         </div>
@@ -522,25 +522,25 @@ function CustomerDashboardContent() {
             className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white p-3.5 font-bold text-sm flex items-center justify-center gap-2 shadow-md transition"
           >
             <span>➕</span>
-            <span>সঞ্চয় জমা করুন</span>
+            <span>{t("সঞ্চয় জমা করুন")}</span>
           </Link>
 
           {/* Recent Savings Transactions (Screen 7 Mockup) */}
           <div className="bg-white rounded-2xl border border-[#dceae5] p-4 shadow-sm space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-[#edf3f0]">
-              <h3 className="text-sm font-extrabold text-[#103c32]">সাম্প্রতিক লেনদেন</h3>
+              <h3 className="text-sm font-extrabold text-[#103c32]">{t("সাম্প্রতিক লেনদেন")}</h3>
               <button
                 onClick={() => setActiveTab("passbook")}
                 className="text-xs font-bold text-[#087f5b] hover:underline"
               >
-                সব দেখুন
+                {t("সব দেখুন")}
               </button>
             </div>
 
             <div className="space-y-2">
               {(data?.savingTx || []).length === 0 ? (
                 <div className="text-center py-6 text-xs text-[#70827d]">
-                  কোন সঞ্চয় লেনদেন পাওয়া যায়নি
+                  {t("কোন সঞ্চয় লেনদেন পাওয়া যায়নি")}
                 </div>
               ) : (
                 (data.savingTx || []).slice(0, 8).map((tx: any) => (
@@ -560,7 +560,7 @@ function CustomerDashboardContent() {
                       </div>
                       <div>
                         <strong className="block text-xs font-bold text-[#173b34]">
-                          {tx.type === "DEPOSIT" ? "জমা (সঞ্চয়)" : "উত্তোলন"}
+                          {tx.type === "DEPOSIT" ? t("জমা (সঞ্চয়)") : t("উত্তোলন")}
                         </strong>
                         <small className="text-[11px] text-[#70827d]">
                           {new Date(tx.createdAt).toLocaleDateString("bn-BD")}
@@ -606,7 +606,7 @@ function CustomerDashboardContent() {
               className="bg-[#087f5b] text-white px-3 py-2 rounded-xl text-xs font-bold hover:bg-[#06684b] transition flex items-center gap-1.5"
             >
               <span>📥</span>
-              <span>{busyPdf ? "PDF হচ্ছে..." : "স্টেটমেন্ট"}</span>
+              <span>{busyPdf ? t("PDF হচ্ছে...") : t("স্টেটমেন্ট")}</span>
             </button>
           </div>
 
@@ -630,7 +630,7 @@ function CustomerDashboardContent() {
             <div className="bg-white rounded-xl border border-[#dceae5] p-3 shadow-xs">
               <div className="flex items-center gap-1.5 text-xs text-[#70827d]">
                 <span>🏦</span>
-                <span>মোট জমা সঞ্চয়</span>
+                <span>{t("মোট জমা সঞ্চয়")}</span>
               </div>
               <strong className="block text-base font-black text-[#087f5b] mt-1">
                 {money(savingBal)}
@@ -640,7 +640,7 @@ function CustomerDashboardContent() {
             <div className="bg-white rounded-xl border border-[#dceae5] p-3 shadow-xs">
               <div className="flex items-center gap-1.5 text-xs text-[#70827d]">
                 <span>💰</span>
-                <span>মোট ঋণ পরিমাণ</span>
+                <span>{t("মোট ঋণ পরিমাণ")}</span>
               </div>
               <strong className="block text-base font-black text-[#173b34] mt-1">
                 {money(totalLoanPrincipal)}
@@ -650,7 +650,7 @@ function CustomerDashboardContent() {
             <div className="bg-white rounded-xl border border-[#dceae5] p-3 shadow-xs">
               <div className="flex items-center gap-1.5 text-xs text-[#70827d]">
                 <span>🧾</span>
-                <span>মোট পরিশোধিত</span>
+                <span>{t("মোট পরিশোধিত")}</span>
               </div>
               <strong className="block text-base font-black text-[#2d7ff9] mt-1">
                 {money(totalLoanPaid)}
@@ -660,7 +660,7 @@ function CustomerDashboardContent() {
             <div className="bg-white rounded-xl border border-[#dceae5] p-3 shadow-xs">
               <div className="flex items-center gap-1.5 text-xs text-[#70827d]">
                 <span>⚠️</span>
-                <span>বাকি পরিশোধ</span>
+                <span>{t("বাকি পরিশোধ")}</span>
               </div>
               <strong className="block text-base font-black text-[#b82e2e] mt-1">
                 {money(remainingLoanBalance)}
@@ -670,15 +670,15 @@ function CustomerDashboardContent() {
 
           {/* Filter Dropdown */}
           <div className="flex items-center justify-between bg-white rounded-xl border border-[#dceae5] p-3">
-            <span className="text-xs font-bold text-[#173b34]">লেনদেনের বিবরণ</span>
+            <span className="text-xs font-bold text-[#173b34]">{t("লেনদেনের বিবরণ")}</span>
             <select
               value={passbookFilter}
               onChange={(e) => setPassbookFilter(e.target.value)}
               className="rounded-lg border border-[#cfe0da] bg-[#f4faf7] px-3 py-1.5 text-xs font-bold text-[#173b34] outline-none"
             >
-              <option value="ALL">সকল লেনদেন</option>
-              <option value="SAVINGS">শুধু সঞ্চয়</option>
-              <option value="LOANS">শুধু ঋণ ও কিস্তি</option>
+              <option value="ALL">{t("সকল লেনদেন")}</option>
+              <option value="SAVINGS">{t("শুধু সঞ্চয়")}</option>
+              <option value="LOANS">{t("শুধু ঋণ ও কিস্তি")}</option>
             </select>
           </div>
 
@@ -688,16 +688,16 @@ function CustomerDashboardContent() {
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="bg-[#f6fbf8] border-b border-[#edf3f0] text-[#58716a]">
-                    <th className="py-3 px-3.5 font-bold">তারিখ</th>
-                    <th className="py-3 px-3.5 font-bold">বিবরণ</th>
-                    <th className="py-3 px-3.5 font-bold text-right">পরিমাণ</th>
+                    <th className="py-3 px-3.5 font-bold">{t("তারিখ")}</th>
+                    <th className="py-3 px-3.5 font-bold">{t("বিবরণ")}</th>
+                    <th className="py-3 px-3.5 font-bold text-right">{t("পরিমাণ")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#edf3f0]">
                   {filteredPassbook.length === 0 ? (
                     <tr>
                       <td colSpan={3} className="py-6 text-center text-[#70827d]">
-                        কোন লেনদেন পাওয়া যায়নি
+                        {t("কোন লেনদেন পাওয়া যায়নি")}
                       </td>
                     </tr>
                   ) : (
@@ -741,13 +741,13 @@ function CustomerDashboardContent() {
             >
               ←
             </button>
-            <h1 className="text-xl font-black text-[#103c32]">কিস্তির ইতিহাস</h1>
+            <h1 className="text-xl font-black text-[#103c32]">{t("কিস্তির ইতিহাস")}</h1>
           </div>
 
           <div className="bg-white rounded-2xl border border-[#dceae5] p-4 shadow-sm space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-[#edf3f0]">
               <div>
-                <strong className="block text-sm font-bold text-[#173b34]">কিস্তি তালিকা</strong>
+                <strong className="block text-sm font-bold text-[#173b34]">{t("কিস্তি তালিকা")}</strong>
                 <small className="text-xs text-[#70827d]">
                   মোট {loanSched.length} টির মধ্যে {loanSched.length - remainingInstallmentsCount} টি পরিশোধিত
                 </small>
@@ -796,7 +796,7 @@ function CustomerDashboardContent() {
                         s.done ? "text-[#087f5b]" : "text-[#ea580c]"
                       }`}
                     >
-                      {s.done ? "পরিশোধিত" : "বকেয়া"}
+                      {s.done ? t("পরিশোধিত") : t("বকেয়া")}
                     </small>
                   </div>
                 </div>
@@ -819,7 +819,7 @@ function CustomerDashboardContent() {
             >
               ←
             </button>
-            <h1 className="text-xl font-black text-[#103c32]">গ্রাহক প্রোফাইল</h1>
+            <h1 className="text-xl font-black text-[#103c32]">{t("গ্রাহক প্রোফাইল")}</h1>
           </div>
 
           <div className="bg-white rounded-2xl border border-[#dceae5] p-5 shadow-sm space-y-4">
@@ -838,19 +838,19 @@ function CustomerDashboardContent() {
 
             <div className="space-y-2.5 text-xs">
               <div className="flex justify-between py-1.5 border-b border-[#edf3f0]">
-                <span className="text-[#70827d] font-bold">এনআইডি নম্বর:</span>
+                <span className="text-[#70827d] font-bold">{t("এনআইডি নম্বর:")}</span>
                 <span className="font-bold text-[#173b34]">{c?.nid || "—"}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-[#edf3f0]">
-                <span className="text-[#70827d] font-bold">পিতার নাম:</span>
+                <span className="text-[#70827d] font-bold">{t("পিতার নাম:")}</span>
                 <span className="font-bold text-[#173b34]">{c?.fatherName || "—"}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-[#edf3f0]">
-                <span className="text-[#70827d] font-bold">গ্রাম/ঠিকানা:</span>
+                <span className="text-[#70827d] font-bold">{t("গ্রাম/ঠিকানা:")}</span>
                 <span className="font-bold text-[#173b34]">{c?.address || "—"}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-[#edf3f0]">
-                <span className="text-[#70827d] font-bold">যোগদানের তারিখ:</span>
+                <span className="text-[#70827d] font-bold">{t("যোগদানের তারিখ:")}</span>
                 <span className="font-bold text-[#173b34]">
                   {c?.createdAt ? new Date(c.createdAt).toLocaleDateString("bn-BD") : "—"}
                 </span>
@@ -863,7 +863,7 @@ function CustomerDashboardContent() {
                 disabled={busyPdf}
                 className="w-full btn-primary"
               >
-                {busyPdf ? "ডাউনলোড হচ্ছে..." : "📥 ফুল স্টেটমেন্ট ডাউনলোড করুন (PDF)"}
+                {busyPdf ? t("ডাউনলোড হচ্ছে...") : t("📥 ফুল স্টেটমেন্ট ডাউনলোড করুন (PDF)")}
               </button>
             </div>
           </div>
@@ -877,7 +877,7 @@ function CustomerDashboardContent() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
           <div className="bg-white rounded-[24px] border border-[#dceae5] max-w-sm w-full p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-[#edf3f0]">
-              <h3 className="text-base font-extrabold text-[#103c32]">📞 যোগাযোগ ও হেল্পলাইন</h3>
+              <h3 className="text-base font-extrabold text-[#103c32]">{t("📞 যোগাযোগ ও হেল্পলাইন")}</h3>
               <button
                 onClick={() => setShowContactModal(false)}
                 className="w-8 h-8 rounded-lg bg-[#f4faf7] text-[#70827d] flex items-center justify-center font-bold"
@@ -893,7 +893,7 @@ function CustomerDashboardContent() {
               >
                 <span className="text-xl">📞</span>
                 <div>
-                  <span className="block text-xs">অফিস হটলাইন</span>
+                  <span className="block text-xs">{t("অফিস হটলাইন")}</span>
                   <span className="text-sm font-extrabold">09649997742</span>
                 </div>
               </a>
@@ -905,8 +905,8 @@ function CustomerDashboardContent() {
               >
                 <span className="text-xl">💬</span>
                 <div>
-                  <span className="block text-xs">সাপোর্ট টিকেট ও বার্তা</span>
-                  <span className="text-xs text-[#70827d]">অনলাইনে আবেদন বা অভিযোগ পাঠান</span>
+                  <span className="block text-xs">{t("সাপোর্ট টিকেট ও বার্তা")}</span>
+                  <span className="text-xs text-[#70827d]">{t("অনলাইনে আবেদন বা অভিযোগ পাঠান")}</span>
                 </div>
               </Link>
             </div>
@@ -915,7 +915,7 @@ function CustomerDashboardContent() {
               onClick={() => setShowContactModal(false)}
               className="w-full btn-ghost"
             >
-              বন্ধ করুন
+              {t("বন্ধ করুন")}
             </button>
           </div>
         </div>
@@ -927,7 +927,7 @@ function CustomerDashboardContent() {
 
 export default function CustomerDashboard() {
   return (
-    <Suspense fallback={<div className="card text-slate-400 p-8 text-center">লোড হচ্ছে...</div>}>
+    <Suspense fallback={<div className="card text-slate-400 p-8 text-center">{t("লোড হচ্ছে...")}</div>}>
       <CustomerDashboardContent />
     </Suspense>
   );

@@ -55,7 +55,7 @@ export default function BackupPage() {
             text: `RMF ব্যাকআপ ফাইল (${dateStr}) - Google Drive-এ সংরক্ষণ করুন`,
             files: [file],
           });
-          setMsg("✅ Google Drive-এ সফলভাবে ফাইল পাঠানো হয়েছে!");
+          setMsg(t("✅ Google Drive-এ সফলভাবে ফাইল পাঠানো হয়েছে!"));
           setBusy(false);
           return;
         } catch (shareErr: any) {
@@ -82,7 +82,7 @@ export default function BackupPage() {
 
       setMsg(`✅ ব্যাকআপ ফাইল (${fileName}) আপনার ডিভাইসে সেভ হয়েছে এবং Google Drive ওপেন হয়েছে।`);
     } catch (e: any) {
-      setErr("ব্যাকআপ প্রক্রিয়া সম্পন্ন করা যায়নি: " + e.message);
+      setErr(t("ব্যাকআপ প্রক্রিয়া সম্পন্ন করা যায়নি: ") + e.message);
     } finally {
       setBusy(false);
     }
@@ -99,7 +99,7 @@ export default function BackupPage() {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    setMsg("✅ পূর্ণ JSON ব্যাকআপ সফলভাবে ডাউনলোড হয়েছে");
+    setMsg(t("✅ পূর্ণ JSON ব্যাকআপ সফলভাবে ডাউনলোড হয়েছে"));
   }
 
   async function downloadExcel() {
@@ -110,7 +110,7 @@ export default function BackupPage() {
       const custRows = customers.map((c: any) => ({
         নাম: c.name, মোবাইল: c.mobile, এনআইডি: c.nid || "", অভিভাবক: c.guardian || "", ঠিকানা: c.address || "",
         এলাকা: c.area || "", সক্রিয়লোন: c.activeLoans, বকেয়া: Math.round(c.totalDue || 0), সঞ্চয়: Math.round(c.savingBalance || 0),
-        স্ট্যাটাস: c.isActive ? "সক্রিয়" : "নিষ্ক্রিয়",
+        স্ট্যাটাস: c.isActive ? t("সক্রিয়") : t("নিষ্ক্রিয়"),
       }));
       const loanRows = loans.map((l: any) => ({
         কাস্টমার: l.customer?.name || "", মোবাইল: l.customer?.mobile || "", মূললোন: l.principal,
@@ -120,9 +120,9 @@ export default function BackupPage() {
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(custRows), "Customers");
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(loanRows), "Loans");
       XLSX.writeFile(wb, `rmf-export-${new Date().toISOString().slice(0, 10)}.xlsx`);
-      setMsg("✅ Excel (Customers + Loans) এক্সপোর্ট সফল হয়েছে");
+      setMsg(t("✅ Excel (Customers + Loans) এক্সপোর্ট সফল হয়েছে"));
     } catch (e: any) {
-      setErr("Excel তৈরি হয়নি: " + (e?.message || e));
+      setErr(t("Excel তৈরি হয়নি: ") + (e?.message || e));
     }
   }
 
@@ -141,10 +141,10 @@ export default function BackupPage() {
         body: JSON.stringify(s),
       });
       if (!res.ok) throw new Error((await res.json()).error);
-      setMsg("✅ সেটিংস সফলভাবে পুনরুদ্ধার হয়েছে");
+      setMsg(t("✅ সেটিংস সফলভাবে পুনরুদ্ধার হয়েছে"));
       load();
     } catch (ex: any) {
-      setErr("রিস্টোর ব্যর্থ: " + (ex?.message || ex));
+      setErr(t("রিস্টোর ব্যর্থ: ") + (ex?.message || ex));
     }
     e.target.value = "";
   }
@@ -161,8 +161,8 @@ export default function BackupPage() {
             ←
           </Link>
           <div>
-            <h1 className="text-xl font-black text-[#17352d]">ব্যাকআপ ও এক্সপোর্ট</h1>
-            <p className="text-xs text-[#789089]">নিরাপদ ডাটা ব্যাকআপ ও ক্লাউড সিঙ্ক</p>
+            <h1 className="text-xl font-black text-[#17352d]">{t("ব্যাকআপ ও এক্সপোর্ট")}</h1>
+            <p className="text-xs text-[#789089]">{t("নিরাপদ ডাটা ব্যাকআপ ও ক্লাউড সিঙ্ক")}</p>
           </div>
         </div>
       </div>
@@ -177,11 +177,11 @@ export default function BackupPage() {
           <strong className="text-lg font-black text-[#17352d] block mt-0.5">{customers.length}</strong>
         </div>
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm text-center">
-          <span className="text-[10px] font-bold text-[#789089] block">মোট লোন</span>
+          <span className="text-[10px] font-bold text-[#789089] block">{t("মোট লোন")}</span>
           <strong className="text-lg font-black text-[#087f55] block mt-0.5">{loans.length}</strong>
         </div>
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm text-center">
-          <span className="text-[10px] font-bold text-[#789089] block">সেটিংস কী</span>
+          <span className="text-[10px] font-bold text-[#789089] block">{t("সেটিংস কী")}</span>
           <strong className="text-lg font-black text-[#17352d] block mt-0.5">{Object.keys(settings).length}</strong>
         </div>
       </div>
@@ -195,9 +195,9 @@ export default function BackupPage() {
             ☁️
           </div>
           <div>
-            <h2 className="text-base font-black text-[#17352d]">Google Drive ব্যাকআপ</h2>
+            <h2 className="text-base font-black text-[#17352d]">{t("Google Drive ব্যাকআপ")}</h2>
             <p className="text-xs text-[#789089]">
-              আপনার সম্পূর্ণ কাস্টমার, লোন, কালেকশন ও সেটিংস সরাসরি গুগল ড্রাইভে সেভ করুন।
+              {t("আপনার সম্পূর্ণ কাস্টমার, লোন, কালেকশন ও সেটিংস সরাসরি গুগল ড্রাইভে সেভ করুন।")}
             </p>
           </div>
         </div>
@@ -210,7 +210,7 @@ export default function BackupPage() {
           className="w-full btn-primary py-3.5 rounded-2xl text-sm font-black shadow-md flex items-center justify-center gap-2 hover:bg-[#066846] transition"
         >
           <span>☁️</span>
-          <span>{busy ? "ফাইল প্রস্তুত হচ্ছে..." : "১-ক্লিকে Google Drive-এ ব্যাকআপ ফাইল পাঠান"}</span>
+          <span>{busy ? t("ফাইল প্রস্তুত হচ্ছে...") : t("১-ক্লিকে Google Drive-এ ব্যাকআপ ফাইল পাঠান")}</span>
         </button>
 
         {/* Secondary Download Actions */}
@@ -220,7 +220,7 @@ export default function BackupPage() {
             className="py-2.5 px-3 rounded-xl bg-[#f6faf8] hover:bg-[#eaf8f2] border border-[#e4eee9] text-xs font-bold text-[#087f55] flex items-center justify-center gap-1.5 transition"
           >
             <span>⬇️</span>
-            <span>পূর্ণ JSON ব্যাকআপ</span>
+            <span>{t("পূর্ণ JSON ব্যাকআপ")}</span>
           </button>
           <button
             onClick={downloadExcel}
@@ -239,12 +239,12 @@ export default function BackupPage() {
             className="text-xs font-bold text-[#087f55] hover:underline flex items-center gap-1"
           >
             <span>📂</span>
-            <span>আমার Google Drive ফোল্ডার খুলুন →</span>
+            <span>{t("আমার Google Drive ফোল্ডার খুলুন →")}</span>
           </a>
         </div>
 
         <div className="p-3 rounded-2xl bg-[#effaf6] border border-[#d4eee5] text-[11px] text-[#52736b] leading-relaxed">
-          🔐 <b>সুরক্ষিত ব্যাকআপ:</b> কোনো জটিল ক্লাউড কনফিগারেশন ছাড়াই ফাইলটি সরাসরি আপনার গুগল একাউন্টে সেভ করার ব্যবস্থা করা হয়েছে।
+          🔐 <b>{t("সুরক্ষিত ব্যাকআপ:")}</b> {t("কোনো জটিল ক্লাউড কনফিগারেশন ছাড়াই ফাইলটি সরাসরি আপনার গুগল একাউন্টে সেভ করার ব্যবস্থা করা হয়েছে।")}
         </div>
       </div>
 
@@ -252,7 +252,7 @@ export default function BackupPage() {
           SETTINGS RESTORE CARD
           ───────────────────────────────────────────── */}
       <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-3">
-        <h2 className="text-sm font-black text-[#17352d]">রিস্টোর (সেটিংস ব্যাকআপ ফাইল থেকে)</h2>
+        <h2 className="text-sm font-black text-[#17352d]">{t("রিস্টোর (সেটিংস ব্যাকআপ ফাইল থেকে)")}</h2>
         <input
           type="file"
           accept="application/json,.json"
@@ -260,7 +260,7 @@ export default function BackupPage() {
           className="input text-xs"
         />
         <p className="text-[10px] text-[#789089]">
-          ব্যাকআপ JSON ফাইল থেকে সেটিংস পুনরুদ্ধার করা যাবে। আর্থিক নিরাপত্তা বজায় রাখতে কাস্টমার ডাটা সর্বদা সুরক্ষিত থাকে।
+          {t("ব্যাকআপ JSON ফাইল থেকে সেটিংস পুনরুদ্ধার করা যাবে। আর্থিক নিরাপত্তা বজায় রাখতে কাস্টমার ডাটা সর্বদা সুরক্ষিত থাকে।")}
         </p>
       </div>
     </div>

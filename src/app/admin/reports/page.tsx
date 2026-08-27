@@ -25,12 +25,12 @@ export default function ReportsPage() {
       const d = await res.json();
       if (d.monthly) {
         await generateMonthlyReportPdf(d.monthly);
-        setMsg("✅ রিপোর্ট সফলভাবে তৈরি হয়েছে");
+        setMsg(t("✅ রিপোর্ট সফলভাবে তৈরি হয়েছে"));
       } else {
-        setMsg("⚠️ মাসিক তথ্য পাওয়া যায়নি");
+        setMsg(t("⚠️ মাসিক তথ্য পাওয়া যায়নি"));
       }
     } catch (e: any) {
-      setMsg("⚠️ রিপোর্ট তৈরি করা যায়নি: " + e.message);
+      setMsg(t("⚠️ রিপোর্ট তৈরি করা যায়নি: ") + e.message);
     } finally {
       setBusy(false);
     }
@@ -49,7 +49,7 @@ export default function ReportsPage() {
           </Link>
           <div>
             <h1 className="text-xl font-black text-[#17352d]">{t("রিপোর্ট")}</h1>
-            <p className="text-xs text-[#789089]">সকল আর্থিক ও বিশ্লেষণমূলক রিপোর্ট</p>
+            <p className="text-xs text-[#789089]">{t("সকল আর্থিক ও বিশ্লেষণমূলক রিপোর্ট")}</p>
           </div>
         </div>
       </div>
@@ -63,7 +63,7 @@ export default function ReportsPage() {
       {/* Reports Selection matching Screen 13 */}
       <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-3">
         <h2 className="text-sm font-extrabold text-[#17352d] pb-2 border-b border-[#edf3f0]">
-          রিপোর্ট নির্বাচন করুন
+          {t("রিপোর্ট নির্বাচন করুন")}
         </h2>
 
         <div className="space-y-2.5">
@@ -85,7 +85,7 @@ export default function ReportsPage() {
                         {r.title}
                       </strong>
                       <small className="block text-[10px] text-[#789089] mt-0.5">
-                        {busy ? "PDF তৈরি হচ্ছে..." : r.desc}
+                        {busy ? t("PDF তৈরি হচ্ছে...") : r.desc}
                       </small>
                     </div>
                   </div>

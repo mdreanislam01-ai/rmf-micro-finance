@@ -31,7 +31,7 @@ export default function TicketsPage() {
     });
     if (res.ok) {
       setReply("");
-      setMsg("✅ উত্তর সফলভাবে পাঠানো হয়েছে");
+      setMsg(t("✅ উত্তর সফলভাবে পাঠানো হয়েছে"));
       load();
     }
   }
@@ -51,7 +51,7 @@ export default function TicketsPage() {
           </Link>
           <div>
             <h1 className="text-xl font-black text-[#17352d]">{t("সাপোর্ট")}</h1>
-            <p className="text-xs text-[#789089]">গ্রাহকদের টিকেট ও সমস্যা সমাধান</p>
+            <p className="text-xs text-[#789089]">{t("গ্রাহকদের টিকেট ও সমস্যা সমাধান")}</p>
           </div>
         </div>
       </div>
@@ -65,7 +65,7 @@ export default function TicketsPage() {
       {/* 4 Summary Cards matching Screen 11 */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3 text-center shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">মোট টিকিট</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("মোট টিকিট")}</span>
           <strong className="text-lg font-black text-[#17352d] block mt-0.5">{total}</strong>
         </div>
 
@@ -94,14 +94,14 @@ export default function TicketsPage() {
                 {selectedTicket.subject}
               </strong>
               <small className="text-[10px] text-[#789089]">
-                গ্রাহক: {selectedTicket.customer?.name} ({selectedTicket.customer?.mobile})
+                {t("গ্রাহক")}: {selectedTicket.customer?.name} ({selectedTicket.customer?.mobile})
               </small>
             </div>
             <button
               onClick={() => setOpenId(null)}
               className="text-xs text-[#087f55] font-bold"
             >
-              ✕ বন্ধ
+              {t("✕ বন্ধ")}
             </button>
           </div>
 
@@ -116,7 +116,7 @@ export default function TicketsPage() {
                 }`}
               >
                 <div className="font-bold mb-1">
-                  {m.senderType === "STAFF" ? "অফিস সাপোর্ট" : selectedTicket.customer?.name}
+                  {m.senderType === "STAFF" ? t("অফিস সাপোর্ট") : selectedTicket.customer?.name}
                 </div>
                 <div>{m.message}</div>
               </div>
@@ -134,7 +134,7 @@ export default function TicketsPage() {
               onClick={() => sendReply(selectedTicket.id)}
               className="btn-primary text-xs px-4"
             >
-              পাঠান
+              {t("পাঠান")}
             </button>
           </div>
         </div>
@@ -143,43 +143,43 @@ export default function TicketsPage() {
       {/* Tickets List matching Screen 11 */}
       <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-3">
         <h2 className="text-sm font-extrabold text-[#17352d] pb-2 border-b border-[#edf3f0]">
-          সাম্প্রতিক টিকিট
+          {t("সাম্প্রতিক টিকিট")}
         </h2>
 
         <div className="space-y-2">
           {tickets.length === 0 ? (
             <div className="text-center py-6 text-xs text-[#789089]">
-              কোন সাপোর্ট টিকিট পাওয়া যায়নি
+              {t("কোন সাপোর্ট টিকিট পাওয়া যায়নি")}
             </div>
           ) : (
-            tickets.map((t) => (
+            tickets.map((tk) => (
               <div
-                key={t.id}
-                onClick={() => setOpenId(t.id)}
+                key={tk.id}
+                onClick={() => setOpenId(tk.id)}
                 className="flex items-center justify-between p-3.5 rounded-2xl bg-[#f6faf8] border border-[#e4eee9] hover:border-[#087f55] transition cursor-pointer"
               >
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-bold bg-[#eaf8f2] text-[#087f55] px-2 py-0.5 rounded-md">
-                      TKT-{String(t.id).slice(0, 5)}
+                      TKT-{String(tk.id).slice(0, 5)}
                     </span>
-                    <strong className="text-xs font-extrabold text-[#17352d]">{t.subject}</strong>
+                    <strong className="text-xs font-extrabold text-[#17352d]">{tk.subject}</strong>
                   </div>
                   <small className="text-[10px] text-[#789089] block mt-1">
-                    {t.customer?.name || "গ্রাহক"} • {new Date(t.createdAt).toLocaleDateString("bn-BD")}
+                    {tk.customer?.name || t("গ্রাহক")} • {new Date(tk.createdAt).toLocaleDateString()}
                   </small>
                 </div>
 
                 <span
                   className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${
-                    t.status === "OPEN"
+                    tk.status === "OPEN"
                       ? "bg-[#fff3e4] text-[#c26f00]"
-                      : t.status === "REPLIED"
+                      : tk.status === "REPLIED"
                       ? "bg-[#eaf5fb] text-[#2d79ad]"
                       : "bg-[#eaf8f2] text-[#087f55]"
                   }`}
                 >
-                  {t.status === "OPEN" ? "খোলা" : t.status === "REPLIED" ? "রিপ্লাই" : "সমাধান"}
+                  {tk.status === "OPEN" ? t("খোলা") : tk.status === "REPLIED" ? t("রিপ্লাই") : t("সমাধান")}
                 </span>
               </div>
             ))

@@ -60,7 +60,7 @@ export default function LoansPage() {
       });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error || "ঋণ তৈরি করা যায়নি");
-      setMsg("✅ নতুন ঋণ সফলভাবে প্রদান করা হয়েছে");
+      setMsg(t("✅ নতুন ঋণ সফলভাবে প্রদান করা হয়েছে"));
       setShowForm(false);
       setForm({ ...EMPTY });
       load();
@@ -102,7 +102,7 @@ export default function LoansPage() {
           </Link>
           <div>
             <h1 className="text-xl font-black text-[#17352d]">{t("লোন")}</h1>
-            <p className="text-xs text-[#789089]">সকল সক্রিয় ও সম্পন্ন ঋণের তালিকা</p>
+            <p className="text-xs text-[#789089]">{t("সকল সক্রিয় ও সম্পন্ন ঋণের তালিকা")}</p>
           </div>
         </div>
 
@@ -111,7 +111,7 @@ export default function LoansPage() {
           className="bg-[#087f55] hover:bg-[#056844] text-white px-4 py-2.5 rounded-2xl text-xs font-black shadow-sm transition flex items-center gap-1.5"
         >
           <span>＋</span>
-          <span>নতুন ঋণ</span>
+          <span>{t("নতুন ঋণ")}</span>
         </button>
       </div>
 
@@ -129,14 +129,14 @@ export default function LoansPage() {
       {/* 4 Metric Cards matching Screen 6 */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">মোট লোন</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("মোট লোন")}</span>
           <strong className="text-lg font-black text-[#17352d] block mt-1">
             {money(totalDisbursed)}
           </strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">চলমান ঋণ</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("চলমান ঋণ")}</span>
           <strong className="text-lg font-black text-[#087f55] block mt-1">
             {activeLoanCount} টি
           </strong>
@@ -150,7 +150,7 @@ export default function LoansPage() {
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">ওভারডিউ</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("ওভারডিউ")}</span>
           <strong className="text-lg font-black text-[#b82e2e] block mt-1">
             {overdueCount} টি
           </strong>
@@ -160,7 +160,7 @@ export default function LoansPage() {
       {/* Loans List Section */}
       <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[#edf3f0]">
-          <h2 className="text-sm font-extrabold text-[#17352d]">ঋণের তালিকা</h2>
+          <h2 className="text-sm font-extrabold text-[#17352d]">{t("ঋণের তালিকা")}</h2>
           <div className="flex items-center gap-2">
             <input
               type="search"
@@ -174,14 +174,14 @@ export default function LoansPage() {
               className="text-xs font-bold text-[#087f55] px-2.5 py-1.5 rounded-xl bg-[#eaf8f2] hover:bg-[#d5f0e3] transition flex items-center gap-1"
             >
               <span>👥</span>
-              <span>গ্রাহক বাছুন</span>
+              <span>{t("গ্রাহক বাছুন")}</span>
             </button>
           </div>
         </div>
 
         <div className="space-y-3">
           {filteredLoans.length === 0 ? (
-            <div className="py-8 text-center text-xs text-[#789089]">কোন ঋণ পাওয়া যায়নি</div>
+            <div className="py-8 text-center text-xs text-[#789089]">{t("কোন ঋণ পাওয়া যায়নি")}</div>
           ) : (
             filteredLoans.map((l) => (
               <div
@@ -204,7 +204,7 @@ export default function LoansPage() {
                   </div>
 
                   <span className="px-2.5 py-1 rounded-full text-[11px] font-black bg-[#dff5eb] text-[#087f55]">
-                    চলমান
+                    {t("চলমান")}
                   </span>
                 </div>
 
@@ -250,7 +250,7 @@ export default function LoansPage() {
             className="bg-white rounded-3xl border border-[#e4eee9] max-w-md w-full p-6 space-y-3.5 shadow-2xl overflow-y-auto max-h-[90vh]"
           >
             <div className="flex items-center justify-between pb-3 border-b border-[#edf3f0]">
-              <h3 className="font-black text-sm text-[#17352d]">নতুন ঋণ প্রদান ফর্ম</h3>
+              <h3 className="font-black text-sm text-[#17352d]">{t("নতুন ঋণ প্রদান ফর্ম")}</h3>
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
@@ -262,7 +262,7 @@ export default function LoansPage() {
 
             {/* Selected Customer Card or Button to Pick */}
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">গ্রাহক নির্বাচন</label>
+              <label className="block text-xs font-bold text-[#17352d] mb-1">{t("গ্রাহক নির্বাচন")}</label>
               {selectedCustomer ? (
                 <div className="flex items-center justify-between p-3 rounded-2xl bg-[#eaf8f2] border border-[#bce8d2]">
                   <div className="flex items-center gap-2.5">
@@ -279,7 +279,7 @@ export default function LoansPage() {
                     onClick={() => setShowPicker(true)}
                     className="text-xs font-bold text-[#087f55] underline hover:text-[#066846]"
                   >
-                    পরিবর্তন
+                    {t("পরিবর্তন")}
                   </button>
                 </div>
               ) : (
@@ -289,14 +289,14 @@ export default function LoansPage() {
                   className="w-full py-3 px-4 rounded-2xl border-2 border-dashed border-[#087f55]/40 hover:border-[#087f55] bg-[#f6faf8] hover:bg-[#eaf8f2] text-xs font-bold text-[#087f55] flex items-center justify-center gap-2 transition"
                 >
                   <span>👥</span>
-                  <span>গ্রাহক নির্বাচন করুন (খুঁজতে চাপুন)</span>
+                  <span>{t("গ্রাহক নির্বাচন করুন (খুঁজতে চাপুন)")}</span>
                 </button>
               )}
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-xs font-bold text-[#17352d] mb-1">মূল ঋণ (টাকা)</label>
+                <label className="block text-xs font-bold text-[#17352d] mb-1">{t("মূল ঋণ (টাকা)")}</label>
                 <input
                   className="input font-bold"
                   type="number"
@@ -307,7 +307,7 @@ export default function LoansPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#17352d] mb-1">সার্ভিস চার্জ (%)</label>
+                <label className="block text-xs font-bold text-[#17352d] mb-1">{t("সার্ভিস চার্জ (%)")}</label>
                 <input
                   className="input font-bold"
                   type="number"
@@ -320,7 +320,7 @@ export default function LoansPage() {
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-xs font-bold text-[#17352d] mb-1">কিস্তি সংখ্যা</label>
+                <label className="block text-xs font-bold text-[#17352d] mb-1">{t("কিস্তি সংখ্যা")}</label>
                 <input
                   className="input font-bold"
                   type="number"
@@ -331,7 +331,7 @@ export default function LoansPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#17352d] mb-1">ফ্রিকোয়েন্সি</label>
+                <label className="block text-xs font-bold text-[#17352d] mb-1">{t("ফ্রিকোয়েন্সি")}</label>
                 <select
                   className="input font-bold"
                   value={form.frequency}
@@ -346,11 +346,11 @@ export default function LoansPage() {
 
             <div className="p-3 bg-[#f6faf8] rounded-2xl border border-[#e4eee9] text-xs space-y-1">
               <div className="flex justify-between">
-                <span className="text-[#789089]">মোট পরিশোধযোগ্য:</span>
+                <span className="text-[#789089]">{t("মোট পরিশোধযোগ্য:")}</span>
                 <strong className="text-[#17352d]">{money(breakdown.totalReceivable)}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#789089]">প্রতি কিস্তি:</span>
+                <span className="text-[#789089]">{t("প্রতি কিস্তি:")}</span>
                 <strong className="text-[#087f55]">{money(breakdown.installmentAmount)}</strong>
               </div>
             </div>
@@ -361,14 +361,14 @@ export default function LoansPage() {
                 disabled={saving || !form.customerId}
                 className="btn-primary flex-1 py-3 text-xs font-bold disabled:opacity-50"
               >
-                {saving ? "প্রক্রিয়াকরণ..." : "✓ ঋণ প্রদান নিশ্চিত করুন"}
+                {saving ? t("প্রক্রিয়াকরণ...") : t("✓ ঋণ প্রদান নিশ্চিত করুন")}
               </button>
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
                 className="btn-outline px-4 py-3 text-xs font-bold"
               >
-                বাতিল
+                {t("বাতিল")}
               </button>
             </div>
           </form>

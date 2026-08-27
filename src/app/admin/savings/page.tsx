@@ -44,7 +44,7 @@ export default function SavingsPage() {
       });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error || "সঞ্চয় এন্ট্রি করা যায়নি");
-      setMsg(`✅ সঞ্চয় ${form.type === "DEPOSIT" ? "জমা" : "উত্তোলন"} সফল হয়েছে`);
+      setMsg(`✅ সঞ্চয় ${form.type === "DEPOSIT" ? t("জমা") : t("উত্তোলন")} সফল হয়েছে`);
       setShowForm(false);
       setForm({ customerId: "", type: "DEPOSIT", amount: "500", note: "" });
       load();
@@ -68,7 +68,7 @@ export default function SavingsPage() {
           </Link>
           <div>
             <h1 className="text-xl font-black text-[#17352d]">{t("সঞ্চয়")}</h1>
-            <p className="text-xs text-[#789089]">সঞ্চয় হিসাব ও লেনদেন খতিয়ান</p>
+            <p className="text-xs text-[#789089]">{t("সঞ্চয় হিসাব ও লেনদেন খতিয়ান")}</p>
           </div>
         </div>
 
@@ -77,7 +77,7 @@ export default function SavingsPage() {
           className="bg-[#087f55] hover:bg-[#056844] text-white px-4 py-2.5 rounded-2xl text-xs font-black shadow-sm transition flex items-center gap-1.5"
         >
           <span>＋</span>
-          <span>সঞ্চয় এন্ট্রি</span>
+          <span>{t("সঞ্চয় এন্ট্রি")}</span>
         </button>
       </div>
 
@@ -102,21 +102,21 @@ export default function SavingsPage() {
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">সঞ্চয়কারী</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("সঞ্চয়কারী")}</span>
           <strong className="text-lg font-black text-[#087f55] block mt-1">
             {saverCount} জন
           </strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">আজকের জমা</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("আজকের জমা")}</span>
           <strong className="text-lg font-black text-[#2d79ad] block mt-1">
             {money(todayDeposit)}
           </strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">আজকের উত্তোলন</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("আজকের উত্তোলন")}</span>
           <strong className="text-lg font-black text-[#b82e2e] block mt-1">
             {money(todayWithdraw)}
           </strong>
@@ -126,7 +126,7 @@ export default function SavingsPage() {
       {/* Transactions List */}
       <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-3">
         <div className="flex items-center justify-between pb-2 border-b border-[#edf3f0]">
-          <h2 className="text-sm font-extrabold text-[#17352d]">সঞ্চয় লেনদেনসমূহ</h2>
+          <h2 className="text-sm font-extrabold text-[#17352d]">{t("সঞ্চয় লেনদেনসমূহ")}</h2>
           <button
             onClick={() => setShowPicker(true)}
             className="text-xs font-bold text-[#087f55] hover:underline flex items-center gap-1"
@@ -138,7 +138,7 @@ export default function SavingsPage() {
 
         <div className="space-y-2.5">
           {txs.length === 0 ? (
-            <div className="text-center py-6 text-xs text-[#789089]">কোন সঞ্চয় লেনদেন পাওয়া যায়নি</div>
+            <div className="text-center py-6 text-xs text-[#789089]">{t("কোন সঞ্চয় লেনদেন পাওয়া যায়নি")}</div>
           ) : (
             txs.slice(0, 15).map((x) => (
               <div
@@ -158,7 +158,7 @@ export default function SavingsPage() {
                       {x.customer?.name || "গ্রাহক সঞ্চয়"}
                     </strong>
                     <small className="text-[10px] text-[#789089]">
-                      {x.type === "DEPOSIT" ? "সঞ্চয় জমা" : "সঞ্চয় উত্তোলন"} • {new Date(x.createdAt).toLocaleDateString("bn-BD")}
+                      {x.type === "DEPOSIT" ? t("সঞ্চয় জমা") : t("সঞ্চয় উত্তোলন")} • {new Date(x.createdAt).toLocaleDateString("bn-BD")}
                     </small>
                   </div>
                 </div>
@@ -196,7 +196,7 @@ export default function SavingsPage() {
             className="bg-white rounded-3xl border border-[#e4eee9] max-w-md w-full p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between pb-3 border-b border-[#edf3f0]">
-              <h3 className="font-extrabold text-sm text-[#17352d]">সঞ্চয় জমা / উত্তোলন এন্ট্রি</h3>
+              <h3 className="font-extrabold text-sm text-[#17352d]">{t("সঞ্চয় জমা / উত্তোলন এন্ট্রি")}</h3>
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
@@ -208,7 +208,7 @@ export default function SavingsPage() {
 
             {/* Selected Customer Card or Button to Pick */}
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">গ্রাহক নির্বাচন</label>
+              <label className="block text-xs font-bold text-[#17352d] mb-1">{t("গ্রাহক নির্বাচন")}</label>
               {selectedCustomer ? (
                 <div className="flex items-center justify-between p-3 rounded-2xl bg-[#eaf8f2] border border-[#bce8d2]">
                   <div className="flex items-center gap-2.5">
@@ -225,7 +225,7 @@ export default function SavingsPage() {
                     onClick={() => setShowPicker(true)}
                     className="text-xs font-bold text-[#087f55] underline hover:text-[#066846]"
                   >
-                    পরিবর্তন
+                    {t("পরিবর্তন")}
                   </button>
                 </div>
               ) : (
@@ -235,25 +235,25 @@ export default function SavingsPage() {
                   className="w-full py-3 px-4 rounded-2xl border-2 border-dashed border-[#087f55]/40 hover:border-[#087f55] bg-[#f6faf8] hover:bg-[#eaf8f2] text-xs font-bold text-[#087f55] flex items-center justify-center gap-2 transition"
                 >
                   <span>👥</span>
-                  <span>গ্রাহক নির্বাচন করুন (খুঁজতে চাপুন)</span>
+                  <span>{t("গ্রাহক নির্বাচন করুন (খুঁজতে চাপুন)")}</span>
                 </button>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">লেনদেনের ধরন</label>
+              <label className="block text-xs font-bold text-[#17352d] mb-1">{t("লেনদেনের ধরন")}</label>
               <select
                 value={form.type}
                 onChange={(e) => setForm({ ...form, type: e.target.value })}
                 className="input font-bold"
               >
-                <option value="DEPOSIT">সঞ্চয় জমা (Deposit)</option>
-                <option value="WITHDRAW">সঞ্চয় উত্তোলন (Withdraw)</option>
+                <option value="DEPOSIT">{t("সঞ্চয় জমা (Deposit)")}</option>
+                <option value="WITHDRAW">{t("সঞ্চয় উত্তোলন (Withdraw)")}</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">পরিমাণ (টাকা)</label>
+              <label className="block text-xs font-bold text-[#17352d] mb-1">{t("পরিমাণ (টাকা)")}</label>
               <input
                 type="number"
                 required
@@ -265,7 +265,7 @@ export default function SavingsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">মন্তব্য (ঐচ্ছিক)</label>
+              <label className="block text-xs font-bold text-[#17352d] mb-1">{t("মন্তব্য (ঐচ্ছিক)")}</label>
               <input
                 type="text"
                 value={form.note}
@@ -281,14 +281,14 @@ export default function SavingsPage() {
                 disabled={saving || !form.customerId}
                 className="btn-primary flex-1 py-3 text-xs font-bold disabled:opacity-50"
               >
-                {saving ? "সংরক্ষণ হচ্ছে..." : "✓ নিশ্চিত করুন"}
+                {saving ? t("সংরক্ষণ হচ্ছে...") : t("✓ নিশ্চিত করুন")}
               </button>
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
                 className="btn-outline px-4 py-3 text-xs font-bold"
               >
-                বাতিল
+                {t("বাতিল")}
               </button>
             </div>
           </form>

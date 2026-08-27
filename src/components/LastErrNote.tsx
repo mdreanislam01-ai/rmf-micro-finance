@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 
 /**
@@ -29,7 +30,7 @@ export default function LastErrNote() {
   if (!info) return null;
   return (
     <div className="fixed inset-x-0 bottom-0 z-[130] bg-amber-500 text-amber-950 text-[11px] px-3 py-2 flex items-center gap-2 shadow-lg">
-      <span className="flex-1 break-words">🛠 শেষ সমস্যার পেজ (স্ক্রিনশট দিন): {info}</span>
+      <span className="flex-1 break-words">🛠 {t("শেষ সমস্যার পেজ (স্ক্রিনশট দিন)")}: {info}</span>
       <button
         onClick={() => {
           try {

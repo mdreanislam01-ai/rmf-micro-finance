@@ -666,7 +666,7 @@ export default function CustomerLoginClient({
           <h1 className="text-2xl font-black text-[#103c32]">RMF</h1>
           <div className="text-xs font-bold text-[#087f5b] uppercase tracking-wider mb-2">Micro Finance</div>
           <h2 className="text-xl font-extrabold text-[#103c32]">{t("কাস্টমার লগইন")}</h2>
-          <p className="text-xs font-semibold text-[#70827d] mt-0.5">আপনার তথ্য দেখতে লগইন করুন</p>
+          <p className="text-xs font-semibold text-[#70827d] mt-0.5">{t("আপনার তথ্য দেখতে লগইন করুন")}</p>
         </div>
 
         {/* Status Alerts */}
@@ -689,7 +689,7 @@ export default function CustomerLoginClient({
         {view === "login" && (
           <form onSubmit={handlePinLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-[#173b34] mb-1.5">মোবাইল নাম্বার</label>
+              <label className="block text-xs font-bold text-[#173b34] mb-1.5">{t("মোবাইল নাম্বার")}</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#70827d]">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -709,7 +709,7 @@ export default function CustomerLoginClient({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#173b34] mb-1.5">পাসওয়ার্ড / পিন</label>
+              <label className="block text-xs font-bold text-[#173b34] mb-1.5">{t("পাসওয়ার্ড / পিন")}</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#70827d]">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -740,7 +740,7 @@ export default function CustomerLoginClient({
               disabled={loading}
               className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-base shadow-[0_4px_16px_rgba(8,127,91,.25)] transition duration-150 disabled:opacity-50"
             >
-              {loading ? "লগইন হচ্ছে..." : "লগইন"}
+              {loading ? t("লগইন হচ্ছে...") : t("লগইন")}
             </button>
 
             {/* Sub-actions */}
@@ -753,7 +753,7 @@ export default function CustomerLoginClient({
                 }}
                 className="text-xs font-bold text-[#087f5b] hover:underline"
               >
-                পাসওয়ার্ড ভুলে গেছেন?
+                {t("পাসওয়ার্ড ভুলে গেছেন?")}
               </button>
 
               <button
@@ -764,7 +764,7 @@ export default function CustomerLoginClient({
                 }}
                 className="text-xs font-bold text-[#2d7ff9] hover:underline"
               >
-                📱 SMS OTP লগইন
+                {t("📱 SMS OTP লগইন")}
               </button>
             </div>
 
@@ -789,9 +789,9 @@ export default function CustomerLoginClient({
             >
               <div className="flex items-center justify-center gap-2 text-sm font-extrabold text-[#087f5b]">
                 <span>👤</span>
-                <span>নিবন্ধন করুন</span>
+                <span>{t("নিবন্ধন করুন")}</span>
               </div>
-              <small className="block text-[11px] text-[#70827d] mt-0.5">নতুন হলে এখানে রেজিস্ট্রেশন করুন</small>
+              <small className="block text-[11px] text-[#70827d] mt-0.5">{t("নতুন হলে এখানে রেজিস্ট্রেশন করুন")}</small>
             </button>
           </form>
         )}
@@ -803,11 +803,11 @@ export default function CustomerLoginClient({
           <div className="space-y-4">
             <div className="text-center pb-1">
               <h3 className="text-sm font-extrabold text-[#103c32]">
-                {otpLoginSent ? "OTP কোড যাচাই করুন" : "মোবাইলে সরাসরি OTP দিয়ে লগইন"}
+                {otpLoginSent ? t("OTP কোড যাচাই করুন") : t("মোবাইলে সরাসরি OTP দিয়ে লগইন")}
               </h3>
               <p className="text-xs text-[#70827d] mt-0.5">
                 {otpLoginSent
-                  ? `${mobile} নম্বরে পাঠানো ৬ সংখ্যার কোড লিখুন`
+                  ? `${mobile} ${t("নম্বরে পাঠানো ৬ সংখ্যার কোড লিখুন")}`
                   : "আপনার নিবন্ধিত মোবাইল নম্বর দিন"}
               </p>
             </div>
@@ -815,7 +815,7 @@ export default function CustomerLoginClient({
             {!otpLoginSent ? (
               <form onSubmit={handleSendLoginOTP} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#173b34] mb-1.5">মোবাইল নাম্বার</label>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1.5">{t("মোবাইল নাম্বার")}</label>
                   <input
                     className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-3 text-sm outline-none transition focus:border-[#087f5b] focus:ring-2 focus:ring-[#087f5b]/15 placeholder:text-slate-400 font-medium"
                     type="tel"
@@ -831,7 +831,7 @@ export default function CustomerLoginClient({
                   disabled={loading}
                   className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-md transition"
                 >
-                  {loading ? "SMS পাঠানো হচ্ছে..." : "📱 SMS OTP পাঠান"}
+                  {loading ? t("SMS পাঠানো হচ্ছে...") : t("📱 SMS OTP পাঠান")}
                 </button>
               </form>
             ) : (
@@ -854,7 +854,7 @@ export default function CustomerLoginClient({
                   disabled={loading}
                   className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-md transition"
                 >
-                  {loading ? "যাচাই হচ্ছে..." : "✓ লগইন নিশ্চিত করুন"}
+                  {loading ? t("যাচাই হচ্ছে...") : t("✓ লগইন নিশ্চিত করুন")}
                 </button>
 
                 <button
@@ -865,7 +865,7 @@ export default function CustomerLoginClient({
                   }}
                   className="w-full text-center text-xs text-[#70827d] hover:text-[#087f5b]"
                 >
-                  ← নম্বর সংশোধন বা পুনরায় কোড পাঠান
+                  {t("← নম্বর সংশোধন বা পুনরায় কোড পাঠান")}
                 </button>
               </form>
             )}
@@ -879,7 +879,7 @@ export default function CustomerLoginClient({
                 }}
                 className="text-xs font-bold text-[#087f5b] hover:underline"
               >
-                ← পাসওয়ার্ড / পিন দিয়ে লগইন করুন
+                {t("← পাসওয়ার্ড / পিন দিয়ে লগইন করুন")}
               </button>
             </div>
           </div>
@@ -892,7 +892,7 @@ export default function CustomerLoginClient({
           <div className="space-y-4">
             <div className="text-center pb-1">
               <h3 className="text-sm font-extrabold text-[#103c32]">
-                {regOtpSent ? "OTP যাচাই করে একাউন্ট নিশ্চিত করুন" : "নতুন কাস্টমার নিবন্ধন"}
+                {regOtpSent ? t("OTP যাচাই করে একাউন্ট নিশ্চিত করুন") : t("নতুন কাস্টমার নিবন্ধন")}
               </h3>
             </div>
 
@@ -935,7 +935,7 @@ export default function CustomerLoginClient({
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-xs font-bold text-[#173b34] mb-1">পিন (৪-৬ সংখ্যা) *</label>
+                    <label className="block text-xs font-bold text-[#173b34] mb-1">{t("পিন (৪-৬ সংখ্যা) *")}</label>
                     <input
                       className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b] text-center font-bold"
                       type="password"
@@ -947,7 +947,7 @@ export default function CustomerLoginClient({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#173b34] mb-1">পিন নিশ্চিত *</label>
+                    <label className="block text-xs font-bold text-[#173b34] mb-1">{t("পিন নিশ্চিত *")}</label>
                     <input
                       className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b] text-center font-bold"
                       type="password"
@@ -961,7 +961,7 @@ export default function CustomerLoginClient({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#173b34] mb-1">ঠিকানা (ঐচ্ছিক)</label>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">{t("ঠিকানা (ঐচ্ছিক)")}</label>
                   <input
                     className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#087f5b]"
                     type="text"
@@ -977,7 +977,7 @@ export default function CustomerLoginClient({
                   className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3 px-4 font-extrabold text-sm shadow-md transition mt-2 flex items-center justify-center gap-2"
                 >
                   <span>📱</span>
-                  <span>{loading ? "SMS পাঠানো হচ্ছে..." : "SMS OTP পাঠিয়ে একাউন্ট খুলুন"}</span>
+                  <span>{loading ? t("SMS পাঠানো হচ্ছে...") : t("SMS OTP পাঠিয়ে একাউন্ট খুলুন")}</span>
                 </button>
 
                 <div className="relative my-2">
@@ -985,7 +985,7 @@ export default function CustomerLoginClient({
                     <div className="w-full border-t border-[#dceae5]"></div>
                   </div>
                   <div className="relative flex justify-center text-xs">
-                    <span className="bg-white px-2 text-[#70827d] font-bold">অথবা দ্রুত রেজিস্ট্রেশন</span>
+                    <span className="bg-white px-2 text-[#70827d] font-bold">{t("অথবা দ্রুত রেজিস্ট্রেশন")}</span>
                   </div>
                 </div>
 
@@ -996,14 +996,14 @@ export default function CustomerLoginClient({
                   className="w-full rounded-xl border-2 border-[#087f5b] hover:bg-[#eaf8f2] text-[#087f5b] py-3 px-4 font-extrabold text-sm transition flex items-center justify-center gap-2 shadow-xs"
                 >
                   <span>⚡</span>
-                  <span>সরাসরি পিন দিয়ে একাউন্ট খুলুন (OTP ছাড়া)</span>
+                  <span>{t("সরাসরি পিন দিয়ে একাউন্ট খুলুন (OTP ছাড়া)")}</span>
                 </button>
               </form>
             ) : (
               <form onSubmit={handleVerifyRegOTP} className="space-y-4">
                 <div className="text-center">
                   <p className="text-xs text-[#70827d]">
-                    <strong>{regMobile}</strong> নম্বরে পাঠানো ৬ সংখ্যার OTP কোড লিখুন:
+                    <strong>{regMobile}</strong> {t("নম্বরে পাঠানো ৬ সংখ্যার OTP কোড লিখুন:")}
                   </p>
                 </div>
 
@@ -1025,7 +1025,7 @@ export default function CustomerLoginClient({
                   disabled={loading}
                   className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-md transition"
                 >
-                  {loading ? "যাচাই হচ্ছে..." : "✓ ভেরিফাই করে একাউন্ট চালু করুন"}
+                  {loading ? t("যাচাই হচ্ছে...") : t("✓ ভেরিফাই করে একাউন্ট চালু করুন")}
                 </button>
 
                 <button
@@ -1036,7 +1036,7 @@ export default function CustomerLoginClient({
                   }}
                   className="w-full text-center text-xs text-[#70827d] hover:text-[#087f5b]"
                 >
-                  ← সংশোধন বা পুনরায় কোড পাঠান
+                  {t("← সংশোধন বা পুনরায় কোড পাঠান")}
                 </button>
               </form>
             )}
@@ -1050,7 +1050,7 @@ export default function CustomerLoginClient({
                 }}
                 className="text-xs font-bold text-[#087f5b] hover:underline"
               >
-                ← একাউন্ট আছে? লগইন করুন
+                {t("← একাউন্ট আছে? লগইন করুন")}
               </button>
             </div>
           </div>
@@ -1063,14 +1063,14 @@ export default function CustomerLoginClient({
           <div className="space-y-4">
             <div className="text-center pb-1">
               <h3 className="text-sm font-extrabold text-[#103c32]">
-                {forgotOtpSent ? "নতুন পিন সেট করুন" : "মোবাইলে OTP কোড পাঠান"}
+                {forgotOtpSent ? t("নতুন পিন সেট করুন") : t("মোবাইলে OTP কোড পাঠান")}
               </h3>
             </div>
 
             {!forgotOtpSent ? (
               <form onSubmit={handleSendForgotOTP} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#173b34] mb-1.5">নিবন্ধিত মোবাইল নম্বর</label>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1.5">{t("নিবন্ধিত মোবাইল নম্বর")}</label>
                   <input
                     className="w-full rounded-xl border border-[#cfe0da] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#087f5b]"
                     type="tel"
@@ -1086,7 +1086,7 @@ export default function CustomerLoginClient({
                   disabled={loading}
                   className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-md transition"
                 >
-                  {loading ? "SMS পাঠানো হচ্ছে..." : "📱 SMS OTP পাঠান"}
+                  {loading ? t("SMS পাঠানো হচ্ছে...") : t("📱 SMS OTP পাঠান")}
                 </button>
               </form>
             ) : (
@@ -1105,7 +1105,7 @@ export default function CustomerLoginClient({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#173b34] mb-1">নতুন পিন (৪–৬ সংখ্যা)</label>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">{t("নতুন পিন (৪–৬ সংখ্যা)")}</label>
                   <input
                     className="w-full rounded-xl border border-[#cfe0da] bg-white py-2.5 text-center text-xl tracking-[0.2em] font-extrabold outline-none focus:border-[#087f5b]"
                     type="password"
@@ -1118,7 +1118,7 @@ export default function CustomerLoginClient({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#173b34] mb-1">নতুন পিন নিশ্চিত করুন</label>
+                  <label className="block text-xs font-bold text-[#173b34] mb-1">{t("নতুন পিন নিশ্চিত করুন")}</label>
                   <input
                     className="w-full rounded-xl border border-[#cfe0da] bg-white py-2.5 text-center text-xl tracking-[0.2em] font-extrabold outline-none focus:border-[#087f5b]"
                     type="password"
@@ -1135,7 +1135,7 @@ export default function CustomerLoginClient({
                   disabled={loading}
                   className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-md transition"
                 >
-                  {loading ? "রিসেট হচ্ছে..." : "✓ পিন রিসেট ও লগইন"}
+                  {loading ? t("রিসেট হচ্ছে...") : t("✓ পিন রিসেট ও লগইন")}
                 </button>
 
                 <button
@@ -1146,7 +1146,7 @@ export default function CustomerLoginClient({
                   }}
                   className="w-full text-center text-xs text-[#70827d] hover:text-[#087f5b]"
                 >
-                  ← আবার কোড পাঠান
+                  {t("← আবার কোড পাঠান")}
                 </button>
               </form>
             )}
@@ -1160,7 +1160,7 @@ export default function CustomerLoginClient({
                 }}
                 className="text-xs font-bold text-[#087f5b] hover:underline"
               >
-                ← লগইন পেজে ফিরে যান
+                {t("← লগইন পেজে ফিরে যান")}
               </button>
             </div>
           </div>

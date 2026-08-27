@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import { useEffect } from "react";
 
 /**
@@ -96,12 +97,10 @@ export default function GlobalError({
         >
           <div style={{ fontSize: 46, lineHeight: 1 }}>⚠️</div>
           <h1 style={{ fontSize: 20, margin: "10px 0 6px", fontWeight: 800 }}>
-            ওহ! সাময়িক সমস্যা হয়েছে
+            {t("ওহ! সাময়িক সমস্যা হয়েছে")}
           </h1>
           <p style={{ color: "#475569", fontSize: 14, lineHeight: 1.7, margin: "0 0 20px" }}>
-            সার্ভার থেকে পেজ আনতে গিয়ে একটু সমস্যা হয়েছে — এটা সাধারণত
-            নেটওয়ার্ক বা সার্ভারের মুহূর্তের ঝামেলা, কিছুক্ষণের মধ্যে ঠিক হয়ে যায়।
-            আমরা স্বয়ংক্রিয়ভাবে আবার চেষ্টা করছি।
+            {t("সার্ভার থেকে পেজ আনতে গিয়ে একটু সমস্যা হয়েছে — এটা সাধারণত নেটওয়ার্ক বা সার্ভারের মুহূর্তের ঝামেলা, কিছুক্ষণের মধ্যে ঠিক হয়ে যায়। আমরা স্বয়ংক্রিয়ভাবে আবার চেষ্টা করছি।")}
           </p>
           <button
             onClick={reload}
@@ -117,12 +116,12 @@ export default function GlobalError({
               boxShadow: "0 6px 16px rgba(6,95,70,.3)",
             }}
           >
-            🔄 আবার চেষ্টা করুন
+            {t("🔄 আবার চেষ্টা করুন")}
           </button>
           <div style={{ marginTop: 14, display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", fontSize: 12 }}>
-            <a href="/" style={{ background: "#f1f5f9", borderRadius: 8, padding: "6px 12px", fontWeight: 600, color: "#334155", textDecoration: "none" }}>🏠 হোম</a>
-            <a href="/admin/login" style={{ background: "#f1f5f9", borderRadius: 8, padding: "6px 12px", fontWeight: 600, color: "#334155", textDecoration: "none" }}>🔐 এডমিন লগইন</a>
-            <a href="/customer/login" style={{ background: "#f1f5f9", borderRadius: 8, padding: "6px 12px", fontWeight: 600, color: "#334155", textDecoration: "none" }}>👤 কাস্টমার লগইন</a>
+            <a href="/" style={{ background: "#f1f5f9", borderRadius: 8, padding: "6px 12px", fontWeight: 600, color: "#334155", textDecoration: "none" }}>{t("🏠 হোম")}</a>
+            <a href="/admin/login" style={{ background: "#f1f5f9", borderRadius: 8, padding: "6px 12px", fontWeight: 600, color: "#334155", textDecoration: "none" }}>{t("🔐 এডমিন লগইন")}</a>
+            <a href="/customer/login" style={{ background: "#f1f5f9", borderRadius: 8, padding: "6px 12px", fontWeight: 600, color: "#334155", textDecoration: "none" }}>{t("👤 কাস্টমার লগইন")}</a>
           </div>
           <details
             style={{
@@ -132,7 +131,7 @@ export default function GlobalError({
               fontSize: 11,
             }}
           >
-            <summary style={{ cursor: "pointer" }}>বিস্তারিত (ডিবাগ)</summary>
+            <summary style={{ cursor: "pointer" }}>{t("বিস্তারিত (ডিবাগ)")}</summary>
             <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", marginTop: 6 }}>
               {error?.digest ? `Digest: ${error.digest}` : error?.message || "unknown error"}
             </pre>

@@ -30,7 +30,7 @@ export default function ApplyPage() {
       });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error || "আবেদন জমা করা যায়নি");
-      setMsg("✅ আপনার ঋণ আবেদন সফলভাবে জমা হয়েছে! আমাদের প্রতিনিধি শীঘ্রই যোগাযোগ করবেন।");
+      setMsg(t("✅ আপনার ঋণ আবেদন সফলভাবে জমা হয়েছে! আমাদের প্রতিনিধি শীঘ্রই যোগাযোগ করবেন।"));
       setForm({ name: "", mobile: "", nid: "", address: "", amount: "", purpose: "" });
     } catch (e: any) {
       setErr(e.message);
@@ -152,15 +152,15 @@ export default function ApplyPage() {
             disabled={busy}
             className="w-full rounded-xl bg-[#087f5b] hover:bg-[#06684b] text-white py-3.5 px-4 font-extrabold text-sm shadow-[0_4px_16px_rgba(8,127,91,.25)] transition duration-150 disabled:opacity-50 mt-2"
           >
-            {busy ? "আবেদন জমা হচ্ছে..." : "📨 ঋণ আবেদন জমা দিন"}
+            {busy ? t("আবেদন জমা হচ্ছে...") : t("📨 ঋণ আবেদন জমা দিন")}
           </button>
 
           <div className="flex justify-between items-center text-xs pt-3 border-t border-[#edf3f0]">
             <Link href="/customer/login" className="text-[#087f5b] font-bold hover:underline">
-              ← কাস্টমার লগইন
+              {t("← কাস্টমার লগইন")}
             </Link>
             <Link href="/" className="text-[#70827d] font-bold hover:underline">
-              হোম পেজ
+              {t("হোম পেজ")}
             </Link>
           </div>
         </form>

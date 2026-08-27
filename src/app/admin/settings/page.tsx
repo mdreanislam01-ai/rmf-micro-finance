@@ -65,10 +65,10 @@ export default function SettingsPage() {
           sms_gateway_enabled: smsGateway.enabled,
         }),
       });
-      if (res.ok) setMsg("✅ সেটিংস সফলভাবে সংরক্ষিত হয়েছে");
-      else setMsg("⚠️ সংরক্ষণ করা যায়নি");
+      if (res.ok) setMsg(t("✅ সেটিংস সফলভাবে সংরক্ষিত হয়েছে"));
+      else setMsg(t("⚠️ সংরক্ষণ করা যায়নি"));
     } catch {
-      setMsg("⚠️ সংরক্ষণ করা যায়নি");
+      setMsg(t("⚠️ সংরক্ষণ করা যায়নি"));
     } finally {
       setSaving(false);
     }
@@ -116,7 +116,7 @@ export default function SettingsPage() {
           </Link>
           <div>
             <h1 className="text-xl font-black text-[#17352d]">{t("সেটিংস")}</h1>
-            <p className="text-xs text-[#789089]">সিস্টেম কনফিগারেশন ও প্রোফাইল</p>
+            <p className="text-xs text-[#789089]">{t("সিস্টেম কনফিগারেশন ও প্রোফাইল")}</p>
           </div>
         </div>
       </div>
@@ -134,9 +134,9 @@ export default function SettingsPage() {
             📱
           </div>
           <div>
-            <h2 className="text-sm font-black text-[#17352d]">ফ্রি Android SMS Gateway কনফিগারেশন</h2>
+            <h2 className="text-sm font-black text-[#17352d]">{t("ফ্রি Android SMS Gateway কনফিগারেশন")}</h2>
             <p className="text-[11px] text-[#087f55] font-semibold">
-              আপনার ফোনের সিম দিয়ে সরাসরি ১০০% ফ্রি SMS ও OTP পাঠানো
+              {t("আপনার ফোনের সিম দিয়ে সরাসরি ১০০% ফ্রি SMS ও OTP পাঠানো")}
             </p>
           </div>
         </div>
@@ -187,13 +187,13 @@ export default function SettingsPage() {
             disabled={saving}
             className="btn-primary w-full py-2.5 rounded-xl text-xs font-bold"
           >
-            {saving ? "সংরক্ষণ হচ্ছে..." : "✓ SMS Gateway সেটিংস সেভ করুন"}
+            {saving ? t("সংরক্ষণ হচ্ছে...") : t("✓ SMS Gateway সেটিংস সেভ করুন")}
           </button>
         </form>
 
         {/* Live Test SMS Tool */}
         <div className="pt-3 border-t border-[#edf3f0]">
-          <h3 className="text-xs font-black text-[#17352d] mb-2">গেটোয়ে সংযোগ পরীক্ষা (Test SMS)</h3>
+          <h3 className="text-xs font-black text-[#17352d] mb-2">{t("গেটোয়ে সংযোগ পরীক্ষা (Test SMS)")}</h3>
           <form onSubmit={handleTestSms} className="flex gap-2">
             <input
               type="tel"
@@ -208,7 +208,7 @@ export default function SettingsPage() {
               disabled={testing || !smsGateway.url}
               className="px-4 py-2 rounded-xl bg-[#17352d] hover:bg-[#0f241f] text-white text-xs font-bold disabled:opacity-50 transition"
             >
-              {testing ? "পাঠানো হচ্ছে..." : "📨 টেস্ট পাঠান"}
+              {testing ? t("পাঠানো হচ্ছে...") : t("📨 টেস্ট পাঠান")}
             </button>
           </form>
           {testMsg && (
@@ -225,7 +225,7 @@ export default function SettingsPage() {
           <div className="flex items-center gap-3">
             <span className="text-xl">👤</span>
             <div>
-              <strong className="block text-xs font-extrabold text-[#17352d]">প্রোফাইল সেটিংস</strong>
+              <strong className="block text-xs font-extrabold text-[#17352d]">{t("প্রোফাইল সেটিংস")}</strong>
               <small className="text-[10px] text-[#789089]">
                 {session?.name || "অ্যাডমিন"} ({session?.email || "admin@rmfbd.online"})
               </small>
@@ -241,8 +241,8 @@ export default function SettingsPage() {
           <div className="flex items-center gap-3">
             <span className="text-xl">💾</span>
             <div>
-              <strong className="block text-xs font-extrabold text-[#17352d]">ডেটা ব্যাকআপ ও এক্সপোর্ট</strong>
-              <small className="text-[10px] text-[#789089]">ডাটাবেজ ব্যাকআপ ও এক্সপোর্ট ফাইল</small>
+              <strong className="block text-xs font-extrabold text-[#17352d]">{t("ডেটা ব্যাকআপ ও এক্সপোর্ট")}</strong>
+              <small className="text-[10px] text-[#789089]">{t("ডাটাবেজ ব্যাকআপ ও এক্সপোর্ট ফাইল")}</small>
             </div>
           </div>
           <span className="text-sm text-[#789089]">›</span>
@@ -255,8 +255,8 @@ export default function SettingsPage() {
           <div className="flex items-center gap-3">
             <span className="text-xl">📜</span>
             <div>
-              <strong className="block text-xs font-extrabold text-[#17352d]">অডিট ও অ্যাক্টিভিটি লগ</strong>
-              <small className="text-[10px] text-[#789089]">ব্যবহারকারীদের কার্যক্রমের ইতিহাস</small>
+              <strong className="block text-xs font-extrabold text-[#17352d]">{t("অডিট ও অ্যাক্টিভিটি লগ")}</strong>
+              <small className="text-[10px] text-[#789089]">{t("ব্যবহারকারীদের কার্যক্রমের ইতিহাস")}</small>
             </div>
           </div>
           <span className="text-sm text-[#789089]">›</span>
@@ -270,7 +270,7 @@ export default function SettingsPage() {
             <span className="text-xl">🚪</span>
             <div>
               <strong className="block text-xs font-extrabold">{t("লগআউট")}</strong>
-              <small className="text-[10px] text-[#913b3b]">বর্তমান সেশন বন্ধ করুন</small>
+              <small className="text-[10px] text-[#913b3b]">{t("বর্তমান সেশন বন্ধ করুন")}</small>
             </div>
           </div>
           <span className="text-sm">›</span>
@@ -280,12 +280,12 @@ export default function SettingsPage() {
       {/* Organization Info Form */}
       <form onSubmit={saveSettings} className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-3">
         <h2 className="text-sm font-extrabold text-[#17352d] pb-2 border-b border-[#edf3f0]">
-          প্রতিষ্ঠান তথ্য সম্পাদনা
+          {t("প্রতিষ্ঠান তথ্য সম্পাদনা")}
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-[#17352d] mb-1">প্রতিষ্ঠানের নাম</label>
+            <label className="block text-xs font-bold text-[#17352d] mb-1">{t("প্রতিষ্ঠানের নাম")}</label>
             <input
               className="input"
               value={info.companyName || ""}
@@ -293,7 +293,7 @@ export default function SettingsPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#17352d] mb-1">স্লোগান</label>
+            <label className="block text-xs font-bold text-[#17352d] mb-1">{t("স্লোগান")}</label>
             <input
               className="input"
               value={info.title || ""}
@@ -301,7 +301,7 @@ export default function SettingsPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#17352d] mb-1">হটলাইন / ফোন</label>
+            <label className="block text-xs font-bold text-[#17352d] mb-1">{t("হটলাইন / ফোন")}</label>
             <input
               className="input"
               value={info.phone || ""}
@@ -309,7 +309,7 @@ export default function SettingsPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#17352d] mb-1">ইমেইল</label>
+            <label className="block text-xs font-bold text-[#17352d] mb-1">{t("ইমেইল")}</label>
             <input
               className="input"
               value={info.email || ""}
@@ -323,7 +323,7 @@ export default function SettingsPage() {
           disabled={saving}
           className="btn-primary w-full py-3 rounded-xl text-xs font-bold mt-2"
         >
-          {saving ? "সংরক্ষণ হচ্ছে..." : "✓ তথ্য সংরক্ষণ করুন"}
+          {saving ? t("সংরক্ষণ হচ্ছে...") : t("✓ তথ্য সংরক্ষণ করুন")}
         </button>
       </form>
     </div>

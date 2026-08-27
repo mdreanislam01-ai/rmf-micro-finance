@@ -172,7 +172,7 @@ export default function CustomerPickerModal({
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="m-0 text-[18px] font-black text-[#173b35] sm:text-[22px]">{t("গ্রাহক নির্বাচন করুন")}</h2>
-            <p className="m-0 text-[12px] text-[#7c8d89]">নিচের তালিকা থেকে গ্রাহক নির্বাচন করুন</p>
+            <p className="m-0 text-[12px] text-[#7c8d89]">{t("নিচের তালিকা থেকে গ্রাহক নির্বাচন করুন")}</p>
           </div>
           <button
             type="button"
@@ -202,7 +202,7 @@ export default function CustomerPickerModal({
               letter === "সব" ? "bg-[#087f62] text-white" : "border border-[#d2e2de] bg-white text-[#173b35]"
             }`}
           >
-            সব
+            {t("সব")}
           </button>
           {LETTERS.map((ch) => (
             <button
@@ -219,12 +219,12 @@ export default function CustomerPickerModal({
         </div>
 
         <div className="mt-2 text-[13px] font-bold text-[#087f62]">
-          সকল গ্রাহক <span className="font-semibold text-[#83928f]">({filteredCustomers.length})</span>
+          {t("সকল গ্রাহক")} <span className="font-semibold text-[#83928f]">({filteredCustomers.length})</span>
         </div>
 
         <div className="mt-2 min-h-[180px] flex-1 overflow-y-auto pb-3">
           {loading ? (
-            <div className="py-10 text-center text-xs font-bold text-[#7c8d89]">গ্রাহক তালিকা লোড হচ্ছে...</div>
+            <div className="py-10 text-center text-xs font-bold text-[#7c8d89]">{t("গ্রাহক তালিকা লোড হচ্ছে...")}</div>
           ) : filteredCustomers.length === 0 ? (
             <div className="py-10 text-center text-xs font-bold text-[#7c8d89]">{t("কোন গ্রাহক পাওয়া যায়নি")}</div>
           ) : (
@@ -270,7 +270,7 @@ export default function CustomerPickerModal({
             onClick={onClose}
             className="h-12 flex-1 rounded-[17px] border border-[#dbe7e3] bg-white text-[14px] font-extrabold text-[#173b35]"
           >
-            বাতিল
+            {t("বাতিল")}
           </button>
           <button
             type="button"
@@ -278,7 +278,7 @@ export default function CustomerPickerModal({
             disabled={!selectedId}
             className="h-12 flex-[1.4] rounded-[17px] bg-[#087f62] text-[14px] font-extrabold text-white disabled:bg-[#a8d6cb]"
           >
-            ✓ নির্বাচন করুন
+            {t("✓ নির্বাচন করুন")}
           </button>
         </footer>
       </section>

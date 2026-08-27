@@ -47,8 +47,8 @@ export default function AuditPage() {
             ←
           </Link>
           <div>
-            <h1 className="text-xl font-black text-[#17352d]">অডিট / অ্যাক্টিভিটি লগ</h1>
-            <p className="text-xs text-[#789089]">কে কখন কী করেছে — জবাবদিহিতা ও সুরক্ষার জন্য</p>
+            <h1 className="text-xl font-black text-[#17352d]">{t("অডিট / অ্যাক্টিভিটি লগ")}</h1>
+            <p className="text-xs text-[#789089]">{t("কে কখন কী করেছে — জবাবদিহিতা ও সুরক্ষার জন্য")}</p>
           </div>
         </div>
       </div>
@@ -57,13 +57,13 @@ export default function AuditPage() {
 
       <div className="flex flex-wrap gap-2">
         <select className="input max-w-[200px]" value={action} onChange={(e) => setAction(e.target.value)}>
-          <option value="">সব অ্যাকশন</option>
+          <option value="">{t("সব অ্যাকশন")}</option>
           {Object.entries(ACTION_LABEL).map(([k, v]) => (
-            <option key={k} value={k}>{v}</option>
+            <option key={k} value={k}>{t(v)}</option>
           ))}
         </select>
         <input className="input flex-1 min-w-[180px]" placeholder={t("🔍 নাম / বিস্তারিত / আইডি খুঁজুন...")} value={q} onChange={(e) => setQ(e.target.value)} />
-        <button onClick={load} className="btn-ghost text-xs font-bold">🔄 রিফ্রেশ</button>
+        <button onClick={load} className="btn-ghost text-xs font-bold">{t("🔄 রিফ্রেশ")}</button>
       </div>
 
       <div className="bg-white rounded-3xl border border-[#e4eee9] p-0 shadow-sm overflow-hidden">
@@ -72,17 +72,17 @@ export default function AuditPage() {
             <thead className="bg-[#f6faf8] border-b border-[#e4eee9]">
               <tr>
                 <th className="p-3 text-left font-extrabold text-[#17352d]">{t("সময়")}</th>
-                <th className="p-3 text-left font-extrabold text-[#17352d]">কে</th>
-                <th className="p-3 text-left font-extrabold text-[#17352d]">রোল</th>
-                <th className="p-3 text-left font-extrabold text-[#17352d]">অ্যাকশন</th>
-                <th className="p-3 text-left font-extrabold text-[#17352d]">বিস্তারিত</th>
+                <th className="p-3 text-left font-extrabold text-[#17352d]">{t("কে")}</th>
+                <th className="p-3 text-left font-extrabold text-[#17352d]">{t("রোল")}</th>
+                <th className="p-3 text-left font-extrabold text-[#17352d]">{t("অ্যাকশন")}</th>
+                <th className="p-3 text-left font-extrabold text-[#17352d]">{t("বিস্তারিত")}</th>
               </tr>
             </thead>
             <tbody>
               {logs.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="p-8 text-center text-[#789089]">
-                    কোনো লগ পাওয়া যায়নি
+                    {t("কোনো লগ পাওয়া যায়নি")}
                   </td>
                 </tr>
               ) : (
@@ -95,7 +95,7 @@ export default function AuditPage() {
                     <td className="p-3 text-slate-500">{l.actorRole || "—"}</td>
                     <td className="p-3">
                       <span className="px-2 py-1 rounded-lg bg-[#eaf8f2] text-[#087f55] font-bold text-[10px]">
-                        {ACTION_LABEL[l.action] || l.action}
+                        {t(ACTION_LABEL[l.action] || l.action)}
                       </span>
                     </td>
                     <td className="p-3 text-slate-600 max-w-[260px] truncate">{l.detail || "—"}</td>

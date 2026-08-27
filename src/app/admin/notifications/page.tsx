@@ -36,7 +36,7 @@ export default function NotificationsPage() {
           </Link>
           <div>
             <h1 className="text-xl font-black text-[#17352d]">{t("নোটিফিকেশন")}</h1>
-            <p className="text-xs text-[#789089]">সিস্টেম ও কালেকশন আপডেট</p>
+            <p className="text-xs text-[#789089]">{t("সিস্টেম ও কালেকশন আপডেট")}</p>
           </div>
         </div>
       </div>
@@ -56,7 +56,7 @@ export default function NotificationsPage() {
                 {n.title || n.message}
               </strong>
               <small className="block text-[10px] text-[#789089] mt-1">
-                {n.time || (n.createdAt ? new Date(n.createdAt).toLocaleTimeString("bn-BD") : "আজ")}
+                {n.time || (n.createdAt ? new Date(n.createdAt).toLocaleTimeString("bn-BD") : t("আজ"))}
               </small>
             </div>
           </div>

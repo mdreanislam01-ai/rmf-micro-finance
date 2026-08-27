@@ -40,7 +40,7 @@ export default function GuarantorsPage() {
     const d = await res.json();
     if (!res.ok) setErr(d.error);
     else {
-      setMsg("✅ নতুন গ্যারান্টর সফলভাবে সংরক্ষণ করা হয়েছে");
+      setMsg(t("✅ নতুন গ্যারান্টর সফলভাবে সংরক্ষণ করা হয়েছে"));
       setForm({ customerId: "", name: "", mobile: "", relation: "", nid: "" });
       setNidPreview(null);
       load();
@@ -68,8 +68,8 @@ export default function GuarantorsPage() {
             ←
           </Link>
           <div>
-            <h1 className="text-xl font-black text-[#17352d]">গ্যারান্টর ব্যবস্থাপনা</h1>
-            <p className="text-xs text-[#789089]">গ্রান্টার NID ও গ্রুপ দায় পরিচালনা</p>
+            <h1 className="text-xl font-black text-[#17352d]">{t("গ্যারান্টর ব্যবস্থাপনা")}</h1>
+            <p className="text-xs text-[#789089]">{t("গ্রান্টার NID ও গ্রুপ দায় পরিচালনা")}</p>
           </div>
         </div>
       </div>
@@ -80,18 +80,18 @@ export default function GuarantorsPage() {
       {/* Grantor Entry Form matching uploaded UI */}
       <form onSubmit={add} className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-4">
         <h2 className="text-sm font-black text-[#17352d] pb-2 border-b border-[#edf3f0]">
-          নতুন গ্রান্টার ফরম
+          {t("নতুন গ্রান্টার ফরম")}
         </h2>
 
         <div className="grid sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-[#17352d] mb-1">সংযুক্ত কাস্টমার</label>
+            <label className="block text-xs font-bold text-[#17352d] mb-1">{t("সংযুক্ত কাস্টমার")}</label>
             <select
               className="input text-xs"
               value={form.customerId}
               onChange={(e) => setForm({ ...form, customerId: e.target.value })}
             >
-              <option value="">— নির্বাচন করুন —</option>
+              <option value="">{t("— নির্বাচন করুন —")}</option>
               {customers.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} ({c.mobile})
@@ -101,7 +101,7 @@ export default function GuarantorsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#17352d] mb-1">গ্রান্টারের নাম *</label>
+            <label className="block text-xs font-bold text-[#17352d] mb-1">{t("গ্রান্টারের নাম *")}</label>
             <input
               className="input text-xs"
               required
@@ -123,7 +123,7 @@ export default function GuarantorsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#17352d] mb-1">সম্পর্ক</label>
+            <label className="block text-xs font-bold text-[#17352d] mb-1">{t("সম্পর্ক")}</label>
             <input
               className="input text-xs"
               value={form.relation}
@@ -145,7 +145,7 @@ export default function GuarantorsPage() {
 
         {/* NID Upload / Camera section matching uploads/index.html */}
         <div className="p-4 rounded-2xl bg-[#f6faf8] border border-[#e4eee9] space-y-2.5">
-          <label className="block text-xs font-extrabold text-[#17352d]">NID কার্ডের ছবি</label>
+          <label className="block text-xs font-extrabold text-[#17352d]">{t("NID কার্ডের ছবি")}</label>
           <div className="flex gap-2">
             <button
               type="button"
@@ -153,7 +153,7 @@ export default function GuarantorsPage() {
               className="flex-1 py-2.5 rounded-xl bg-white border border-[#d9eae4] hover:bg-[#eaf8f2] text-xs font-bold text-[#087f55] flex items-center justify-center gap-1.5 shadow-xs"
             >
               <span>📷</span>
-              <span>ছবি তুলুন</span>
+              <span>{t("ছবি তুলুন")}</span>
             </button>
             <button
               type="button"
@@ -161,7 +161,7 @@ export default function GuarantorsPage() {
               className="flex-1 py-2.5 rounded-xl bg-white border border-[#d9eae4] hover:bg-[#eaf8f2] text-xs font-bold text-[#17352d] flex items-center justify-center gap-1.5 shadow-xs"
             >
               <span>📁</span>
-              <span>আপলোড করুন</span>
+              <span>{t("আপলোড করুন")}</span>
             </button>
           </div>
 
@@ -189,14 +189,14 @@ export default function GuarantorsPage() {
                 onClick={() => setNidPreview(null)}
                 className="mt-2 text-[11px] text-red-500 font-bold hover:underline"
               >
-                ✕ ছবি মুছুন
+                {t("✕ ছবি মুছুন")}
               </button>
             </div>
           )}
         </div>
 
         <button type="submit" className="w-full btn-primary py-3 rounded-2xl text-xs font-bold shadow-md">
-          ✓ গ্রান্টার সংরক্ষণ করুন
+          {t("✓ গ্রান্টার সংরক্ষণ করুন")}
         </button>
       </form>
 
@@ -212,10 +212,10 @@ export default function GuarantorsPage() {
               <tr>
                 <th className="p-2.5 text-left border-b border-[#edf3f0]">{t("নাম")}</th>
                 <th className="p-2.5 text-left border-b border-[#edf3f0]">{t("মোবাইল")}</th>
-                <th className="p-2.5 text-left border-b border-[#edf3f0]">সম্পর্ক</th>
+                <th className="p-2.5 text-left border-b border-[#edf3f0]">{t("সম্পর্ক")}</th>
                 <th className="p-2.5 text-left border-b border-[#edf3f0]">NID</th>
                 <th className="p-2.5 text-left border-b border-[#edf3f0]">{t("কাস্টমার")}</th>
-                <th className="p-2.5 text-center border-b border-[#edf3f0]">অ্যাকশন</th>
+                <th className="p-2.5 text-center border-b border-[#edf3f0]">{t("অ্যাকশন")}</th>
               </tr>
             </thead>
             <tbody>
@@ -236,7 +236,7 @@ export default function GuarantorsPage() {
               {list.length === 0 && (
                 <tr>
                   <td colSpan={6} className="text-center text-[#789089] py-6">
-                    কোনো গ্রান্টার ডাটা পাওয়া যায়নি
+                    {t("কোনো গ্রান্টার ডাটা পাওয়া যায়নি")}
                   </td>
                 </tr>
               )}

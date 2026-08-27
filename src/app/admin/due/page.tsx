@@ -18,8 +18,8 @@ export default function DueReport() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-extrabold text-slate-800">⚠️ বকেয়া রিপোর্ট</h1>
-        <Link href="/admin" className="btn-ghost text-sm">← ড্যাশবোর্ড</Link>
+        <h1 className="text-2xl font-extrabold text-slate-800">{t("⚠️ বকেয়া রিপোর্ট")}</h1>
+        <Link href="/admin" className="btn-ghost text-sm">{t("← ড্যাশবোর্ড")}</Link>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -28,12 +28,12 @@ export default function DueReport() {
           <div className="text-2xl font-extrabold text-red-600 mt-1">{money(total)}</div>
         </div>
         <div className="card">
-          <div className="text-xs font-bold text-slate-500">বকেয়া কাস্টমার</div>
-          <div className="text-2xl font-extrabold mt-1">{new Set(list.map((d: any) => d.customerId)).size} জন</div>
+          <div className="text-xs font-bold text-slate-500">{t("বকেয়া কাস্টমার")}</div>
+          <div className="text-2xl font-extrabold mt-1">{new Set(list.map((d: any) => d.customerId)).size} {t("জন")}</div>
         </div>
         <div className="card">
-          <div className="text-xs font-bold text-slate-500">বকেয়া লোন</div>
-          <div className="text-2xl font-extrabold mt-1">{list.length}টি</div>
+          <div className="text-xs font-bold text-slate-500">{t("বকেয়া লোন")}</div>
+          <div className="text-2xl font-extrabold mt-1">{list.length}{t("টি")}</div>
         </div>
       </div>
 
@@ -44,12 +44,12 @@ export default function DueReport() {
               <tr>
                 <th className="th">{t("কাস্টমার")}</th>
                 <th className="th">{t("মোবাইল")}</th>
-                <th className="th">মূল লোন</th>
-                <th className="th">মোট প্রাপ্য</th>
+                <th className="th">{t("মূল লোন")}</th>
+                <th className="th">{t("মোট প্রাপ্য")}</th>
                 <th className="th">{t("পরিশোধিত")}</th>
                 <th className="th">{t("বকেয়া")}</th>
-                <th className="th">বাকি কিস্তি</th>
-                <th className="th">অ্যাকশন</th>
+                <th className="th">{t("বাকি কিস্তি")}</th>
+                <th className="th">{t("অ্যাকশন")}</th>
               </tr>
             </thead>
             <tbody>
@@ -61,16 +61,16 @@ export default function DueReport() {
                   <td className="td">{money(d.totalReceivable)}</td>
                   <td className="td text-emerald-600">{money(d.paid)}</td>
                   <td className="td font-bold text-red-600">{money(d.due)}</td>
-                  <td className="td">{d.installmentsLeft}টি (৳{d.installmentAmount}/কিস্তি)</td>
+                  <td className="td">{d.installmentsLeft}{t("টি")} (৳{d.installmentAmount}/{t("কিস্তি")})</td>
                   <td className="td">
                     <Link href={`/admin/customers/${d.customerId}`} className="text-brand-700 font-semibold hover:underline">
-                      প্রোফাইল →
+                      {t("প্রোফাইল →")}
                     </Link>
                   </td>
                 </tr>
               ))}
               {list.length === 0 && (
-                <tr><td colSpan={8} className="td text-center py-8 text-slate-400">🎉 কোনো বকেয়া নেই!</td></tr>
+                <tr><td colSpan={8} className="td text-center py-8 text-slate-400">{t("🎉 কোনো বকেয়া নেই!")}</td></tr>
               )}
             </tbody>
           </table>

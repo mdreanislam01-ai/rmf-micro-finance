@@ -30,7 +30,7 @@ export default function ApplicationsPage() {
       body: JSON.stringify({ status }),
     });
     if (res.ok) {
-      setMsg(`আবেদন ${status === "APPROVED" ? "অনুমোদিত" : "প্রত্যাখ্যাত"} হয়েছে`);
+      setMsg(`আবেদন ${status === "APPROVED" ? t("অনুমোদিত") : t("প্রত্যাখ্যাত")} হয়েছে`);
       load();
     }
   }
@@ -48,7 +48,7 @@ export default function ApplicationsPage() {
           </Link>
           <div>
             <h1 className="text-xl font-black text-[#17352d]">{t("ঋণ আবেদন")}</h1>
-            <p className="text-xs text-[#789089]">অনলাইন থেকে আসা নতুন ঋণের আবেদন</p>
+            <p className="text-xs text-[#789089]">{t("অনলাইন থেকে আসা নতুন ঋণের আবেদন")}</p>
           </div>
         </div>
 
@@ -57,7 +57,7 @@ export default function ApplicationsPage() {
           className="bg-[#087f55] hover:bg-[#056844] text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5"
         >
           <span>＋</span>
-          <span>নতুন আবেদন</span>
+          <span>{t("নতুন আবেদন")}</span>
         </Link>
       </div>
 
@@ -70,7 +70,7 @@ export default function ApplicationsPage() {
       {/* 4 Summary Cards matching Screen 10 */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3 text-center shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">মোট আবেদন</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("মোট আবেদন")}</span>
           <strong className="text-lg font-black text-[#17352d] block mt-0.5">{total}</strong>
         </div>
 
@@ -93,13 +93,13 @@ export default function ApplicationsPage() {
       {/* Recent Applications matching Screen 10 */}
       <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-3">
         <h2 className="text-sm font-extrabold text-[#17352d] pb-2 border-b border-[#edf3f0]">
-          সাম্প্রতিক আবেদন
+          {t("সাম্প্রতিক আবেদন")}
         </h2>
 
         <div className="space-y-2">
           {apps.length === 0 ? (
             <div className="text-center py-6 text-xs text-[#789089]">
-              কোন নতুন আবেদন জমা পড়েনি
+              {t("কোন নতুন আবেদন জমা পড়েনি")}
             </div>
           ) : (
             apps.map((a) => (
@@ -122,7 +122,7 @@ export default function ApplicationsPage() {
                           : "bg-[#fff3e4] text-[#c26f00]"
                       }`}
                     >
-                      {a.status === "APPROVED" ? "অনুমোদিত" : a.status === "REJECTED" ? "প্রত্যাখ্যাত" : "অপেক্ষমান"}
+                      {a.status === "APPROVED" ? t("অনুমোদিত") : a.status === "REJECTED" ? t("প্রত্যাখ্যাত") : t("অপেক্ষমান")}
                     </span>
                   </div>
                   <small className="text-[10px] text-[#789089] block mt-1">
@@ -140,13 +140,13 @@ export default function ApplicationsPage() {
                         onClick={() => updateStatus(a.id, "APPROVED")}
                         className="bg-[#087f55] text-white text-[10px] font-bold px-2.5 py-1 rounded-lg"
                       >
-                        অনুমোদন
+                        {t("অনুমোদন")}
                       </button>
                       <button
                         onClick={() => updateStatus(a.id, "REJECTED")}
                         className="bg-[#fff0f0] text-[#b82e2e] text-[10px] font-bold px-2.5 py-1 rounded-lg"
                       >
-                        বাতিল
+                        {t("বাতিল")}
                       </button>
                     </>
                   )}
@@ -163,7 +163,7 @@ export default function ApplicationsPage() {
         className="w-full btn-primary py-3.5 rounded-2xl text-sm font-extrabold shadow-md flex items-center justify-center gap-2"
       >
         <span>＋</span>
-        <span>নতুন ঋণ আবেদন তৈরি করুন</span>
+        <span>{t("নতুন ঋণ আবেদন তৈরি করুন")}</span>
       </Link>
     </div>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import { useEffect } from "react";
 
 /**
@@ -62,16 +63,14 @@ export default function Error({
     <div className="min-h-[70vh] flex items-center justify-center p-6">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-7 text-center">
         <div className="text-5xl mb-2">⚠️</div>
-        <h1 className="text-xl font-extrabold text-slate-800">সাময়িক সমস্যা হয়েছে</h1>
+        <h1 className="text-xl font-extrabold text-slate-800">{t("সাময়িক সমস্যা হয়েছে")}</h1>
         <p className="text-sm text-slate-500 mt-2 leading-relaxed">
-          পেজ লোড করতে গিয়ে একটু সমস্যা হয়েছে (সাধারণত নেটওয়ার্ক বা সার্ভারের
-          মুহূর্তের ঝামেলা)। স্বয়ংক্রিয়ভাবে আবার চেষ্টা করা হচ্ছে — না হলে নিচের
-          বাটন ব্যবহার করুন।
+          {t("পেজ লোড করতে গিয়ে একটু সমস্যা হয়েছে (সাধারণত নেটওয়ার্ক বা সার্ভারের মুহূর্তের ঝামেলা)। স্বয়ংক্রিয়ভাবে আবার চেষ্টা করা হচ্ছে — না হলে নিচের বাটন ব্যবহার করুন।")}
         </p>
 
         <div className="flex flex-wrap gap-2 justify-center mt-5">
           <button onClick={() => window.location.reload()} className="btn-primary">
-            🔄 আবার লোড করুন
+            {t("🔄 আবার লোড করুন")}
           </button>
           <button
             onClick={reset}
@@ -82,14 +81,14 @@ export default function Error({
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2 justify-center text-xs">
-          <a href="/" className="rounded-lg bg-slate-100 hover:bg-slate-200 px-3 py-1.5 font-semibold text-slate-700">🏠 হোম</a>
-          <a href="/admin/login" className="rounded-lg bg-slate-100 hover:bg-slate-200 px-3 py-1.5 font-semibold text-slate-700">🔐 এডমিন লগইন</a>
-          <a href="/customer/login" className="rounded-lg bg-slate-100 hover:bg-slate-200 px-3 py-1.5 font-semibold text-slate-700">👤 কাস্টমার লগইন</a>
+          <a href="/" className="rounded-lg bg-slate-100 hover:bg-slate-200 px-3 py-1.5 font-semibold text-slate-700">{t("🏠 হোম")}</a>
+          <a href="/admin/login" className="rounded-lg bg-slate-100 hover:bg-slate-200 px-3 py-1.5 font-semibold text-slate-700">{t("🔐 এডমিন লগইন")}</a>
+          <a href="/customer/login" className="rounded-lg bg-slate-100 hover:bg-slate-200 px-3 py-1.5 font-semibold text-slate-700">{t("👤 কাস্টমার লগইন")}</a>
         </div>
 
         {(msg || digest) && (
           <details className="mt-5 text-left text-[11px] text-slate-400">
-            <summary className="cursor-pointer">বিস্তারিত (ডিবাগ)</summary>
+            <summary className="cursor-pointer">{t("বিস্তারিত (ডিবাগ)")}</summary>
             <pre className="mt-1 whitespace-pre-wrap break-words bg-slate-50 rounded-lg p-2 text-slate-500">
 {[msg && `Message: ${msg}`, digest && `Digest: ${digest}`].filter(Boolean).join("\n") || "unknown"}
             </pre>

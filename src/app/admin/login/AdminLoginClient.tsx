@@ -464,7 +464,7 @@ export default function AdminLoginClient({
               <form onSubmit={handleVerifyRegisterOTP} className="space-y-4">
                 <div className="text-center">
                   <p className="text-xs text-[#70827d]">
-                    <strong>{phone}</strong> নম্বরে পাঠানো ৬ সংখ্যার OTP কোড লিখুন:
+                    <strong>{phone}</strong> {t("নম্বরে পাঠানো ৬ সংখ্যার OTP কোড লিখুন:")}
                   </p>
                 </div>
 
@@ -511,7 +511,7 @@ export default function AdminLoginClient({
                 }}
                 className="text-xs font-bold text-[#087f5b] hover:underline"
               >
-                ← লগইন পেজে ফিরে যান
+                {t("← লগইন পেজে ফিরে যান")}
               </button>
             </div>
           </div>

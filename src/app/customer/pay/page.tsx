@@ -22,12 +22,12 @@ export default function CustomerPayPage() {
   const [err, setErr] = useState("");
 
   const bkashNumbers = [
-    { num: "01890047742", label: "আমার বিকাশ পার্সোনাল", type: "পার্সোনাল" },
-    { num: "01334432534", label: "আমার বিকাশ পার্সোনাল", type: "পার্সোনাল" },
+    { num: "01890047742", label: t("আমার বিকাশ পার্সোনাল"), type: t("পার্সোনাল") },
+    { num: "01334432534", label: t("আমার বিকাশ পার্সোনাল"), type: t("পার্সোনাল") },
   ];
 
   const nagadNumbers = [
-    { num: "01890047742", label: "আমার নগদ পার্সোনাল", type: "পার্সোনাল" },
+    { num: "01890047742", label: t("আমার নগদ পার্সোনাল"), type: t("পার্সোনাল") },
   ];
 
   useEffect(() => {
@@ -91,7 +91,7 @@ export default function CustomerPayPage() {
 
       setSuccessResult({
         amount,
-        method: method === "bkash" ? "বিকাশ (bKash)" : "নগদ (Nagad)",
+        method: method === "bkash" ? t("বিকাশ (bKash)") : t("নগদ (Nagad)"),
         receiverNumber: selectedNumber,
         trxId: trxId || "RMF-PAY-" + Math.floor(100000 + Math.random() * 900000),
       });
@@ -117,7 +117,7 @@ export default function CustomerPayPage() {
           <div>
             <h1 className="text-xl font-black text-[#17352d]">{t("পেমেন্ট")}</h1>
             <p className="text-xs text-[#789089]">
-              {step === 1 ? "অনলাইনে পেমেন্ট করুন" : "নাম্বার নির্বাচন ও পরিমাণ দিন"}
+              {step === 1 ? t("অনলাইনে পেমেন্ট করুন") : t("নাম্বার নির্বাচন ও পরিমাণ দিন")}
             </p>
           </div>
         </div>
@@ -126,16 +126,16 @@ export default function CustomerPayPage() {
       {/* 2 Summary Cards matching Step 1 & 2 */}
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">পেমেন্ট পরিমাণ</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("পেমেন্ট পরিমাণ")}</span>
           <strong className="text-xl font-black text-[#087f55] block mt-1">
             {money(amount)}
           </strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">মোট লেনদেন</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("মোট লেনদেন")}</span>
           <strong className="text-xl font-black text-[#17352d] block mt-1">
-            ৩২
+            32
           </strong>
         </div>
       </div>
@@ -148,10 +148,10 @@ export default function CustomerPayPage() {
           <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-4">
             <div>
               <h2 className="text-base font-extrabold text-[#17352d]">
-                পেমেন্ট মাধ্যম নির্বাচন করুন
+                {t("পেমেন্ট মাধ্যম নির্বাচন করুন")}
               </h2>
               <p className="text-xs text-[#789089] mt-0.5">
-                আপনার পার্সোনাল একাউন্ট থেকে পেমেন্ট করুন
+                {t("আপনার পার্সোনাল একাউন্ট থেকে পেমেন্ট করুন")}
               </p>
             </div>
 
@@ -170,10 +170,10 @@ export default function CustomerPayPage() {
                 </div>
                 <div>
                   <strong className="text-sm font-black text-[#17352d] block">
-                    বিকাশ (bKash)
+                    {t("বিকাশ (bKash)")}
                   </strong>
                   <span className="text-[11px] text-[#789089]">
-                    আপনার পার্সোনাল বিকাশ নাম্বার থেকে পেমেন্ট করুন
+                    {t("আপনার পার্সোনাল বিকাশ নাম্বার থেকে পেমেন্ট করুন")}
                   </span>
                 </div>
               </div>
@@ -197,10 +197,10 @@ export default function CustomerPayPage() {
                 </div>
                 <div>
                   <strong className="text-sm font-black text-[#17352d] block">
-                    নগদ (Nagad)
+                    {t("নগদ (Nagad)")}
                   </strong>
                   <span className="text-[11px] text-[#789089]">
-                    আপনার পার্সোনাল নগদ নাম্বার থেকে পেমেন্ট করুন
+                    {t("আপনার পার্সোনাল নগদ নাম্বার থেকে পেমেন্ট করুন")}
                   </span>
                 </div>
               </div>
@@ -215,10 +215,10 @@ export default function CustomerPayPage() {
             <span className="text-2xl mt-0.5">🛡️</span>
             <div>
               <strong className="font-extrabold block text-[#066649] text-sm">
-                নিরাপদ এবং নিশ্চিত
+                {t("নিরাপদ এবং নিশ্চিত")}
               </strong>
               <p className="text-[11px] text-[#366858] mt-0.5 leading-relaxed">
-                আমরা আপনার পার্সোনাল তথ্য সংরক্ষণ করি না। পেমেন্ট সম্পূর্ণ নিরাপদ এবং এনক্রিপ্টেড।
+                {t("আমরা আপনার পার্সোনাল তথ্য সংরক্ষণ করি না। পেমেন্ট সম্পূর্ণ নিরাপদ এবং এনক্রিপ্টেড।")}
               </p>
             </div>
           </div>
@@ -229,7 +229,7 @@ export default function CustomerPayPage() {
               i
             </span>
             <span className="text-[11px]">
-              পেমেন্ট করার আগে নিশ্চিত হন যে, আপনার একাউন্টে পর্যাপ্ত ব্যালেন্স আছে।
+              {t("পেমেন্ট করার আগে নিশ্চিত হন যে, আপনার একাউন্টে পর্যাপ্ত ব্যালেন্স আছে।")}
             </span>
           </div>
         </div>
@@ -244,7 +244,7 @@ export default function CustomerPayPage() {
             {/* Selected Method Pill with Change Button */}
             <div>
               <span className="text-[11px] font-bold text-[#789089] block mb-2">
-                নির্বাচিত মাধ্যম
+                {t("নির্বাচিত মাধ্যম")}
               </span>
               <div
                 className={`p-3.5 rounded-2xl border flex items-center justify-between ${
@@ -263,9 +263,9 @@ export default function CustomerPayPage() {
                   </div>
                   <div>
                     <strong className="text-xs font-black text-[#17352d] block">
-                      {method === "bkash" ? "বিকাশ (bKash)" : "নগদ (Nagad)"}
+                      {method === "bkash" ? t("বিকাশ (bKash)") : t("নগদ (Nagad)")}
                     </strong>
-                    <span className="text-[10px] text-[#789089]">পার্সোনাল পেমেন্ট</span>
+                    <span className="text-[10px] text-[#789089]">{t("পার্সোনাল পেমেন্ট")}</span>
                   </div>
                 </div>
 
@@ -274,7 +274,7 @@ export default function CustomerPayPage() {
                   onClick={() => setStep(1)}
                   className="px-3 py-1.5 rounded-xl bg-white border border-[#e4eee9] text-xs font-bold text-[#17352d] hover:bg-[#f6faf8]"
                 >
-                  পরিবর্তন
+                  {t("পরিবর্তন")}
                 </button>
               </div>
             </div>
@@ -282,7 +282,7 @@ export default function CustomerPayPage() {
             {/* Receiver Number Selection */}
             <div>
               <label className="text-xs font-extrabold text-[#17352d] block mb-2">
-                নাম্বার নির্বাচন করুন
+                {t("নাম্বার নির্বাচন করুন")}
               </label>
 
               <div className="space-y-2">
@@ -326,7 +326,7 @@ export default function CustomerPayPage() {
             {/* Purpose Selector */}
             <div>
               <label className="text-xs font-extrabold text-[#17352d] block mb-1.5">
-                পেমেন্টের উদ্দেশ্য
+                {t("পেমেন্টের উদ্দেশ্য")}
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -338,7 +338,7 @@ export default function CustomerPayPage() {
                       : "bg-[#f6faf8] text-[#789089] border-[#e4eee9]"
                   }`}
                 >
-                  📄 লোনের কিস্তি
+                  {t("📄 লোনের কিস্তি")}
                 </button>
                 <button
                   type="button"
@@ -349,7 +349,7 @@ export default function CustomerPayPage() {
                       : "bg-[#f6faf8] text-[#789089] border-[#e4eee9]"
                   }`}
                 >
-                  🏦 সঞ্চয়ে জমা
+                  {t("🏦 সঞ্চয়ে জমা")}
                 </button>
               </div>
             </div>
@@ -357,7 +357,7 @@ export default function CustomerPayPage() {
             {/* Payment Amount Input */}
             <div>
               <label className="text-xs font-extrabold text-[#17352d] block mb-1.5">
-                পেমেন্ট পরিমাণ
+                {t("পেমেন্ট পরিমাণ")}
               </label>
               <div className="relative">
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#789089]">
@@ -405,7 +405,7 @@ export default function CustomerPayPage() {
                       : "bg-[#f6faf8] text-[#17352d] border-[#e4eee9] hover:bg-[#eaf8f2]"
                   }`}
                 >
-                  অন্য পরিমাণ
+                  {t("অন্য পরিমাণ")}
                 </button>
               </div>
             </div>
@@ -416,7 +416,7 @@ export default function CustomerPayPage() {
                 i
               </span>
               <span className="text-[11px]">
-                আপনার {method === "bkash" ? "বিকাশ" : "নগদ"} একাউন্ট থেকে সরাসরি পেমেন্ট সম্পন্ন হবে।
+                {t("আপনার")} {method === "bkash" ? t("বিকাশ") : t("নগদ")} {t("একাউন্ট থেকে সরাসরি পেমেন্ট সম্পন্ন হবে।")}
               </span>
             </div>
 
@@ -426,7 +426,7 @@ export default function CustomerPayPage() {
               className="w-full btn-primary py-3.5 rounded-2xl text-sm font-black shadow-md flex items-center justify-center gap-2"
             >
               <span>✈️</span>
-              <span>পেমেন্ট করুন</span>
+              <span>{t("পেমেন্ট করুন")}</span>
             </button>
           </div>
         </div>
@@ -437,7 +437,7 @@ export default function CustomerPayPage() {
           ───────────────────────────────────────────── */}
       <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-3.5">
         <h3 className="text-xs font-black text-center text-[#17352d]">
-          আমার পার্সোনাল পেমেন্ট নাম্বার সমূহ
+          {t("আমার পার্সোনাল পেমেন্ট নাম্বার সমূহ")}
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-2 border-t border-b border-[#edf3f0]">
@@ -448,7 +448,7 @@ export default function CustomerPayPage() {
             </div>
             <div className="space-y-1">
               <strong className="text-xs font-black text-[#e2136e] block">
-                বিকাশ (bKash)
+                {t("বিকাশ (bKash)")}
               </strong>
               <div className="text-xs font-mono font-bold text-[#17352d] flex items-center gap-1.5">
                 <span>👤</span> 01890047742
@@ -466,7 +466,7 @@ export default function CustomerPayPage() {
             </div>
             <div className="space-y-1">
               <strong className="text-xs font-black text-[#f35d22] block">
-                নগদ (Nagad)
+                {t("নগদ (Nagad)")}
               </strong>
               <div className="text-xs font-mono font-bold text-[#17352d] flex items-center gap-1.5">
                 <span>👤</span> 01890047742
@@ -477,7 +477,7 @@ export default function CustomerPayPage() {
 
         <div className="p-2.5 rounded-xl bg-[#eaf8f2] border border-[#bce8d2] text-center text-[11px] font-bold text-[#087f55] flex items-center justify-center gap-1.5">
           <span>🛡️</span>
-          <span>এই নাম্বার সমূহ আমার ব্যক্তিগত। নিরাপদে ব্যবহার করুন।</span>
+          <span>{t("এই নাম্বার সমূহ আমার ব্যক্তিগত। নিরাপদে ব্যবহার করুন।")}</span>
         </div>
       </div>
 
@@ -500,7 +500,7 @@ export default function CustomerPayPage() {
                   />
                 </div>
                 <h3 className="font-black text-sm text-[#17352d]">
-                  {method === "bkash" ? "বিকাশ" : "নগদ"} পেমেন্ট সম্পন্ন করুন
+                  {method === "bkash" ? t("বিকাশ") : t("নগদ")} {t("পেমেন্ট সম্পন্ন করুন")}
                 </h3>
               </div>
               <button
@@ -521,7 +521,7 @@ export default function CustomerPayPage() {
             {/* Step-by-step guidance */}
             <div className="p-3.5 rounded-2xl bg-[#f6faf8] border border-[#e4eee9] space-y-2 text-xs">
               <div className="flex justify-between items-center">
-                <span className="text-[#789089]">প্রাপক নাম্বার:</span>
+                <span className="text-[#789089]">{t("প্রাপক নাম্বার:")}</span>
                 <div className="flex items-center gap-1.5">
                   <strong className="font-mono text-sm text-[#17352d]">{selectedNumber}</strong>
                   <button
@@ -529,18 +529,18 @@ export default function CustomerPayPage() {
                     onClick={() => handleCopyNumber(selectedNumber)}
                     className="px-2 py-0.5 rounded-md bg-[#eaf8f2] text-[10px] font-bold text-[#087f55]"
                   >
-                    {copied ? "কপি হয়েছে!" : "কপি"}
+                    {copied ? t("কপি হয়েছে!") : t("কপি")}
                   </button>
                 </div>
               </div>
 
               <div className="flex justify-between items-center">
-                <span className="text-[#789089]">পেমেন্ট পরিমাণ:</span>
+                <span className="text-[#789089]">{t("পেমেন্ট পরিমাণ:")}</span>
                 <strong className="text-sm font-black text-[#087f55]">{money(amount)}</strong>
               </div>
 
               <p className="text-[11px] text-[#55746c] pt-1 border-t border-[#edf3f0]">
-                💡 আপনার {method === "bkash" ? "bKash" : "Nagad"} অ্যাপ অথবা *{method === "bkash" ? "247" : "167"}# ডায়াল করে <b>Send Money</b> করুন এবং নিচের বক্সে তথ্য দিন।
+                💡 {t("আপনার")} {method === "bkash" ? "bKash" : "Nagad"} {t("অ্যাপ অথবা")} *{method === "bkash" ? "247" : "167"}# {t("ডায়াল করে")} <b>Send Money</b> {t("করুন এবং নিচের বক্সে তথ্য দিন।")}
               </p>
             </div>
 
@@ -550,12 +550,12 @@ export default function CustomerPayPage() {
               className="w-full py-2.5 rounded-xl bg-[#eef9f4] hover:bg-[#d5f0e3] border border-[#bce8d2] text-xs font-black text-[#087f55] flex items-center justify-center gap-1.5 text-center"
             >
               <span>📞</span>
-              <span>*{method === "bkash" ? "247" : "167"}# ডায়াল করুন</span>
+              <span>*{method === "bkash" ? "247" : "167"}# {t("ডায়াল করুন")}</span>
             </a>
 
             <div>
               <label className="block text-[11px] font-bold text-[#17352d] mb-1">
-                আপনার প্রেরক মোবাইল নাম্বার
+                {t("আপনার প্রেরক মোবাইল নাম্বার")}
               </label>
               <input
                 type="tel"
@@ -568,7 +568,7 @@ export default function CustomerPayPage() {
 
             <div>
               <label className="block text-[11px] font-bold text-[#17352d] mb-1">
-                TrxID / ট্রানজেকশন আইডি (ঐচ্ছিক)
+                {t("TrxID / ট্রানজেকশন আইডি (ঐচ্ছিক)")}
               </label>
               <input
                 type="text"
@@ -585,14 +585,14 @@ export default function CustomerPayPage() {
                 disabled={submitting}
                 className="btn-primary flex-1 py-3 rounded-xl text-xs font-bold"
               >
-                {submitting ? "যাচাই হচ্ছে..." : "✓ পেমেন্ট কনফার্ম করুন"}
+                {submitting ? t("যাচাই হচ্ছে...") : t("✓ পেমেন্ট কনফার্ম করুন")}
               </button>
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(false)}
                 className="btn-outline px-3 py-3 rounded-xl text-xs font-bold"
               >
-                বাতিল
+                {t("বাতিল")}
               </button>
             </div>
           </form>
@@ -611,7 +611,7 @@ export default function CustomerPayPage() {
 
             <div>
               <h3 className="text-base font-black text-[#17352d]">
-                পেমেন্ট রিকোয়েস্ট সফল!
+                {t("পেমেন্ট রিকোয়েস্ট সফল!")}
               </h3>
               <p className="text-xs text-[#789089] mt-1">
                 আপনার {successResult.method} পেমেন্ট তথ্য গৃহীত হয়েছে।
@@ -620,15 +620,15 @@ export default function CustomerPayPage() {
 
             <div className="p-3.5 rounded-2xl bg-[#f6faf8] border border-[#e4eee9] space-y-1.5 text-xs text-left">
               <div className="flex justify-between">
-                <span className="text-[#789089]">পরিমাণ:</span>
+                <span className="text-[#789089]">{t("পরিমাণ:")}</span>
                 <strong className="font-black text-[#087f55]">{money(successResult.amount)}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#789089]">প্রাপক:</span>
+                <span className="text-[#789089]">{t("প্রাপক:")}</span>
                 <strong className="font-mono">{successResult.receiverNumber}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#789089]">ট্রানজেকশন:</span>
+                <span className="text-[#789089]">{t("ট্রানজেকশন:")}</span>
                 <strong className="font-mono text-[#087f55]">{successResult.trxId}</strong>
               </div>
             </div>
@@ -640,7 +640,7 @@ export default function CustomerPayPage() {
               }}
               className="w-full btn-primary py-3 rounded-xl text-xs font-bold"
             >
-              ঠিক আছে
+              {t("ঠিক আছে")}
             </button>
           </div>
         </div>

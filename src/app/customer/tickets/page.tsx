@@ -30,7 +30,7 @@ export default function CustomerTicketsPage() {
     });
     const d = await res.json();
     if (!res.ok) setErr(d.error);
-    else { setMsg("✅ টিকেট খোলা হয়েছে"); setSubject(""); setMessage(""); setOpenId(d.ticket.id); load(); }
+    else { setMsg(t("✅ টিকেট খোলা হয়েছে")); setSubject(""); setMessage(""); setOpenId(d.ticket.id); load(); }
   }
   async function sendReply(id: string) {
     if (!reply.trim()) return;
@@ -49,14 +49,14 @@ export default function CustomerTicketsPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-extrabold text-slate-800">💬 সাপোর্ট টিকেট</h1>
+      <h1 className="text-2xl font-extrabold text-slate-800">{t("💬 সাপোর্ট টিকেট")}</h1>
       {msg && <div className="card bg-emerald-50 border-emerald-200 text-emerald-700 text-sm">{msg}</div>}
       {err && <div className="card bg-red-50 border-red-200 text-red-700 text-sm">{err}</div>}
 
       {open ? (
         <div className="card space-y-3">
-          <button onClick={() => setOpenId(null)} className="text-sm font-semibold text-brand-700">← সব টিকেট</button>
-          <div className="font-bold text-slate-800">{open.subject} <span className={`badge ${statusCls[open.status] || "bg-slate-200"}`}>{open.status === "OPEN" ? "খোলা" : open.status === "REPLIED" ? "উত্তর দেওয়া" : "বন্ধ"}</span></div>
+          <button onClick={() => setOpenId(null)} className="text-sm font-semibold text-brand-700">{t("← সব টিকেট")}</button>
+          <div className="font-bold text-slate-800">{open.subject} <span className={`badge ${statusCls[open.status] || "bg-slate-200"}`}>{open.status === "OPEN" ? t("খোলা") : open.status === "REPLIED" ? t("উত্তর দেওয়া") : t("বন্ধ")}</span></div>
           <div className="space-y-2 max-h-80 overflow-auto">
             {(open.messages || []).map((m: any) => (
               <div key={m.id} className={`flex ${m.senderRole === "CUSTOMER" ? "justify-end" : "justify-start"}`}>
@@ -70,29 +70,29 @@ export default function CustomerTicketsPage() {
           {open.status !== "CLOSED" && (
             <div className="flex gap-2">
               <input className="input flex-1" placeholder={t("উত্তর লিখুন...")} value={reply} onChange={(e) => setReply(e.target.value)} />
-              <button onClick={() => sendReply(open.id)} className="btn-primary shrink-0">পাঠান</button>
+              <button onClick={() => sendReply(open.id)} className="btn-primary shrink-0">{t("পাঠান")}</button>
             </div>
           )}
         </div>
       ) : (
         <>
           <form onSubmit={create} className="card space-y-3">
-            <h2 className="font-bold">নতুন টিকেট খুলুন</h2>
+            <h2 className="font-bold">{t("নতুন টিকেট খুলুন")}</h2>
             <input className="input" placeholder={t("বিষয় *")} required value={subject} onChange={(e) => setSubject(e.target.value)} />
             <textarea className="input" rows={3} placeholder={t("আপনার সমস্যা লিখুন (ছবি/কাগজপত্রের কথাও লিখতে পারেন) *")} required value={message} onChange={(e) => setMessage(e.target.value)} />
-            <button className="btn-primary">📨 টিকেট পাঠান</button>
+            <button className="btn-primary">{t("📨 টিকেট পাঠান")}</button>
           </form>
           <div className="space-y-2">
-            {tickets.map((t: any) => (
-              <button key={t.id} onClick={() => setOpenId(t.id)} className="card w-full text-left flex items-center justify-between gap-2">
+            {tickets.map((tk: any) => (
+              <button key={tk.id} onClick={() => setOpenId(tk.id)} className="card w-full text-left flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="font-semibold text-slate-800 truncate">{t.subject}</div>
-                  <div className="text-xs text-slate-400">{new Date(t.createdAt).toLocaleString()} • {(t.messages || []).length}টি মেসেজ</div>
+                  <div className="font-semibold text-slate-800 truncate">{tk.subject}</div>
+                  <div className="text-xs text-slate-400">{new Date(tk.createdAt).toLocaleString()} • {(tk.messages || []).length} {t("মেসেজ")}</div>
                 </div>
-                <span className={`badge shrink-0 ${statusCls[t.status] || "bg-slate-200"}`}>{t.status === "OPEN" ? "খোলা" : t.status === "REPLIED" ? "উত্তর" : "বন্ধ"}</span>
+                <span className={`badge shrink-0 ${statusCls[tk.status] || "bg-slate-200"}`}>{tk.status === "OPEN" ? t("খোলা") : tk.status === "REPLIED" ? t("উত্তর") : t("বন্ধ")}</span>
               </button>
             ))}
-            {tickets.length === 0 && <div className="card text-slate-400 text-center">কোনো টিকেট নেই</div>}
+            {tickets.length === 0 && <div className="card text-slate-400 text-center">{t("কোনো টিকেট নেই")}</div>}
           </div>
         </>
       )}

@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 
 export function useTheme() {
@@ -31,7 +32,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      title={dark ? "লাইট মোড" : "ডার্ক মোড"}
+      title={dark ? t("লাইট মোড") : t("ডার্ক মোড")}
       className="rounded-lg bg-white/10 hover:bg-white/20 px-2.5 py-1 text-sm transition"
     >
       {dark ? "☀️" : "🌙"}

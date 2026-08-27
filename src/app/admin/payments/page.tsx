@@ -101,7 +101,7 @@ export default function AdminPaymentsPage() {
           <div>
             <h1 className="text-xl font-black text-[#17352d]">{t("পেমেন্ট")}</h1>
             <p className="text-xs text-[#789089]">
-              {activeTab === "gateway" ? (step === 1 ? "অনলাইনে পেমেন্ট করুন" : "নাম্বার নির্বাচন ও পরিমাণ দিন") : "অনলাইন ও সরাসরি কিস্তি কালেকশন"}
+              {activeTab === "gateway" ? (step === 1 ? t("অনলাইনে পেমেন্ট করুন") : t("নাম্বার নির্বাচন ও পরিমাণ দিন")) : t("অনলাইন ও সরাসরি কিস্তি কালেকশন")}
             </p>
           </div>
         </div>
@@ -124,14 +124,14 @@ export default function AdminPaymentsPage() {
       {/* 2 Summary Cards matching Screen 9 */}
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">পেমেন্ট পরিমাণ</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("পেমেন্ট পরিমাণ")}</span>
           <strong className="text-xl font-black text-[#087f55] block mt-1">
             {money(amount || totalPaid)}
           </strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">মোট লেনদেন</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("মোট লেনদেন")}</span>
           <strong className="text-xl font-black text-[#17352d] block mt-1">
             {bnOn() ? toBn(String(count)) : count}
           </strong>
@@ -149,7 +149,7 @@ export default function AdminPaymentsPage() {
           }`}
         >
           <span>💳</span>
-          <span>পার্সোনাল পেমেন্ট (বিকাশ/নগদ)</span>
+          <span>{t("পার্সোনাল পেমেন্ট (বিকাশ/নগদ)")}</span>
         </button>
 
         <button
@@ -161,7 +161,7 @@ export default function AdminPaymentsPage() {
           }`}
         >
           <span>📋</span>
-          <span>সাম্প্রতিক লেনদেন</span>
+          <span>{t("সাম্প্রতিক লেনদেন")}</span>
         </button>
       </div>
 
@@ -175,10 +175,10 @@ export default function AdminPaymentsPage() {
             <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-4">
               <div>
                 <h2 className="text-base font-extrabold text-[#17352d]">
-                  পেমেন্ট মাধ্যম নির্বাচন করুন
+                  {t("পেমেন্ট মাধ্যম নির্বাচন করুন")}
                 </h2>
                 <p className="text-xs text-[#789089] mt-0.5">
-                  আপনার পার্সোনাল একাউন্ট থেকে পেমেন্ট করুন
+                  {t("আপনার পার্সোনাল একাউন্ট থেকে পেমেন্ট করুন")}
                 </p>
               </div>
 
@@ -197,10 +197,10 @@ export default function AdminPaymentsPage() {
                   </div>
                   <div>
                     <strong className="text-sm font-black text-[#17352d] block">
-                      বিকাশ (bKash)
+                      {t("বিকাশ (bKash)")}
                     </strong>
                     <span className="text-[11px] text-[#789089]">
-                      আপনার পার্সোনাল বিকাশ নাম্বার থেকে পেমেন্ট করুন
+                      {t("আপনার পার্সোনাল বিকাশ নাম্বার থেকে পেমেন্ট করুন")}
                     </span>
                   </div>
                 </div>
@@ -224,10 +224,10 @@ export default function AdminPaymentsPage() {
                   </div>
                   <div>
                     <strong className="text-sm font-black text-[#17352d] block">
-                      নগদ (Nagad)
+                      {t("নগদ (Nagad)")}
                     </strong>
                     <span className="text-[11px] text-[#789089]">
-                      আপনার পার্সোনাল নগদ নাম্বার থেকে পেমেন্ট করুন
+                      {t("আপনার পার্সোনাল নগদ নাম্বার থেকে পেমেন্ট করুন")}
                     </span>
                   </div>
                 </div>
@@ -241,10 +241,10 @@ export default function AdminPaymentsPage() {
                 <span className="text-2xl mt-0.5">🛡️</span>
                 <div>
                   <strong className="font-extrabold block text-[#066649] text-sm">
-                    নিরাপদ এবং নিশ্চিত
+                    {t("নিরাপদ এবং নিশ্চিত")}
                   </strong>
                   <p className="text-[11px] text-[#366858] mt-0.5 leading-relaxed">
-                    আমরা আপনার পার্সোনাল তথ্য সংরক্ষণ করি না। পেমেন্ট সম্পূর্ণ নিরাপদ এবং এনক্রিপ্টেড।
+                    {t("আমরা আপনার পার্সোনাল তথ্য সংরক্ষণ করি না। পেমেন্ট সম্পূর্ণ নিরাপদ এবং এনক্রিপ্টেড।")}
                   </p>
                 </div>
               </div>
@@ -255,7 +255,7 @@ export default function AdminPaymentsPage() {
                   i
                 </span>
                 <span className="text-[11px]">
-                  পেমেন্ট করার আগে নিশ্চিত হন যে, আপনার একাউন্টে পর্যাপ্ত ব্যালেন্স আছে।
+                  {t("পেমেন্ট করার আগে নিশ্চিত হন যে, আপনার একাউন্টে পর্যাপ্ত ব্যালেন্স আছে।")}
                 </span>
               </div>
             </div>
@@ -267,7 +267,7 @@ export default function AdminPaymentsPage() {
               {/* Selected Method Pill */}
               <div>
                 <span className="text-[11px] font-bold text-[#789089] block mb-2">
-                  নির্বাচিত মাধ্যম
+                  {t("নির্বাচিত মাধ্যম")}
                 </span>
                 <div
                   className={`p-3.5 rounded-2xl border flex items-center justify-between ${
@@ -286,9 +286,9 @@ export default function AdminPaymentsPage() {
                     </div>
                     <div>
                       <strong className="text-xs font-black text-[#17352d] block">
-                        {method === "bkash" ? "বিকাশ (bKash)" : "নগদ (Nagad)"}
+                        {method === "bkash" ? t("বিকাশ (bKash)") : t("নগদ (Nagad)")}
                       </strong>
-                      <span className="text-[10px] text-[#789089]">পার্সোনাল পেমেন্ট</span>
+                      <span className="text-[10px] text-[#789089]">{t("পার্সোনাল পেমেন্ট")}</span>
                     </div>
                   </div>
 
@@ -297,7 +297,7 @@ export default function AdminPaymentsPage() {
                     onClick={() => setStep(1)}
                     className="px-3 py-1.5 rounded-xl bg-white border border-[#e4eee9] text-xs font-bold text-[#17352d] hover:bg-[#f6faf8]"
                   >
-                    পরিবর্তন
+                    {t("পরিবর্তন")}
                   </button>
                 </div>
               </div>
@@ -305,7 +305,7 @@ export default function AdminPaymentsPage() {
               {/* Number Selection */}
               <div>
                 <label className="text-xs font-extrabold text-[#17352d] block mb-2">
-                  নাম্বার নির্বাচন করুন
+                  {t("নাম্বার নির্বাচন করুন")}
                 </label>
 
                 <div className="space-y-2">
@@ -346,7 +346,7 @@ export default function AdminPaymentsPage() {
                             }}
                             className="px-2 py-0.5 rounded-md bg-white border border-[#d9eae4] text-[10px] font-bold text-[#087f55] hover:bg-[#eaf8f2]"
                           >
-                            {copied === item.num ? "কপি হয়েছে!" : "কপি"}
+                            {copied === item.num ? t("কপি হয়েছে!") : t("কপি")}
                           </button>
                           <span className="px-2.5 py-0.5 rounded-md bg-white border border-[#d9eae4] text-[10px] font-bold text-[#087f55]">
                             {item.type}
@@ -361,7 +361,7 @@ export default function AdminPaymentsPage() {
               {/* Amount Input & Chips */}
               <div>
                 <label className="text-xs font-extrabold text-[#17352d] block mb-1.5">
-                  পেমেন্ট পরিমাণ
+                  {t("পেমেন্ট পরিমাণ")}
                 </label>
                 <div className="relative">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#789089]">
@@ -408,7 +408,7 @@ export default function AdminPaymentsPage() {
                         : "bg-[#f6faf8] text-[#17352d] border-[#e4eee9] hover:bg-[#eaf8f2]"
                     }`}
                   >
-                    অন্য পরিমাণ
+                    {t("অন্য পরিমাণ")}
                   </button>
                 </div>
               </div>
@@ -418,7 +418,7 @@ export default function AdminPaymentsPage() {
                   i
                 </span>
                 <span className="text-[11px]">
-                  আপনার {method === "bkash" ? "বিকাশ" : "নগদ"} একাউন্ট থেকে সরাসরি পেমেন্ট সম্পন্ন হবে।
+                  আপনার {method === "bkash" ? t("বিকাশ") : t("নগদ")} একাউন্ট থেকে সরাসরি পেমেন্ট সম্পন্ন হবে।
                 </span>
               </div>
 
@@ -428,7 +428,7 @@ export default function AdminPaymentsPage() {
                 className="w-full btn-primary py-3.5 rounded-2xl text-sm font-black shadow-md flex items-center justify-center gap-2"
               >
                 <span>✈️</span>
-                <span>পেমেন্ট করুন</span>
+                <span>{t("পেমেন্ট করুন")}</span>
               </button>
             </div>
           )}
@@ -436,7 +436,7 @@ export default function AdminPaymentsPage() {
           {/* Footer Card */}
           <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-3.5">
             <h3 className="text-xs font-black text-center text-[#17352d]">
-              আমার পার্সোনাল পেমেন্ট নাম্বার সমূহ
+              {t("আমার পার্সোনাল পেমেন্ট নাম্বার সমূহ")}
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-2 border-t border-b border-[#edf3f0]">
@@ -446,7 +446,7 @@ export default function AdminPaymentsPage() {
                 </div>
                 <div className="space-y-1">
                   <strong className="text-xs font-black text-[#e2136e] block">
-                    বিকাশ (bKash)
+                    {t("বিকাশ (bKash)")}
                   </strong>
                   <div className="text-xs font-mono font-bold text-[#17352d] flex items-center gap-1.5">
                     <span>👤</span> 01890047742
@@ -463,7 +463,7 @@ export default function AdminPaymentsPage() {
                 </div>
                 <div className="space-y-1">
                   <strong className="text-xs font-black text-[#f35d22] block">
-                    নগদ (Nagad)
+                    {t("নগদ (Nagad)")}
                   </strong>
                   <div className="text-xs font-mono font-bold text-[#17352d] flex items-center gap-1.5">
                     <span>👤</span> 01890047742
@@ -474,7 +474,7 @@ export default function AdminPaymentsPage() {
 
             <div className="p-2.5 rounded-xl bg-[#eaf8f2] border border-[#bce8d2] text-center text-[11px] font-bold text-[#087f55] flex items-center justify-center gap-1.5">
               <span>🛡️</span>
-              <span>এই নাম্বার সমূহ আমার ব্যক্তিগত। নিরাপদে ব্যবহার করুন।</span>
+              <span>{t("এই নাম্বার সমূহ আমার ব্যক্তিগত। নিরাপদে ব্যবহার করুন।")}</span>
             </div>
           </div>
         </div>
@@ -486,7 +486,7 @@ export default function AdminPaymentsPage() {
       {activeTab === "list" && (
         <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-3">
           <h2 className="text-sm font-extrabold text-[#17352d] pb-2 border-b border-[#edf3f0]">
-            সাম্প্রতিক পেমেন্ট
+            {t("সাম্প্রতিক পেমেন্ট")}
           </h2>
 
           <div className="space-y-2">
@@ -538,7 +538,7 @@ export default function AdminPaymentsPage() {
                       </strong>
                     </div>
                     <small className="text-[10px] text-[#789089] block mt-1">
-                      {new Date(p.createdAt || Date.now()).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })} • {p.purpose === "SAVING_DEPOSIT" ? "সঞ্চয়" : "কিস্তি"}
+                      {new Date(p.createdAt || Date.now()).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })} • {p.purpose === "SAVING_DEPOSIT" ? t("সঞ্চয়") : t("কিস্তি")}
                     </small>
                   </div>
 
@@ -571,7 +571,7 @@ export default function AdminPaymentsPage() {
                   />
                 </div>
                 <h3 className="font-black text-sm text-[#17352d]">
-                  {method === "bkash" ? "বিকাশ" : "নগদ"} পেমেন্ট এন্ট্রি করুন
+                  {method === "bkash" ? t("বিকাশ") : t("নগদ")} পেমেন্ট এন্ট্রি করুন
                 </h3>
               </div>
               <button
@@ -585,11 +585,11 @@ export default function AdminPaymentsPage() {
 
             <div className="p-3 rounded-xl bg-[#f6faf8] border border-[#e4eee9] space-y-1 text-xs">
               <div className="flex justify-between">
-                <span className="text-[#789089]">প্রাপক নাম্বার:</span>
+                <span className="text-[#789089]">{t("প্রাপক নাম্বার:")}</span>
                 <strong className="font-mono text-[#17352d]">{selectedNumber}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#789089]">পরিমাণ:</span>
+                <span className="text-[#789089]">{t("পরিমাণ:")}</span>
                 <strong className="font-black text-[#087f55]">৳ {amount.toLocaleString()}</strong>
               </div>
             </div>
@@ -607,7 +607,7 @@ export default function AdminPaymentsPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[#17352d] mb-1">গ্রাহকের মোবাইল</label>
+              <label className="block text-[11px] font-bold text-[#17352d] mb-1">{t("গ্রাহকের মোবাইল")}</label>
               <input
                 type="tel"
                 required
@@ -619,7 +619,7 @@ export default function AdminPaymentsPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[#17352d] mb-1">TrxID (ট্রানজেকশন আইডি)</label>
+              <label className="block text-[11px] font-bold text-[#17352d] mb-1">{t("TrxID (ট্রানজেকশন আইডি)")}</label>
               <input
                 type="text"
                 value={trxId}
@@ -635,14 +635,14 @@ export default function AdminPaymentsPage() {
                 disabled={saving}
                 className="btn-primary flex-1 py-2.5 rounded-xl text-xs font-bold"
               >
-                {saving ? "সংরক্ষণ হচ্ছে..." : "✓ নিশ্চিত করুন"}
+                {saving ? t("সংরক্ষণ হচ্ছে...") : t("✓ নিশ্চিত করুন")}
               </button>
               <button
                 type="button"
                 onClick={() => setShowCollectModal(false)}
                 className="btn-outline px-3 py-2.5 rounded-xl text-xs font-bold"
               >
-                বাতিল
+                {t("বাতিল")}
               </button>
             </div>
           </form>

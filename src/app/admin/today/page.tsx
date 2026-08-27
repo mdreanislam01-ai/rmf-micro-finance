@@ -249,9 +249,9 @@ export default function TodayDuePage() {
           ←
         </Link>
         <div className="flex-1 text-xs leading-snug text-[#82938f]">
-          ফিল্ড অফিসারের দৈনিক কালেকশন ও SMS
+          {t("ফিল্ড অফিসারের দৈনিক কালেকশন ও SMS")}
           <br />
-          রিমাইন্ডার
+          {t("রিমাইন্ডার")}
         </div>
         <button
           onClick={loadData}
@@ -267,7 +267,7 @@ export default function TodayDuePage() {
         <div className="relative flex items-center justify-between gap-2">
           <div>
             <small className="block text-[11px] font-medium opacity-85">{t("মোট বকেয়া গ্রাহক")}</small>
-            <b className="mt-0.5 block text-[31px] font-black leading-none">{totalOverdueCount} জন</b>
+            <b className="mt-0.5 block text-[31px] font-black leading-none">{totalOverdueCount} {t("জন")}</b>
           </div>
 
           <SummaryRoute />
@@ -281,7 +281,7 @@ export default function TodayDuePage() {
 
       <div className="space-y-4 rounded-[28px] border border-[#e5eeeb] bg-white p-4 shadow-xs sm:p-5">
         <div className="flex items-center justify-between border-b border-[#e5eeeb] pb-3">
-          <span className="text-sm font-extrabold text-[#17362e]">বকেয়া গ্রাহক ও রুট লিস্ট ({totalOverdueCount})</span>
+          <span className="text-sm font-extrabold text-[#17362e]">{t("বকেয়া গ্রাহক ও রুট লিস্ট")} ({totalOverdueCount})</span>
           <span className="flex items-center gap-1 text-[11px] font-bold text-[#07875f]">
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-[#07875f]" />
             <span>{t("SMS Gateway সক্রিয়")}</span>
@@ -296,16 +296,16 @@ export default function TodayDuePage() {
             : dueList.length === 0
             ? (
               <div className="relative rounded-[24px] border border-[#e2ece8] bg-white p-8 text-center text-sm font-bold text-[#899693]">
-                আজ কোনো বকেয়া গ্রাহক নেই
+                {t("আজ কোনো বকেয়া গ্রাহক নেই")}
               </div>
             )
             : dueList.map((client, idx) => {
                 const numStr = String(idx + 1).padStart(2, "0");
                 const isSent = sentMap[client.customerId || client.name];
-                const dist = client.distance || `${(8 + idx * 2.3).toFixed(1)} কিমি`;
-                const dur = client.duration || `${18 + idx * 4} মিনিট`;
-                const area = client.area || "গুলশান";
-                const overdueText = `${client.overdueDays || 10} দিন বকেয়া`;
+                const dist = client.distance || `${(8 + idx * 2.3).toFixed(1)} ${t("কিমি")}`;
+                const dur = client.duration || `${18 + idx * 4} ${t("মিনিট")}`;
+                const area = client.area || t("গুলশান");
+                const overdueText = `${client.overdueDays || 10} ${t("দিন বকেয়া")}`;
 
                 return (
                   <div
@@ -370,7 +370,7 @@ export default function TodayDuePage() {
                         }`}
                       >
                         <SmsIcon className="h-3.5 w-3.5" />
-                        <span>{isSent ? "পাঠানো" : "SMS"}</span>
+                        <span>{isSent ? t("পাঠানো") : "SMS"}</span>
                       </button>
                     </div>
                   </div>
@@ -438,14 +438,14 @@ export default function TodayDuePage() {
                 disabled={sending || !customMsg.trim()}
                 className="btn-primary flex-1 py-3 text-xs font-black shadow-md disabled:opacity-50"
               >
-                {sending ? "পাঠানো হচ্ছে..." : "✓ SMS পাঠান"}
+                {sending ? t("পাঠানো হচ্ছে...") : t("✓ SMS পাঠান")}
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedClient(null)}
                 className="btn-outline px-4 py-3 text-xs font-bold"
               >
-                বাতিল
+                {t("বাতিল")}
               </button>
             </div>
           </form>

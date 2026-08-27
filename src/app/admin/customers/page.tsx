@@ -82,7 +82,7 @@ export default function CustomersPage() {
       });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error || "গ্রাহক যোগ করা যায়নি");
-      setMsg("✅ নতুন গ্রাহক সফলভাবে নিবন্ধিত হয়েছে");
+      setMsg(t("✅ নতুন গ্রাহক সফলভাবে নিবন্ধিত হয়েছে"));
       setShowForm(false);
       setForm({
         name: "",
@@ -128,7 +128,7 @@ export default function CustomersPage() {
           </Link>
           <div>
             <h1 className="text-xl font-black text-[#17352d]">{t("কাস্টমার")}</h1>
-            <p className="text-xs text-[#789089]">মোট {customers.length} জন নিবন্ধিত গ্রাহক</p>
+            <p className="text-xs text-[#789089]">{t("মোট")} {customers.length} {t("জন নিবন্ধিত গ্রাহক")}</p>
           </div>
         </div>
 
@@ -186,7 +186,7 @@ export default function CustomersPage() {
               className="w-full py-3 rounded-2xl bg-[#eaf8f2] hover:bg-[#d5f0e3] border border-[#bce8d2] text-xs font-black text-[#087f55] flex items-center justify-center gap-2 shadow-xs transition"
             >
               <span>📷</span>
-              <span>{nidImg ? "নতুন ছবি তুলুন / আপলোড করুন" : "NID কার্ডের ছবি তুলুন"}</span>
+              <span>{nidImg ? t("নতুন ছবি তুলুন / আপলোড করুন") : t("NID কার্ডের ছবি তুলুন")}</span>
             </button>
 
             <input
@@ -200,7 +200,7 @@ export default function CustomersPage() {
 
             {ocrLoading && (
               <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold text-center animate-pulse">
-                ⚡ NID স্ক্যান হচ্ছে ও OCR ডাটা এক্সট্র্যাক্ট করা হচ্ছে...
+                {t("⚡ NID স্ক্যান হচ্ছে ও OCR ডাটা এক্সট্র্যাক্ট করা হচ্ছে...")}
               </div>
             )}
 
@@ -209,7 +209,7 @@ export default function CustomersPage() {
                 <img src={nidImg} alt="NID Scan" className="max-h-44 mx-auto rounded-xl object-contain" />
                 {ocrDone && (
                   <span className="inline-block mt-2 px-3 py-1 rounded-full bg-[#eaf8f2] border border-[#bce8d2] text-[11px] font-black text-[#087f55]">
-                    ✓ OCR সম্পন্ন — ফর্ম স্বয়ংক্রিয়ভাবে ফিল করা হয়েছে
+                    {t("✓ OCR সম্পন্ন — ফর্ম স্বয়ংক্রিয়ভাবে ফিল করা হয়েছে")}
                   </span>
                 )}
               </div>
@@ -218,7 +218,7 @@ export default function CustomersPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#17352d] mb-1">গ্রাহকের নাম *</label>
+              <label className="block text-xs font-bold text-[#17352d] mb-1">{t("গ্রাহকের নাম *")}</label>
               <input
                 className="input"
                 required
@@ -263,7 +263,7 @@ export default function CustomersPage() {
                 className="input"
                 value={form.fatherName}
                 onChange={(e) => setForm({ ...form, fatherName: e.target.value })}
-                placeholder="মোঃ আব্দুল মজিদ"
+                placeholder={t("মোঃ আব্দুল মজিদ")}
               />
             </div>
             <div>
@@ -272,21 +272,21 @@ export default function CustomersPage() {
                 className="input"
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
-                placeholder="কামরাঙ্গী, কেরানীগঞ্জ, ঢাকা"
+                placeholder={t("কামরাঙ্গী, কেরানীগঞ্জ, ঢাকা")}
               />
             </div>
           </div>
 
           <div className="pt-2 flex gap-2">
             <button type="submit" disabled={saving} className="btn-primary flex-1 py-3 text-xs font-bold">
-              {saving ? "সংরক্ষণ হচ্ছে..." : "✓ যাচাই করে কাস্টমার সংরক্ষণ"}
+              {saving ? t("সংরক্ষণ হচ্ছে...") : t("✓ যাচাই করে কাস্টমার সংরক্ষণ")}
             </button>
             <button
               type="button"
               onClick={() => setShowForm(false)}
               className="btn-outline px-4 py-3 text-xs font-bold"
             >
-              বাতিল
+              {t("বাতিল")}
             </button>
           </div>
         </form>
@@ -306,7 +306,7 @@ export default function CustomersPage() {
       <div className="space-y-3">
         {filtered.length === 0 ? (
           <div className="bg-white rounded-2xl border border-[#e4eee9] p-8 text-center text-xs text-[#789089]">
-            কোন গ্রাহক পাওয়া যায়নি
+            {t("কোন গ্রাহক পাওয়া যায়নি")}
           </div>
         ) : (
           filtered.map((c) => {

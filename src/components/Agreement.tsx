@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -93,9 +94,9 @@ export default function Agreement({ loan, customer }: { loan: any; customer: any
           body: JSON.stringify({ photoUrl: photo || null }),
         });
       }
-      setMsg("✅ স্বাক্ষর/ছবি সংরক্ষিত হয়েছে");
+      setMsg(t("✅ স্বাক্ষর/ছবি সংরক্ষিত হয়েছে"));
     } catch (e: any) {
-      setMsg("সংরক্ষণ ব্যর্থ: " + (e?.message || e));
+      setMsg(t("সংরক্ষণ ব্যর্থ: ") + (e?.message || e));
     } finally {
       setBusy(false);
     }
@@ -103,7 +104,7 @@ export default function Agreement({ loan, customer }: { loan: any; customer: any
 
   async function makePdf() {
     if (!sig) {
-      setMsg("আগে স্বাক্ষর দিন।");
+      setMsg(t("আগে স্বাক্ষর দিন।"));
       return;
     }
     setBusy(true);
@@ -122,27 +123,27 @@ export default function Agreement({ loan, customer }: { loan: any; customer: any
         `<div style="text-align:center;border-bottom:3px solid #065f46;padding-bottom:10px;margin-bottom:14px">` +
         `<div style="font-size:22px;font-weight:800;color:#065f46">${c.companyName || "RMF Micro Finance"}</div>` +
         `<div style="font-size:12px;color:#475569">${c.address || ""} ${c.phone ? "• " + c.phone : ""}</div>` +
-        `<div style="font-size:15px;font-weight:700;margin-top:8px">ঋণ চুক্তিপত্র / স্যাঙ্কশন লেটার</div>` +
+        `<div style="font-size:15px;font-weight:700;margin-top:8px">${t("ঋণ চুক্তিপত্র / স্যাঙ্কশন লেটার")}</div>` +
         `</div>` +
         `<div style="display:flex;gap:16px;margin-bottom:12px">` +
         (photo ? `<img src="${photo}" style="width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1" />` : `<div style="width:96px;height:96px;border:1px dashed #cbd5e1;border-radius:8px"></div>`) +
         `<table style="flex:1;font-size:12px;border:1px solid #e2e8f0;border-radius:8px;border-collapse:collapse">` +
-        row("নাম", customer?.name) + row("মোবাইল", customer?.mobile) + row("এনআইডি", customer?.nid) + row("অভিভাবক", customer?.guardian) +
+        row(t("নাম"), customer?.name) + row(t("মোবাইল"), customer?.mobile) + row(t("এনআইডি"), customer?.nid) + row(t("অভিভাবক"), customer?.guardian) +
         `</table></div>` +
         `<table style="width:100%;font-size:12px;border:1px solid #e2e8f0;border-radius:8px;border-collapse:collapse;margin-bottom:12px">` +
-        row("মূল ঋণ", "৳ " + Math.round(loan.principal).toLocaleString()) +
-        row("সার্ভিস চার্জ", loan.serviceChargePct + "%") +
-        row("মোট পরিশোধযোগ্য", "৳ " + Math.round(loan.totalReceivable).toLocaleString()) +
-        row("কিস্তি", "৳ " + Math.round(loan.installmentAmount).toLocaleString() + " × " + loan.installmentCount + " (" + (loan.frequency === "DAILY" ? "দৈনিক" : loan.frequency === "MONTHLY" ? "মাসিক" : "সাপ্তাহিক") + ")") +
-        row("শুরুর তারিখ", loan.startDate ? new Date(loan.startDate).toLocaleDateString() : "—") +
-        row("উদ্দেশ্য", loan.purpose) +
+        row(t("মূল ঋণ"), "৳ " + Math.round(loan.principal).toLocaleString()) +
+        row(t("সার্ভিস চার্জ"), loan.serviceChargePct + "%") +
+        row(t("মোট পরিশোধযোগ্য"), "৳ " + Math.round(loan.totalReceivable).toLocaleString()) +
+        row(t("কিস্তি"), "৳ " + Math.round(loan.installmentAmount).toLocaleString() + " × " + loan.installmentCount + " (" + (loan.frequency === "DAILY" ? t("দৈনিক") : loan.frequency === "MONTHLY" ? t("মাসিক") : t("সাপ্তাহিক")) + ")") +
+        row(t("শুরুর তারিখ"), loan.startDate ? new Date(loan.startDate).toLocaleDateString() : "—") +
+        row(t("উদ্দেশ্য"), loan.purpose) +
         `</table>` +
-        `<p style="font-size:11px;color:#334155;line-height:1.7">আমি উপরোক্ত শর্তে ঋণ গ্রহণে সম্মত। নির্ধারিত সময়ে কিস্তি পরিশোধ করব এবং ব্যর্থতায় প্রতিষ্ঠানের নিয়ম মেনে চলব।</p>` +
+        `<p style="font-size:11px;color:#334155;line-height:1.7">${t("আমি উপরোক্ত শর্তে ঋণ গ্রহণে সম্মত। নির্ধারিত সময়ে কিস্তি পরিশোধ করব এবং ব্যর্থতায় প্রতিষ্ঠানের নিয়ম মেনে চলব।")}</p>` +
         `<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px">` +
-        `<div style="text-align:center"><img src="${sig}" style="height:60px" /><div style="border-top:1px solid #334155;margin-top:4px;padding-top:4px;font-size:11px;width:160px">ঋণগ্রহীতার স্বাক্ষর</div></div>` +
-        `<div style="text-align:center"><div style="border-top:1px solid #334155;margin-top:64px;padding-top:4px;font-size:11px;width:160px">অনুমোদনকারী কর্তৃপক্ষ</div></div>` +
+        `<div style="text-align:center"><img src="${sig}" style="height:60px" /><div style="border-top:1px solid #334155;margin-top:4px;padding-top:4px;font-size:11px;width:160px">${t("ঋণগ্রহীতার স্বাক্ষর")}</div></div>` +
+        `<div style="text-align:center"><div style="border-top:1px solid #334155;margin-top:64px;padding-top:4px;font-size:11px;width:160px">${t("অনুমোদনকারী কর্তৃপক্ষ")}</div></div>` +
         `</div>` +
-        `<div style="margin-top:14px;font-size:9px;color:#94a3b8;text-align:center">এই চুক্তিপত্রটি সিস্টেম থেকে জেনারেট করা হয়েছে • ${new Date().toLocaleString()}</div>`;
+        `<div style="margin-top:14px;font-size:9px;color:#94a3b8;text-align:center">${t("এই চুক্তিপত্রটি সিস্টেম থেকে জেনারেট করা হয়েছে")} • ${new Date().toLocaleString()}</div>`;
       document.body.appendChild(wrap);
       const canvas = await html2canvas(wrap, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
       document.body.removeChild(wrap);
@@ -154,7 +155,7 @@ export default function Agreement({ loan, customer }: { loan: any; customer: any
       pdf.addImage(img, "PNG", 16, 16, iw, ih);
       pdf.save(`agreement-${(customer?.name || "customer").replace(/[^\w\u0980-\u09FF]/g, "_")}-${String(loan.id).slice(-6)}.pdf`);
     } catch (e: any) {
-      setMsg("PDF তৈরি হয়নি: " + (e?.message || e));
+      setMsg(t("PDF তৈরি হয়নি: ") + (e?.message || e));
     } finally {
       setBusy(false);
     }
@@ -163,11 +164,11 @@ export default function Agreement({ loan, customer }: { loan: any; customer: any
   return (
     <div className="card space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="font-bold text-slate-800">✍️ স্বাক্ষর ও চুক্তিপত্র — লোন #{String(loan.id).slice(-6)}</h3>
+        <h3 className="font-bold text-slate-800">✍️ {t("স্বাক্ষর ও চুক্তিপত্র")} — {t("লোন")} #{String(loan.id).slice(-6)}</h3>
       </div>
       <div className="grid md:grid-cols-2 gap-4">
         <div>
-          <label className="label">স্বাক্ষর (আঙুল/স্টাইলাস দিয়ে আঁকুন)</label>
+          <label className="label">{t("স্বাক্ষর (আঙুল/স্টাইলাস দিয়ে আঁকুন)")}</label>
           <div className="rounded-xl border-2 border-dashed border-slate-300 bg-white">
             <canvas
               ref={canvasRef}
@@ -183,18 +184,18 @@ export default function Agreement({ loan, customer }: { loan: any; customer: any
               onTouchEnd={end}
             />
           </div>
-          <button type="button" onClick={clearSig} className="mt-1 text-xs font-semibold text-slate-500 hover:underline">🧹 মুছুন</button>
+          <button type="button" onClick={clearSig} className="mt-1 text-xs font-semibold text-slate-500 hover:underline">{t("🧹 মুছুন")}</button>
         </div>
         <div>
-          <label className="label">ছবি</label>
+          <label className="label">{t("ছবি")}</label>
           {photo && <img src={photo} alt="" className="mb-1 h-24 w-24 rounded-lg object-cover border" />}
           <input type="file" accept="image/*" capture="user" onChange={onPhoto} className="text-xs w-full" />
         </div>
       </div>
       {msg && <div className="text-sm text-slate-600">{msg}</div>}
       <div className="flex flex-wrap gap-2">
-        <button onClick={save} disabled={busy} className="btn-primary text-sm">💾 স্বাক্ষর/ছবি সংরক্ষণ</button>
-        <button onClick={makePdf} disabled={busy} className="btn-ghost text-sm">📄 চুক্তিপত্র PDF</button>
+        <button onClick={save} disabled={busy} className="btn-primary text-sm">{t("💾 স্বাক্ষর/ছবি সংরক্ষণ")}</button>
+        <button onClick={makePdf} disabled={busy} className="btn-ghost text-sm">{t("📄 চুক্তিপত্র PDF")}</button>
       </div>
     </div>
   );

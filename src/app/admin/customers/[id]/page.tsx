@@ -40,7 +40,7 @@ export default function CustomerProfile() {
     const d = await res.json();
     if (!res.ok) setErr(d.error);
     else {
-      setMsg(`✅ সঞ্চয় ${savingForm.type === "DEPOSIT" ? "জমা" : "উত্তোলন"} সফল`);
+      setMsg(`✅ সঞ্চয় ${savingForm.type === "DEPOSIT" ? t("জমা") : t("উত্তোলন")} সফল`);
       setShowSavingModal(false);
       load();
     }
@@ -52,13 +52,13 @@ export default function CustomerProfile() {
     try {
       await generateStatementPdf(data);
     } catch (e: any) {
-      setErr("স্টেটমেন্ট তৈরি হয়নি: " + e.message);
+      setErr(t("স্টেটমেন্ট তৈরি হয়নি: ") + e.message);
     } finally {
       setBusyPdf(false);
     }
   }
 
-  if (!data) return <div className="p-8 text-center text-xs text-[#789089]">তথ্য লোড হচ্ছে...</div>;
+  if (!data) return <div className="p-8 text-center text-xs text-[#789089]">{t("তথ্য লোড হচ্ছে...")}</div>;
 
   return (
     <div className="space-y-4">
@@ -72,8 +72,8 @@ export default function CustomerProfile() {
             ←
           </Link>
           <div>
-            <h1 className="text-xl font-black text-[#17352d]">কাস্টমার বিস্তারিত</h1>
-            <p className="text-xs text-[#789089]">গ্রাহকের পূর্ণাঙ্গ হিসাব বিবরণী</p>
+            <h1 className="text-xl font-black text-[#17352d]">{t("কাস্টমার বিস্তারিত")}</h1>
+            <p className="text-xs text-[#789089]">{t("গ্রাহকের পূর্ণাঙ্গ হিসাব বিবরণী")}</p>
           </div>
         </div>
 
@@ -83,7 +83,7 @@ export default function CustomerProfile() {
           className="bg-[#087f55] hover:bg-[#056844] text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5"
         >
           <span>📥</span>
-          <span>{busyPdf ? "PDF..." : "স্টেটমেন্ট"}</span>
+          <span>{busyPdf ? "PDF..." : t("স্টেটমেন্ট")}</span>
         </button>
       </div>
 
@@ -125,7 +125,7 @@ export default function CustomerProfile() {
               tab === "overview" ? "bg-[#087f55] text-white" : "bg-[#f6faf8] text-[#789089]"
             }`}
           >
-            সারাংশ
+            {t("সারাংশ")}
           </button>
           <button
             onClick={() => setTab("loans")}
@@ -133,7 +133,7 @@ export default function CustomerProfile() {
               tab === "loans" ? "bg-[#087f55] text-white" : "bg-[#f6faf8] text-[#789089]"
             }`}
           >
-            ঋণ
+            {t("ঋণ")}
           </button>
           <button
             onClick={() => setTab("savings")}
@@ -141,7 +141,7 @@ export default function CustomerProfile() {
               tab === "savings" ? "bg-[#087f55] text-white" : "bg-[#f6faf8] text-[#789089]"
             }`}
           >
-            সঞ্চয়
+            {t("সঞ্চয়")}
           </button>
           <button
             onClick={() => setTab("tx")}
@@ -149,7 +149,7 @@ export default function CustomerProfile() {
               tab === "tx" ? "bg-[#087f55] text-white" : "bg-[#f6faf8] text-[#789089]"
             }`}
           >
-            লেনদেন
+            {t("লেনদেন")}
           </button>
         </div>
       </div>
@@ -157,7 +157,7 @@ export default function CustomerProfile() {
       {/* 4 Metric Grid matching Screen 3 */}
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">মোট ঋণ</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("মোট ঋণ")}</span>
           <strong className="text-lg font-black text-[#17352d] block mt-1">
             {money(loanPrincipal)}
           </strong>
@@ -171,14 +171,14 @@ export default function CustomerProfile() {
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">মোট পরিশোধ</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("মোট পরিশোধ")}</span>
           <strong className="text-lg font-black text-[#2d79ad] block mt-1">
             {money(loanPaid)}
           </strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-[#789089]">অবশিষ্ট বকেয়া</span>
+          <span className="text-[11px] font-bold text-[#789089]">{t("অবশিষ্ট বকেয়া")}</span>
           <strong className="text-lg font-black text-[#b82e2e] block mt-1">
             {money(remainingDue)}
           </strong>
@@ -188,7 +188,7 @@ export default function CustomerProfile() {
       {/* Quick Action Grid (4 circular buttons) matching Screen 3 */}
       <div className="bg-white rounded-3xl border border-[#e4eee9] p-4 shadow-sm">
         <span className="block text-[11px] font-extrabold text-[#789089] uppercase tracking-wider mb-3">
-          কুইক অ্যাকশন
+          {t("কুইক অ্যাকশন")}
         </span>
         <div className="grid grid-cols-4 gap-2 text-center">
           <Link
@@ -208,7 +208,7 @@ export default function CustomerProfile() {
             <div className="w-10 h-10 rounded-xl bg-[#eaf8f2] text-[#087f55] grid place-items-center text-lg mb-1">
               🏦
             </div>
-            <span className="text-[10px] font-bold text-[#17352d]">সঞ্চয় গ্রহণ</span>
+            <span className="text-[10px] font-bold text-[#17352d]">{t("সঞ্চয় গ্রহণ")}</span>
           </button>
 
           <Link
@@ -218,7 +218,7 @@ export default function CustomerProfile() {
             <div className="w-10 h-10 rounded-xl bg-[#eaf8f2] text-[#087f55] grid place-items-center text-lg mb-1">
               💰
             </div>
-            <span className="text-[10px] font-bold text-[#17352d]">নতুন ঋণ</span>
+            <span className="text-[10px] font-bold text-[#17352d]">{t("নতুন ঋণ")}</span>
           </Link>
 
           <button
@@ -237,7 +237,7 @@ export default function CustomerProfile() {
       {showSavingModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
           <form onSubmit={addSaving} className="bg-white rounded-3xl border border-[#e4eee9] max-w-sm w-full p-5 space-y-3 shadow-2xl">
-            <h3 className="font-extrabold text-sm text-[#17352d]">সঞ্চয় জমা / উত্তোলন</h3>
+            <h3 className="font-extrabold text-sm text-[#17352d]">{t("সঞ্চয় জমা / উত্তোলন")}</h3>
             <select
               className="input"
               value={savingForm.type}
@@ -255,7 +255,7 @@ export default function CustomerProfile() {
               placeholder={t("পরিমাণ (৳)")}
             />
             <div className="flex gap-2">
-              <button type="submit" className="btn-primary flex-1 py-2.5 text-xs">নিশ্চিত করুন</button>
+              <button type="submit" className="btn-primary flex-1 py-2.5 text-xs">{t("নিশ্চিত করুন")}</button>
               <button type="button" onClick={() => setShowSavingModal(false)} className="btn-outline px-3 py-2.5 text-xs">{t("বাতিল")}</button>
             </div>
           </form>
@@ -265,7 +265,7 @@ export default function CustomerProfile() {
       {/* Recent Transactions List matching Screen 3 */}
       <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-3">
         <h2 className="text-sm font-extrabold text-[#17352d] pb-2 border-b border-[#edf3f0]">
-          সর্বশেষ লেনদেন
+          {t("সর্বশেষ লেনদেন")}
         </h2>
 
         <div className="space-y-2">

@@ -8,10 +8,10 @@ import LanguageToggle from "./LanguageToggle";
 import { t } from "@/lib/i18n";
 
 const TABS = [
-  { href: "/customer", label: "হোম", icon: "🏠" },
-  { href: "/customer/pay", label: "লেনদেন", icon: "💳" },
-  { href: "/customer?tab=passbook", label: "পাসবুক", icon: "📖" },
-  { href: "/customer?tab=profile", label: "প্রোফাইল", icon: "👤" },
+  { href: "/customer", label: t("হোম"), icon: "🏠" },
+  { href: "/customer/pay", label: t("লেনদেন"), icon: "💳" },
+  { href: "/customer?tab=passbook", label: t("পাসবুক"), icon: "📖" },
+  { href: "/customer?tab=profile", label: t("প্রোফাইল"), icon: "👤" },
 ];
 
 export default function CustomerLayout({ children }: { children: React.ReactNode }) {

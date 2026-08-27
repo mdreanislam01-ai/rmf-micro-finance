@@ -13,7 +13,7 @@ export default function AboutPage() {
       .then((d) => setAbout(d.about));
   }, []);
 
-  if (!about) return <div className="card text-slate-400 p-8 text-center">লোড হচ্ছে...</div>;
+  if (!about) return <div className="card text-slate-400 p-8 text-center">{t("লোড হচ্ছে...")}</div>;
 
   return (
     <div className="space-y-4">
@@ -43,7 +43,7 @@ export default function AboutPage() {
       </div>
 
       <div className="bg-white rounded-2xl border border-[#dceae5] p-5 space-y-3 text-xs shadow-sm">
-        <h3 className="font-extrabold text-sm text-[#103c32]">📞 যোগাযোগ ও ঠিকানা</h3>
+        <h3 className="font-extrabold text-sm text-[#103c32]">{t("📞 যোগাযোগ ও ঠিকানা")}</h3>
         {about.address && (
           <p className="flex items-start gap-2 text-[#47625b]">
             <span>📍</span> <span>{about.address}</span>
@@ -60,7 +60,7 @@ export default function AboutPage() {
           </p>
         )}
         {!about.address && !about.phone && !about.email && (
-          <p className="text-[#70827d]">হটলাইন: 09649997742 • ওয়েবসাইট: rmfbd.online</p>
+          <p className="text-[#70827d]">{t("হটলাইন: 09649997742 • ওয়েবসাইট: rmfbd.online")}</p>
         )}
       </div>
     </div>
