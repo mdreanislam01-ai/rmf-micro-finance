@@ -213,7 +213,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
 
           <div className="flex items-center gap-3">
-            <LanguageToggle />
             <Link
               href="/admin/notifications"
               className="w-10 h-10 rounded-xl border border-[#e4eee9] grid place-items-center text-base hover:bg-[#eaf8f2] text-[#5f7770]"
