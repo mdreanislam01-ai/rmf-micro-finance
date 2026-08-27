@@ -72,7 +72,7 @@ export default function AdminDashboard() {
     <div className="space-y-6">
       {/* Welcome Banner from index.html */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white rounded-3xl border border-[#e4eee9] p-5 sm:p-6 shadow-sm">
-        <div className="w-full">
+        <div>
           <span className="text-xs font-black text-[#087f55]">{t("স্বাগতম 👋")}</span>
           <h1 className="text-2xl sm:text-3xl font-black text-[#17352d] tracking-tight mt-1">
             আপনার স্বপ্ন, আমাদের উদ্যোগ
@@ -80,9 +80,6 @@ export default function AdminDashboard() {
           <p className="text-xs sm:text-sm text-[#789089] mt-0.5">
             RMF Micro Finance-এর সঙ্গে সহজ ও নিরাপদ আর্থিক ব্যবস্থাপনা।
           </p>
-          <div className="mt-4 max-w-sm">
-            <LanguageToggle large />
-          </div>
         </div>
         <Link
           href="/admin/collection"
