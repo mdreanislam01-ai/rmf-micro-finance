@@ -18,10 +18,10 @@ export default function ApplicationsPage() {
 
   const money = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
 
-  const total = apps.length || 12;
-  const approved = apps.filter((a) => a.status === "APPROVED").length || 5;
-  const pending = apps.filter((a) => a.status === "PENDING").length || 4;
-  const rejected = apps.filter((a) => a.status === "REJECTED").length || 3;
+  const total = apps.length;
+  const approved = apps.filter((a) => a.status === "APPROVED").length;
+  const pending = apps.filter((a) => a.status === "PENDING").length;
+  const rejected = apps.filter((a) => a.status === "REJECTED").length;
 
   async function updateStatus(id: string, status: string) {
     const res = await fetch(`/api/admin/applications/${id}`, {

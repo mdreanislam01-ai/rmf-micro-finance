@@ -78,7 +78,7 @@ export const GET = apiHandler(async () => {
     weekCols.forEach((c)=>{ const k=new Date(c.date).toISOString().slice(0,10); if(byDay[k]){ byDay[k].loan+=c.loanAmount; byDay[k].saving+=c.savingAmount; } });
     const last7 = Object.entries(byDay).map(([date,v])=>({date, loan:v.loan, saving:v.saving}));
     const dailyTargetRow = await prisma.setting.findUnique({ where: { key: "daily_target" } }).catch(() => null);
-    const dailyTarget = Number(dailyTargetRow?.value) || 15000;
+    const dailyTarget = Number(dailyTargetRow?.value) || 0;
 
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);

@@ -173,7 +173,7 @@ function CustomerDashboardContent() {
   const totalLoanPaid = activeLoan?.paid || 0;
   const totalPayable = activeLoan?.totalPayable || (totalLoanPrincipal * (1 + (activeLoan?.serviceChargePct || 10) / 100));
   const remainingLoanBalance = Math.max(0, totalPayable - totalLoanPaid);
-  const todayInstallmentAmt = activeLoan?.installmentAmount || 500;
+  const todayInstallmentAmt = activeLoan?.installmentAmount || 0;
 
   return (
     <div className="space-y-4">
@@ -424,28 +424,28 @@ function CustomerDashboardContent() {
             <div className="flex items-center justify-between p-3.5">
               <span className="text-[#70827d] font-semibold">{t("ঋণ শুরুর তারিখ")}</span>
               <strong className="text-[#173b34]">
-                {activeLoan?.startDate ? new Date(activeLoan.startDate).toLocaleDateString("bn-BD") : "12-05-2025"}
+                {activeLoan?.startDate ? new Date(activeLoan.startDate).toLocaleDateString("bn-BD") : "—"}
               </strong>
             </div>
 
             <div className="flex items-center justify-between p-3.5">
               <span className="text-[#70827d] font-semibold">{t("ঋণের মেয়াদ")}</span>
               <strong className="text-[#173b34]">
-                {activeLoan?.installmentCount || 20} কিস্তি
+                {activeLoan?.installmentCount || 0} কিস্তি
               </strong>
             </div>
 
             <div className="flex items-center justify-between p-3.5">
               <span className="text-[#70827d] font-semibold">{t("সেবার চার্জ (ইন্টারেস্ট)")}</span>
               <strong className="text-[#173b34]">
-                {activeLoan?.serviceChargePct || 10}%
+                {activeLoan?.serviceChargePct ?? 0}%
               </strong>
             </div>
 
             <div className="flex items-center justify-between p-3.5">
               <span className="text-[#70827d] font-semibold">{t("কিস্তির পরিমাণ")} ({activeLoan?.frequency === "DAILY" ? t("দৈনিক") : activeLoan?.frequency === "MONTHLY" ? t("মাসিক") : t("সাপ্তাহিক")})</span>
               <strong className="text-[#087f5b] font-bold">
-                {money(activeLoan?.installmentAmount || 500)}
+                {money(activeLoan?.installmentAmount || 0)}
               </strong>
             </div>
 
