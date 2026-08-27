@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import NavProgress from "./NavProgress";
+import LanguageToggle from "./LanguageToggle";
 import { t, formatAppDate, useLang } from "@/lib/i18n";
 
 const NAV = [
@@ -105,6 +106,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          <LanguageToggle compact />
           <Link
             href="/admin/notifications"
             className="w-9 h-9 rounded-xl border border-[#e4eee9] grid place-items-center text-base hover:bg-[#eaf8f2] text-[#5f7770]"
