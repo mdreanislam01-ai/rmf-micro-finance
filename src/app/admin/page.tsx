@@ -50,10 +50,10 @@ export default function AdminDashboard() {
     return bnOn() ? toBn(formatted) : formatted;
   };
 
-  const last7 = data?.last7 || [];
   const dueList = data?.dueList || [];
-  const overdueCount = dueList.filter((d: any) => (d.due || 0) > (d.paid || 0)).length || (data?.overdueCount ?? 18);
-  const totalRemainingLoan = Math.max(0, (s?.totalDisbursed || 2500000) * 1.1 - (s?.totalPaid || 1270000));
+  const overdueCount =
+    s?.dueCustomers ??
+    dueList.filter((d: any) => (d.due || 0) > 0).length;
 
   const m = data?.monthly;
   async function downloadMonthlyPdf() {
@@ -110,10 +110,10 @@ export default function AdminDashboard() {
             <span className="text-lg">👥</span>
           </div>
           <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#087f55]">
-            {bnOn() ? toBn(s?.totalCustomers ?? 37) : (s?.totalCustomers ?? 37)}
+            {bnOn() ? toBn(s?.totalCustomers ?? 0) : (s?.totalCustomers ?? 0)}
           </strong>
           <span className="text-[11px] text-[#087f55] font-extrabold block mt-1">
-            {t("+৮.২% এই মাসে")}
+            {t("নিবন্ধিত গ্রাহক")}
           </span>
         </Link>
 
@@ -127,7 +127,7 @@ export default function AdminDashboard() {
             <span className="text-lg">💰</span>
           </div>
           <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#1c6fa6]">
-            {money(s?.totalDisbursed || 2500000)}
+            {money(s?.totalDisbursed ?? 0)}
           </strong>
           <span className="text-[11px] text-[#55829e] font-semibold block mt-1">
             {t("সক্রিয় লোন পোর্টফোলিও")}
@@ -144,7 +144,7 @@ export default function AdminDashboard() {
             <span className="text-lg">🧾</span>
           </div>
           <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#c25e00]">
-            {money(s?.todayCollection || 12850)}
+            {money(s?.todayCollection ?? 0)}
           </strong>
           <span className="text-[11px] text-[#9a6226] font-semibold block mt-1">
             {t("আজকের সংগৃহীত কিস্তি")}
@@ -161,10 +161,10 @@ export default function AdminDashboard() {
             <span className="text-lg">🏦</span>
           </div>
           <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#6d28d9]">
-            {money(s?.totalSavings || 475000)}
+            {money(s?.totalSavings ?? 0)}
           </strong>
           <span className="text-[11px] text-[#6d28d9] font-extrabold block mt-1">
-            {t("+৫.৪% এই মাসে")}
+            {t("মোট সঞ্চয় ব্যালেন্স")}
           </span>
         </Link>
 
@@ -178,7 +178,7 @@ export default function AdminDashboard() {
             <span className="text-lg">💵</span>
           </div>
           <strong className="text-2xl sm:text-3xl font-black block mt-2 tracking-tight text-[#047857]">
-            {money(s?.totalDue || 1480000)}
+            {money(s?.totalDue ?? 0)}
           </strong>
           <span className="text-[11px] text-[#356d5c] font-semibold block mt-1">
             {t("অবশিষ্ট কিস্তি পাওনা")}
@@ -226,32 +226,8 @@ export default function AdminDashboard() {
 
           <div className="space-y-2.5">
             {recent.length === 0 ? (
-              <div className="space-y-2">
-                {[
-                  { title: t("মো. করিম — কিস্তি আদায় ৳ ৫০০"), time: "10:45 AM", by: t("অফিসার ১"), color: "bg-[#eaf8f2] text-[#087f55]" },
-                  { title: t("রহিমা খাতুন — সঞ্চয় জমা ৳ ২০০"), time: "10:10 AM", by: t("অফিসার ২"), color: "bg-[#f5f3ff] text-[#6d28d9]" },
-                  { title: t("সাবিনা আক্তার — কিস্তি আদায় ৳ ৬০০"), time: "09:50 AM", by: t("অফিসার ১"), color: "bg-[#eaf8f2] text-[#087f55]" },
-                  { title: t("নতুন ঋণ অনুমোদন — ৳ ৫০,০০০"), time: t("গতকাল"), by: t("অ্যাডমিন"), color: "bg-[#e8f3fb] text-[#1c6fa6]" },
-                ].map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between p-3 rounded-2xl bg-[#f6faf8] border border-[#e4eee9]"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className={`w-9 h-9 rounded-xl ${item.color} grid place-items-center text-xs font-black shrink-0`}>
-                        ✓
-                      </div>
-                      <div>
-                        <strong className="block text-xs font-extrabold text-[#17352d]">
-                          {item.title}
-                        </strong>
-                        <small className="text-[11px] text-[#789089]">
-                          {item.time} • {item.by}
-                        </small>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+              <div className="py-8 text-center text-xs font-bold text-[#789089]">
+                {t("কোনো লগ পাওয়া যায়নি")}
               </div>
             ) : (
               recent.map((item, idx) => (
@@ -294,7 +270,7 @@ export default function AdminDashboard() {
                 <strong className="text-xs font-extrabold text-[#17352d] group-hover:text-[#087f55] block">
                   {t("গ্রাহক তালিকা")}
                 </strong>
-                <small className="text-[10px] text-[#789089]">{t("মোট ৩৭ জন")}</small>
+                <small className="text-[10px] text-[#789089]">{s?.totalCustomers ?? 0} {t("জন")}</small>
               </Link>
 
               <Link
@@ -305,7 +281,7 @@ export default function AdminDashboard() {
                 <strong className="text-xs font-extrabold text-[#17352d] group-hover:text-[#087f55] block">
                   {t("ঋণ ব্যবস্থাপনা")}
                 </strong>
-                <small className="text-[10px] text-[#789089]">{t("১৮টি ঋণ")}</small>
+                <small className="text-[10px] text-[#789089]">{s?.totalLoans ?? 0} {t("ঋণ")}</small>
               </Link>
 
               <Link

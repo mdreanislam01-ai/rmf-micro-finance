@@ -17,10 +17,10 @@ export default function TicketsPage() {
   };
   useEffect(load, []);
 
-  const total = tickets.length || 18;
-  const open = tickets.filter((t) => t.status === "OPEN").length || 8;
-  const resolved = tickets.filter((t) => t.status === "RESOLVED" || t.status === "CLOSED").length || 9;
-  const replied = tickets.filter((t) => t.status === "REPLIED").length || 1;
+  const total = tickets.length;
+  const open = tickets.filter((t) => t.status === "OPEN").length;
+  const resolved = tickets.filter((t) => t.status === "RESOLVED" || t.status === "CLOSED").length;
+  const replied = tickets.filter((t) => t.status === "REPLIED").length;
 
   async function sendReply(id: string) {
     if (!reply.trim()) return;

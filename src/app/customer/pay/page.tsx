@@ -8,7 +8,7 @@ export default function CustomerPayPage() {
   const [step, setStep] = useState<1 | 2>(1);
   const [method, setMethod] = useState<"bkash" | "nagad">("bkash");
   const [selectedNumber, setSelectedNumber] = useState("01890047742");
-  const [amount, setAmount] = useState<number>(12850);
+  const [amount, setAmount] = useState<number>(0);
   const [purpose, setPurpose] = useState<"LOAN_INSTALLMENT" | "SAVING_DEPOSIT">("LOAN_INSTALLMENT");
   const [isCustomAmount, setIsCustomAmount] = useState(false);
 
@@ -37,8 +37,8 @@ export default function CustomerPayPage() {
         setData(d);
         const activeLoan = d.loans?.find((l: any) => l.status === "ACTIVE");
         if (activeLoan) {
-          const due = Math.ceil(activeLoan.installmentAmount || d.totalDue || 12850);
-          setAmount(due > 0 ? due : 12850);
+          const due = Math.ceil(activeLoan.installmentAmount || d.totalDue || 0);
+          setAmount(due > 0 ? due : 0);
         } else if (d.totalDue > 0) {
           setAmount(Math.ceil(d.totalDue));
         }
@@ -135,7 +135,7 @@ export default function CustomerPayPage() {
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
           <span className="text-[11px] font-bold text-[#789089]">{t("মোট লেনদেন")}</span>
           <strong className="text-xl font-black text-[#17352d] block mt-1">
-            32
+            {data?.payments?.length ?? 0}
           </strong>
         </div>
       </div>
@@ -354,8 +354,7 @@ export default function CustomerPayPage() {
               </div>
             </div>
 
-            {/* Payment Amount Input */}
-            <div>
+                  <div>
               <label className="text-xs font-extrabold text-[#17352d] block mb-1.5">
                 {t("পেমেন্ট পরিমাণ")}
               </label>
@@ -373,7 +372,7 @@ export default function CustomerPayPage() {
                     setIsCustomAmount(true);
                   }}
                   className="input pl-8 text-base font-black text-[#17352d]"
-                  placeholder="12,850"
+                  placeholder="0"
                 />
               </div>
 

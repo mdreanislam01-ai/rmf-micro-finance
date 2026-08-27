@@ -24,14 +24,6 @@ type TodayResponse = {
   items?: DueClient[];
 };
 
-const defaultItems: DueClient[] = [
-  { customerId: "1", name: "রহিমা খাতুন", mobile: "01700000035", overdueDays: 15, outstanding: 1000, installmentAmount: 500, area: "গুলশান", distance: "12.5 কিমি", duration: "25 মিনিট", lat: 23.7925, lng: 90.4078 },
-  { customerId: "2", name: "মো. করিম", mobile: "01700000034", overdueDays: 7, outstanding: 3000, installmentAmount: 1500, area: "বনানী", distance: "8.2 কিমি", duration: "20 মিনিট", lat: 23.7937, lng: 90.4066 },
-  { customerId: "3", name: "সাবিনা আক্তার", mobile: "01700000033", overdueDays: 12, outstanding: 1000, installmentAmount: 500, area: "উত্তরা", distance: "14.7 কিমি", duration: "30 মিনিট", lat: 23.8759, lng: 90.3795 },
-  { customerId: "4", name: "আসিফ হাসান", mobile: "01700000032", overdueDays: 8, outstanding: 1950, installmentAmount: 650, area: "মিরপুর", distance: "9.5 কিমি", duration: "22 মিনিট", lat: 23.8069, lng: 90.3687 },
-  { customerId: "5", name: "ফাতেমা বেগম", mobile: "01700000031", overdueDays: 5, outstanding: 600, installmentAmount: 300, area: "মোহাম্মদপুর", distance: "6.8 কিমি", duration: "18 মিনিট", lat: 23.7658, lng: 90.3584 },
-];
-
 function PinIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
@@ -176,7 +168,7 @@ export default function TodayDuePage() {
   }, []);
 
   const money = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
-  const dueList = data?.items?.length ? data.items : defaultItems;
+  const dueList = data?.items || [];
   const totalDueAmount =
     typeof data?.totalOutstanding === "number"
       ? data.totalOutstanding
@@ -302,10 +294,12 @@ export default function TodayDuePage() {
             : dueList.map((client, idx) => {
                 const numStr = String(idx + 1).padStart(2, "0");
                 const isSent = sentMap[client.customerId || client.name];
-                const dist = client.distance || `${(8 + idx * 2.3).toFixed(1)} ${t("কিমি")}`;
-                const dur = client.duration || `${18 + idx * 4} ${t("মিনিট")}`;
-                const area = client.area || t("গুলশান");
-                const overdueText = `${client.overdueDays || 10} ${t("দিন বকেয়া")}`;
+                const dist = client.distance || "—";
+                const dur = client.duration || "—";
+                const area = client.area || "—";
+                const overdueText = client.overdueDays
+                  ? `${client.overdueDays} ${t("দিন বকেয়া")}`
+                  : t("বকেয়া");
 
                 return (
                   <div
@@ -416,7 +410,7 @@ export default function TodayDuePage() {
               <div className="flex justify-between gap-2">
                 <span className="text-[#789089]">{t("মোট বকেয়া:")}</span>
                 <strong className="text-right text-sm text-[#e43b3b]">
-                  {money(selectedClient.outstanding || selectedClient.due || selectedClient.installmentAmount || 1000)}
+                  {money(selectedClient.outstanding || selectedClient.due || selectedClient.installmentAmount || 0)}
                 </strong>
               </div>
             </div>

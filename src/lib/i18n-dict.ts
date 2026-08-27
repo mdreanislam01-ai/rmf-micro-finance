@@ -780,4 +780,8 @@ export const EN: Record<string, string> = {
   "🔄 রিফ্রেশ": "🔄 Refresh",
   "🔐 এডমিন লগইন": "🔐 Admin login",
   "🧹 মুছুন": "🧹 Clear",
+  "কোনো পেমেন্ট পাওয়া যায়নি": "No payments found",
+  "কোনো নোটিফিকেশন নেই": "No notifications",
+  "নিবন্ধিত গ্রাহক": "Registered customers",
+  "মোট সঞ্চয় ব্যালেন্স": "Total savings balance",
 };

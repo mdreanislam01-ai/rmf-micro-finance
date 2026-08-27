@@ -13,15 +13,7 @@ export default function NotificationsPage() {
       .catch(() => {});
   }, []);
 
-  const sampleNotifications = [
-    { id: "1", title: "আজ ১৮ জন গ্রাহকের কিস্তি বকেয়া আছে", time: "এখনই", type: "ALERT", icon: "⚠️" },
-    { id: "2", title: "নতুন ঋণ আবেদন APP-1001 পর্যালোচনার অপেক্ষায়", time: "১০ মিনিট আগে", type: "APP", icon: "📨" },
-    { id: "3", title: "সাপ্তাহিক ব্যাকআপ সফল হয়েছে", time: "আজ সকাল ০৮:০০", type: "SYSTEM", icon: "💾" },
-    { id: "4", title: "সাবিনা আক্তার সঞ্চয় জমা করেছেন ৳ ১,০০০", time: "১ ঘণ্টা আগে", type: "SAVING", icon: "🏦" },
-    { id: "5", title: "রহিমা খাতুন কিস্তি পরিশোধ করেছেন ৳ ৫০০", time: "২ ঘণ্টা আগে", type: "PAY", icon: "🧾" },
-  ];
-
-  const displayList = list.length > 0 ? list : sampleNotifications;
+  const displayList = list;
 
   return (
     <div className="space-y-4">
@@ -43,7 +35,11 @@ export default function NotificationsPage() {
 
       {/* Notifications Feed matching Screen 12 */}
       <div className="bg-white rounded-3xl border border-[#e4eee9] p-5 shadow-sm space-y-2.5">
-        {displayList.map((n) => (
+        {displayList.length === 0 ? (
+          <div className="text-center py-6 text-xs text-[#789089]">
+            {t("কোনো নোটিফিকেশন নেই")}
+          </div>
+        ) : displayList.map((n) => (
           <div
             key={n.id}
             className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#f6faf8] border border-[#e4eee9] hover:border-[#087f55] transition"

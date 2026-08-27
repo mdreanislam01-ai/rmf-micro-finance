@@ -33,10 +33,10 @@ export default function LoansPage() {
 
   const money = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
 
-  const totalDisbursed = loans.reduce((s, l) => s + (l.principal || 0), 0) || 2500000;
-  const activeLoanCount = loans.filter((l) => l.status === "ACTIVE").length || loans.length || 450;
-  const totalDue = loans.reduce((s, l) => s + Math.max(0, (l.totalPayable || (l.principal * 1.1)) - (l.paid || 0)), 0) || 1230000;
-  const overdueCount = 18;
+  const totalDisbursed = loans.reduce((s, l) => s + (l.principal || 0), 0);
+  const activeLoanCount = loans.filter((l) => l.status === "ACTIVE").length;
+  const totalDue = loans.reduce((s, l) => s + Math.max(0, (l.totalPayable || (l.principal * 1.1)) - (l.paid || 0)), 0);
+  const overdueCount = loans.filter((l) => l.status === "ACTIVE" && Math.max(0, (l.totalPayable || (l.principal * 1.1)) - (l.paid || 0)) > 0).length;
 
   const selectedCustomer = useMemo(() => {
     return customers.find((c) => c.id === form.customerId);

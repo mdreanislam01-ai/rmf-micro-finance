@@ -22,10 +22,10 @@ export default function SavingsPage() {
 
   const money = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
 
-  const totalSavings = txs.reduce((s, x) => s + (x.type === "DEPOSIT" ? x.amount : -x.amount), 0) || 475000;
-  const todayDeposit = txs.filter((x) => x.type === "DEPOSIT").reduce((s, x) => s + x.amount, 0) || 4200;
-  const todayWithdraw = txs.filter((x) => x.type === "WITHDRAW").reduce((s, x) => s + x.amount, 0) || 1500;
-  const saverCount = customers.length || 850;
+  const totalSavings = txs.reduce((s, x) => s + (x.type === "DEPOSIT" ? x.amount : -x.amount), 0);
+  const todayDeposit = txs.filter((x) => x.type === "DEPOSIT").reduce((s, x) => s + x.amount, 0);
+  const todayWithdraw = txs.filter((x) => x.type === "WITHDRAW").reduce((s, x) => s + x.amount, 0);
+  const saverCount = customers.length;
 
   const selectedCustomer = useMemo(() => {
     return customers.find((c) => c.id === form.customerId);

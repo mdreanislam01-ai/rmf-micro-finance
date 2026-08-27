@@ -12,7 +12,7 @@ export default function AdminPaymentsPage() {
   const [step, setStep] = useState<1 | 2>(1);
   const [method, setMethod] = useState<"bkash" | "nagad">("bkash");
   const [selectedNumber, setSelectedNumber] = useState("01890047742");
-  const [amount, setAmount] = useState<number>(12850);
+  const [amount, setAmount] = useState<number>(0);
   const [isCustomAmount, setIsCustomAmount] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [showCollectModal, setShowCollectModal] = useState(false);
@@ -39,8 +39,8 @@ export default function AdminPaymentsPage() {
   }, []);
 
   const money = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
-  const totalPaid = payments.reduce((s, p) => s + (p.amount || 0), 0) || 12850;
-  const count = payments.length || 32;
+  const totalPaid = payments.reduce((s, p) => s + (p.amount || 0), 0);
+  const count = payments.length;
 
   function selectMethod(m: "bkash" | "nagad") {
     setMethod(m);
@@ -377,7 +377,7 @@ export default function AdminPaymentsPage() {
                       setIsCustomAmount(true);
                     }}
                     className="input pl-8 text-base font-black text-[#17352d]"
-                    placeholder="12,850"
+                    placeholder="0"
                   />
                 </div>
 
@@ -491,36 +491,8 @@ export default function AdminPaymentsPage() {
 
           <div className="space-y-2">
             {payments.length === 0 ? (
-              <div className="space-y-2">
-                {[
-                  { id: "9912", name: "রহিমা খাতুন", time: "10:26 AM", type: "কিস্তি", amount: 500 },
-                  { id: "9911", name: "মো. করিম", time: "10:05 AM", type: "কিস্তি", amount: 500 },
-                  { id: "9910", name: "সাবিনা আক্তার", time: "09:40 AM", type: "সঞ্চয়", amount: 1000 },
-                  { id: "9909", name: "আসিফ হাসান", time: "09:20 AM", type: "কিস্তি", amount: 850 },
-                ].map((p, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center justify-between p-3.5 rounded-2xl bg-[#f6faf8] border border-[#e4eee9]"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold bg-[#eaf8f2] text-[#087f55] px-2 py-0.5 rounded-md">
-                          PAY-{p.id}
-                        </span>
-                        <strong className="text-xs font-extrabold text-[#17352d]">
-                          {p.name}
-                        </strong>
-                      </div>
-                      <small className="text-[10px] text-[#789089] block mt-1">
-                        {p.time} • {p.type}
-                      </small>
-                    </div>
-
-                    <strong className="text-xs font-extrabold text-[#087f55]">
-                      ৳ {p.amount.toLocaleString()}
-                    </strong>
-                  </div>
-                ))}
+              <div className="text-center py-6 text-xs text-[#789089]">
+                {t("কোনো পেমেন্ট পাওয়া যায়নি")}
               </div>
             ) : (
               payments.slice(0, 15).map((p, i) => (
@@ -531,7 +503,7 @@ export default function AdminPaymentsPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-bold bg-[#eaf8f2] text-[#087f55] px-2 py-0.5 rounded-md">
-                        PAY-{String(p.id || 9912).slice(0, 6)}
+                        PAY-{String(p.id || "").slice(0, 6)}
                       </span>
                       <strong className="text-xs font-extrabold text-[#17352d]">
                         {p.customer?.name || "গ্রাহক"}
