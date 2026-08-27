@@ -107,7 +107,7 @@ export default function CustomersPage() {
     }
   }
 
-  const t = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
+  const money = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
 
   const filtered = customers.filter((c) => {
     if (!q.trim()) return true;
@@ -345,19 +345,19 @@ export default function CustomersPage() {
                   <div>
                     <span className="block text-[10px] text-[#789089] font-bold">{t("ঋণ")}</span>
                     <strong className="block text-xs font-black text-[#17352d] mt-0.5">
-                      {t(loanPrincipal)}
+                      {money(loanPrincipal)}
                     </strong>
                   </div>
                   <div>
                     <span className="block text-[10px] text-[#789089] font-bold">{t("সঞ্চয়")}</span>
                     <strong className="block text-xs font-black text-[#087f55] mt-0.5">
-                      {t(savingBal)}
+                      {money(savingBal)}
                     </strong>
                   </div>
                   <div>
                     <span className="block text-[10px] text-[#789089] font-bold">{t("বকেয়া")}</span>
                     <strong className="block text-xs font-black text-[#b82e2e] mt-0.5">
-                      {t(remainingDue)}
+                      {money(remainingDue)}
                     </strong>
                   </div>
                 </div>

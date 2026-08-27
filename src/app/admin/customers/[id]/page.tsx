@@ -20,7 +20,7 @@ export default function CustomerProfile() {
   const load = () => fetch(`/api/admin/customers/${id}`).then((r) => r.json()).then(setData);
   useEffect(() => { load(); }, [id]);
 
-  const t = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
+  const money = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
   const c = data?.customer;
 
   const activeLoan = (data?.loans || []).find((l: any) => l.status === "ACTIVE") || (data?.loans || [])[0];
@@ -159,28 +159,28 @@ export default function CustomerProfile() {
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
           <span className="text-[11px] font-bold text-[#789089]">মোট ঋণ</span>
           <strong className="text-lg font-black text-[#17352d] block mt-1">
-            {t(loanPrincipal)}
+            {money(loanPrincipal)}
           </strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
           <span className="text-[11px] font-bold text-[#789089]">{t("মোট সঞ্চয়")}</span>
           <strong className="text-lg font-black text-[#087f55] block mt-1">
-            {t(savingBal)}
+            {money(savingBal)}
           </strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
           <span className="text-[11px] font-bold text-[#789089]">মোট পরিশোধ</span>
           <strong className="text-lg font-black text-[#2d79ad] block mt-1">
-            {t(loanPaid)}
+            {money(loanPaid)}
           </strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
           <span className="text-[11px] font-bold text-[#789089]">অবশিষ্ট বকেয়া</span>
           <strong className="text-lg font-black text-[#b82e2e] block mt-1">
-            {t(remainingDue)}
+            {money(remainingDue)}
           </strong>
         </div>
       </div>
@@ -283,7 +283,7 @@ export default function CustomerProfile() {
                   <small className="text-[10px] text-[#789089]">{new Date(p.createdAt).toLocaleDateString("bn-BD")}</small>
                 </div>
               </div>
-              <strong className="text-xs font-extrabold text-[#087f55]">{t(p.amount)}</strong>
+              <strong className="text-xs font-extrabold text-[#087f55]">{money(p.amount)}</strong>
             </div>
           ))}
         </div>

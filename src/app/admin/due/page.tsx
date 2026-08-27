@@ -13,7 +13,7 @@ export default function DueReport() {
 
   const list = data?.dueList || [];
   const total = list.reduce((s: number, d: any) => s + d.due, 0);
-  const t = (n: number) => "৳ " + (n || 0).toLocaleString();
+  const money = (n: number) => "৳ " + (n || 0).toLocaleString();
 
   return (
     <div className="space-y-6">
@@ -25,7 +25,7 @@ export default function DueReport() {
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         <div className="card">
           <div className="text-xs font-bold text-slate-500">{t("মোট বকেয়া")}</div>
-          <div className="text-2xl font-extrabold text-red-600 mt-1">{t(total)}</div>
+          <div className="text-2xl font-extrabold text-red-600 mt-1">{money(total)}</div>
         </div>
         <div className="card">
           <div className="text-xs font-bold text-slate-500">বকেয়া কাস্টমার</div>
@@ -57,10 +57,10 @@ export default function DueReport() {
                 <tr key={d.loanId} className="border-t border-slate-100 hover:bg-red-50/40">
                   <td className="td font-semibold">{d.customerName}</td>
                   <td className="td">{d.mobile}</td>
-                  <td className="td">{t(d.principal)}</td>
-                  <td className="td">{t(d.totalReceivable)}</td>
-                  <td className="td text-emerald-600">{t(d.paid)}</td>
-                  <td className="td font-bold text-red-600">{t(d.due)}</td>
+                  <td className="td">{money(d.principal)}</td>
+                  <td className="td">{money(d.totalReceivable)}</td>
+                  <td className="td text-emerald-600">{money(d.paid)}</td>
+                  <td className="td font-bold text-red-600">{money(d.due)}</td>
                   <td className="td">{d.installmentsLeft}টি (৳{d.installmentAmount}/কিস্তি)</td>
                   <td className="td">
                     <Link href={`/admin/customers/${d.customerId}`} className="text-brand-700 font-semibold hover:underline">

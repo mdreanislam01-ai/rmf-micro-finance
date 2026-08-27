@@ -32,7 +32,7 @@ function CustomerDashboardContent() {
       .catch((e) => setErr(e.message));
   }, []);
 
-  const t = (n: number) => {
+  const money = (n: number) => {
     const s = "৳ " + Math.round(n || 0).toLocaleString();
     return bnOn() ? toBn(s) : s;
   };
@@ -205,7 +205,7 @@ function CustomerDashboardContent() {
               <div>
                 <span className="text-xs font-bold text-emerald-100 uppercase tracking-wide">মোট ঋণ পরিমাণ</span>
                 <div className="text-3xl font-black mt-1">
-                  {t(totalLoanPrincipal)}
+                  {money(totalLoanPrincipal)}
                 </div>
               </div>
               <span className="bg-white/20 backdrop-blur-xs text-white text-xs font-bold px-3 py-1 rounded-full border border-white/30">
@@ -215,7 +215,7 @@ function CustomerDashboardContent() {
 
             {activeLoan && (
               <div className="mt-4 pt-3 border-t border-white/20 flex items-center justify-between text-xs font-semibold text-emerald-100">
-                <span>কিস্তি: {t(activeLoan.installmentAmount)} ({activeLoan.frequency === "DAILY" ? "দৈনিক" : activeLoan.frequency === "MONTHLY" ? "মাসিক" : "সাপ্তাহিক"})</span>
+                <span>কিস্তি: {money(activeLoan.installmentAmount)} ({activeLoan.frequency === "DAILY" ? "দৈনিক" : activeLoan.frequency === "MONTHLY" ? "মাসিক" : "সাপ্তাহিক"})</span>
                 <button
                   onClick={() => setActiveTab("loan")}
                   className="bg-white text-[#087f5b] font-bold px-3 py-1 rounded-lg text-xs hover:bg-emerald-50 transition"
@@ -239,7 +239,7 @@ function CustomerDashboardContent() {
               </div>
               <span className="text-xs font-bold text-[#70827d] block">মোট জমা সঞ্চয়</span>
               <strong className="text-lg font-black text-[#173b34] block mt-0.5">
-                {t(savingBal)}
+                {money(savingBal)}
               </strong>
             </div>
 
@@ -250,7 +250,7 @@ function CustomerDashboardContent() {
               </div>
               <span className="text-xs font-bold text-[#70827d] block">আজকের কিস্তি</span>
               <strong className="text-lg font-black text-[#173b34] block mt-0.5">
-                {t(todayInstallmentAmt)}
+                {money(todayInstallmentAmt)}
               </strong>
               <small className={`block text-[10px] font-bold mt-0.5 ${todayInstallmentPaid ? "text-[#087f5b]" : "text-[#a86700]"}`}>
                 {todayInstallmentPaid ? "(পরিশোধ করা হয়েছে)" : "(আজকের বাকি)"}
@@ -264,7 +264,7 @@ function CustomerDashboardContent() {
               </div>
               <span className="text-xs font-bold text-[#70827d] block">মোট পরিশোধিত</span>
               <strong className="text-lg font-black text-[#173b34] block mt-0.5">
-                {t(totalLoanPaid)}
+                {money(totalLoanPaid)}
               </strong>
             </div>
 
@@ -411,7 +411,7 @@ function CustomerDashboardContent() {
               </div>
               <div>
                 <span className="text-xs text-emerald-100 font-bold block">মোট ঋণ পরিমাণ</span>
-                <strong className="text-2xl font-black block">{t(totalLoanPrincipal)}</strong>
+                <strong className="text-2xl font-black block">{money(totalLoanPrincipal)}</strong>
               </div>
             </div>
             <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">
@@ -445,28 +445,28 @@ function CustomerDashboardContent() {
             <div className="flex items-center justify-between p-3.5">
               <span className="text-[#70827d] font-semibold">কিস্তির পরিমাণ ({activeLoan?.frequency === "DAILY" ? "দৈনিক" : activeLoan?.frequency === "MONTHLY" ? "মাসিক" : "সাপ্তাহিক"})</span>
               <strong className="text-[#087f5b] font-bold">
-                {t(activeLoan?.installmentAmount || 500)}
+                {money(activeLoan?.installmentAmount || 500)}
               </strong>
             </div>
 
             <div className="flex items-center justify-between p-3.5">
               <span className="text-[#70827d] font-semibold">{t("মোট পরিশোধযোগ্য")}</span>
               <strong className="text-[#173b34] font-bold">
-                {t(totalPayable)}
+                {money(totalPayable)}
               </strong>
             </div>
 
             <div className="flex items-center justify-between p-3.5">
               <span className="text-[#70827d] font-semibold">মোট পরিশোধিত</span>
               <strong className="text-[#087f5b] font-bold">
-                {t(totalLoanPaid)}
+                {money(totalLoanPaid)}
               </strong>
             </div>
 
             <div className="flex items-center justify-between p-3.5">
               <span className="text-[#70827d] font-semibold">অবশিষ্ট ব্যালেন্স</span>
               <strong className="text-[#b82e2e] font-bold">
-                {t(remainingLoanBalance)}
+                {money(remainingLoanBalance)}
               </strong>
             </div>
 
@@ -513,7 +513,7 @@ function CustomerDashboardContent() {
               🏦
             </div>
             <span className="text-xs text-emerald-100 font-bold block">{t("মোট সঞ্চয়")}</span>
-            <strong className="text-3xl font-black block">{t(savingBal)}</strong>
+            <strong className="text-3xl font-black block">{money(savingBal)}</strong>
           </div>
 
           {/* Action Button */}
@@ -572,7 +572,7 @@ function CustomerDashboardContent() {
                         tx.type === "DEPOSIT" ? "text-[#087f5b]" : "text-[#b82e2e]"
                       }`}
                     >
-                      {tx.type === "DEPOSIT" ? "+" : "-"} {t(tx.amount)}
+                      {tx.type === "DEPOSIT" ? "+" : "-"} {money(tx.amount)}
                     </strong>
                   </div>
                 ))
@@ -633,7 +633,7 @@ function CustomerDashboardContent() {
                 <span>মোট জমা সঞ্চয়</span>
               </div>
               <strong className="block text-base font-black text-[#087f5b] mt-1">
-                {t(savingBal)}
+                {money(savingBal)}
               </strong>
             </div>
 
@@ -643,7 +643,7 @@ function CustomerDashboardContent() {
                 <span>মোট ঋণ পরিমাণ</span>
               </div>
               <strong className="block text-base font-black text-[#173b34] mt-1">
-                {t(totalLoanPrincipal)}
+                {money(totalLoanPrincipal)}
               </strong>
             </div>
 
@@ -653,7 +653,7 @@ function CustomerDashboardContent() {
                 <span>মোট পরিশোধিত</span>
               </div>
               <strong className="block text-base font-black text-[#2d7ff9] mt-1">
-                {t(totalLoanPaid)}
+                {money(totalLoanPaid)}
               </strong>
             </div>
 
@@ -663,7 +663,7 @@ function CustomerDashboardContent() {
                 <span>বাকি পরিশোধ</span>
               </div>
               <strong className="block text-base font-black text-[#b82e2e] mt-1">
-                {t(remainingLoanBalance)}
+                {money(remainingLoanBalance)}
               </strong>
             </div>
           </div>
@@ -714,7 +714,7 @@ function CustomerDashboardContent() {
                             entry.isCredit ? "text-[#087f5b]" : "text-[#b82e2e]"
                           }`}
                         >
-                          {entry.isCredit ? "+" : "-"} {t(entry.amount)}
+                          {entry.isCredit ? "+" : "-"} {money(entry.amount)}
                         </td>
                       </tr>
                     ))
@@ -789,7 +789,7 @@ function CustomerDashboardContent() {
 
                   <div className="text-right">
                     <strong className="block text-xs font-bold text-[#173b34]">
-                      {t(s.amount)}
+                      {money(s.amount)}
                     </strong>
                     <small
                       className={`text-[10px] font-bold ${

@@ -20,7 +20,7 @@ export default function SavingsPage() {
   };
   useEffect(load, []);
 
-  const t = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
+  const money = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
 
   const totalSavings = txs.reduce((s, x) => s + (x.type === "DEPOSIT" ? x.amount : -x.amount), 0) || 475000;
   const todayDeposit = txs.filter((x) => x.type === "DEPOSIT").reduce((s, x) => s + x.amount, 0) || 4200;
@@ -97,7 +97,7 @@ export default function SavingsPage() {
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
           <span className="text-[11px] font-bold text-[#789089]">{t("মোট সঞ্চয়")}</span>
           <strong className="text-lg font-black text-[#17352d] block mt-1">
-            {t(totalSavings)}
+            {money(totalSavings)}
           </strong>
         </div>
 
@@ -111,14 +111,14 @@ export default function SavingsPage() {
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
           <span className="text-[11px] font-bold text-[#789089]">আজকের জমা</span>
           <strong className="text-lg font-black text-[#2d79ad] block mt-1">
-            {t(todayDeposit)}
+            {money(todayDeposit)}
           </strong>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
           <span className="text-[11px] font-bold text-[#789089]">আজকের উত্তোলন</span>
           <strong className="text-lg font-black text-[#b82e2e] block mt-1">
-            {t(todayWithdraw)}
+            {money(todayWithdraw)}
           </strong>
         </div>
       </div>
@@ -168,7 +168,7 @@ export default function SavingsPage() {
                     x.type === "DEPOSIT" ? "text-[#087f55]" : "text-[#b82e2e]"
                   }`}
                 >
-                  {x.type === "DEPOSIT" ? "+" : "-"} {t(x.amount)}
+                  {x.type === "DEPOSIT" ? "+" : "-"} {money(x.amount)}
                 </strong>
               </div>
             ))

@@ -175,7 +175,7 @@ export default function TodayDuePage() {
     loadData();
   }, []);
 
-  const t = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
+  const money = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
   const dueList = data?.items?.length ? data.items : defaultItems;
   const totalDueAmount =
     typeof data?.totalOutstanding === "number"
@@ -274,7 +274,7 @@ export default function TodayDuePage() {
 
           <div className="text-right">
             <small className="block text-[11px] font-medium opacity-85">{t("মোট বকেয়া")}</small>
-            <b className="mt-0.5 block text-[31px] font-black leading-none">{t(totalDueAmount)}</b>
+            <b className="mt-0.5 block text-[31px] font-black leading-none">{money(totalDueAmount)}</b>
           </div>
         </div>
       </div>
@@ -327,7 +327,7 @@ export default function TodayDuePage() {
                         </span>
                       </div>
                       <strong className="shrink-0 whitespace-nowrap text-[25px] font-black leading-none text-[#df3d3d]">
-                        {t(client.outstanding || client.due || client.installmentAmount || 0)}
+                        {money(client.outstanding || client.due || client.installmentAmount || 0)}
                       </strong>
                     </div>
 
@@ -416,7 +416,7 @@ export default function TodayDuePage() {
               <div className="flex justify-between gap-2">
                 <span className="text-[#789089]">{t("মোট বকেয়া:")}</span>
                 <strong className="text-right text-sm text-[#e43b3b]">
-                  {t(selectedClient.outstanding || selectedClient.due || selectedClient.installmentAmount || 1000)}
+                  {money(selectedClient.outstanding || selectedClient.due || selectedClient.installmentAmount || 1000)}
                 </strong>
               </div>
             </div>

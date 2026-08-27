@@ -16,7 +16,7 @@ export default function ApplicationsPage() {
   };
   useEffect(load, []);
 
-  const t = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
+  const money = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
 
   const total = apps.length || 12;
   const approved = apps.filter((a) => a.status === "APPROVED").length || 5;
@@ -132,7 +132,7 @@ export default function ApplicationsPage() {
 
                 <div className="flex items-center gap-2">
                   <strong className="text-xs font-extrabold text-[#087f55] mr-2">
-                    {t(a.amount)}
+                    {money(a.amount)}
                   </strong>
                   {a.status === "PENDING" && (
                     <>

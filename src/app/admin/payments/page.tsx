@@ -38,7 +38,7 @@ export default function AdminPaymentsPage() {
       .catch(() => {});
   }, []);
 
-  const t = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
+  const money = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
   const totalPaid = payments.reduce((s, p) => s + (p.amount || 0), 0) || 12850;
   const count = payments.length || 32;
 
@@ -126,7 +126,7 @@ export default function AdminPaymentsPage() {
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
           <span className="text-[11px] font-bold text-[#789089]">পেমেন্ট পরিমাণ</span>
           <strong className="text-xl font-black text-[#087f55] block mt-1">
-            {t(amount || totalPaid)}
+            {money(amount || totalPaid)}
           </strong>
         </div>
 
@@ -543,7 +543,7 @@ export default function AdminPaymentsPage() {
                   </div>
 
                   <strong className="text-xs font-extrabold text-[#087f55]">
-                    {t(p.amount)}
+                    {money(p.amount)}
                   </strong>
                 </div>
               ))

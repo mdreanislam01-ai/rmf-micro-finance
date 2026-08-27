@@ -31,7 +31,7 @@ export default function LoansPage() {
   };
   useEffect(load, []);
 
-  const t = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
+  const money = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
 
   const totalDisbursed = loans.reduce((s, l) => s + (l.principal || 0), 0) || 2500000;
   const activeLoanCount = loans.filter((l) => l.status === "ACTIVE").length || loans.length || 450;
@@ -131,7 +131,7 @@ export default function LoansPage() {
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
           <span className="text-[11px] font-bold text-[#789089]">মোট লোন</span>
           <strong className="text-lg font-black text-[#17352d] block mt-1">
-            {t(totalDisbursed)}
+            {money(totalDisbursed)}
           </strong>
         </div>
 
@@ -145,7 +145,7 @@ export default function LoansPage() {
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
           <span className="text-[11px] font-bold text-[#789089]">{t("মোট বকেয়া")}</span>
           <strong className="text-lg font-black text-[#2d79ad] block mt-1">
-            {t(totalDue)}
+            {money(totalDue)}
           </strong>
         </div>
 
@@ -211,16 +211,16 @@ export default function LoansPage() {
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#edf3f0] text-center">
                   <div>
                     <span className="text-[10px] text-[#789089] block">{t("মূল ঋণ")}</span>
-                    <strong className="text-xs font-black text-[#17352d]">{t(l.principal)}</strong>
+                    <strong className="text-xs font-black text-[#17352d]">{money(l.principal)}</strong>
                   </div>
                   <div>
                     <span className="text-[10px] text-[#789089] block">{t("পরিশোধ")}</span>
-                    <strong className="text-xs font-black text-[#087f55]">{t(l.paid || 0)}</strong>
+                    <strong className="text-xs font-black text-[#087f55]">{money(l.paid || 0)}</strong>
                   </div>
                   <div>
                     <span className="text-[10px] text-[#789089] block">{t("বকেয়া")}</span>
                     <strong className="text-xs font-black text-[#b82e2e]">
-                      {t((l.totalPayable || (l.principal * 1.1)) - (l.paid || 0))}
+                      {money((l.totalPayable || (l.principal * 1.1)) - (l.paid || 0))}
                     </strong>
                   </div>
                 </div>
@@ -347,11 +347,11 @@ export default function LoansPage() {
             <div className="p-3 bg-[#f6faf8] rounded-2xl border border-[#e4eee9] text-xs space-y-1">
               <div className="flex justify-between">
                 <span className="text-[#789089]">মোট পরিশোধযোগ্য:</span>
-                <strong className="text-[#17352d]">{t(breakdown.totalReceivable)}</strong>
+                <strong className="text-[#17352d]">{money(breakdown.totalReceivable)}</strong>
               </div>
               <div className="flex justify-between">
                 <span className="text-[#789089]">প্রতি কিস্তি:</span>
-                <strong className="text-[#087f55]">{t(breakdown.installmentAmount)}</strong>
+                <strong className="text-[#087f55]">{money(breakdown.installmentAmount)}</strong>
               </div>
             </div>
 

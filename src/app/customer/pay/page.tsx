@@ -46,7 +46,7 @@ export default function CustomerPayPage() {
       .catch(() => {});
   }, []);
 
-  const t = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
+  const money = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
 
   function selectMethod(m: "bkash" | "nagad") {
     setMethod(m);
@@ -128,7 +128,7 @@ export default function CustomerPayPage() {
         <div className="bg-white rounded-2xl border border-[#e4eee9] p-3.5 shadow-sm">
           <span className="text-[11px] font-bold text-[#789089]">পেমেন্ট পরিমাণ</span>
           <strong className="text-xl font-black text-[#087f55] block mt-1">
-            {t(amount)}
+            {money(amount)}
           </strong>
         </div>
 
@@ -536,7 +536,7 @@ export default function CustomerPayPage() {
 
               <div className="flex justify-between items-center">
                 <span className="text-[#789089]">পেমেন্ট পরিমাণ:</span>
-                <strong className="text-sm font-black text-[#087f55]">{t(amount)}</strong>
+                <strong className="text-sm font-black text-[#087f55]">{money(amount)}</strong>
               </div>
 
               <p className="text-[11px] text-[#55746c] pt-1 border-t border-[#edf3f0]">
@@ -621,7 +621,7 @@ export default function CustomerPayPage() {
             <div className="p-3.5 rounded-2xl bg-[#f6faf8] border border-[#e4eee9] space-y-1.5 text-xs text-left">
               <div className="flex justify-between">
                 <span className="text-[#789089]">পরিমাণ:</span>
-                <strong className="font-black text-[#087f55]">{t(successResult.amount)}</strong>
+                <strong className="font-black text-[#087f55]">{money(successResult.amount)}</strong>
               </div>
               <div className="flex justify-between">
                 <span className="text-[#789089]">প্রাপক:</span>
