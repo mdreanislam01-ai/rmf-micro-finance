@@ -22,18 +22,18 @@
 }
 
 .rmf-topbar {
-  min-height: 72px;
+  min-height: 52px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  padding: 8px 38px;
+  padding: 3px 20px;
   background: #ffffff;
 }
 
 .rmf-menu-button,
 .rmf-notification {
-  width: 51px;
-  height: 51px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   color: #080c0b;
@@ -55,8 +55,8 @@
 
 .rmf-menu-button svg,
 .rmf-notification > svg {
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
 }
 
 .rmf-header-brand {
@@ -68,8 +68,8 @@
 
 .rmf-header-logo {
   display: block;
-  width: 58px;
-  height: 58px;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
 }
 
@@ -670,20 +670,20 @@
 
 @media (max-width: 620px) {
   .rmf-topbar {
-    min-height: 58px;
-    padding: 6px 18px;
+    min-height: 50px;
+    padding: 3px 14px;
   }
 
   .rmf-menu-button,
   .rmf-notification {
-    width: 42px;
-    height: 42px;
+    width: 38px;
+    height: 38px;
   }
 
   .rmf-menu-button svg,
   .rmf-notification > svg {
-    width: 31px;
-    height: 31px;
+    width: 28px;
+    height: 28px;
   }
 
   .rmf-header-brand {
@@ -691,8 +691,8 @@
   }
 
   .rmf-header-logo {
-    width: 46px;
-    height: 46px;
+    width: 42px;
+    height: 42px;
   }
 
   .rmf-house-logo {
@@ -965,13 +965,13 @@
 
 @media (max-width: 390px) {
   .rmf-topbar {
-    min-height: 52px;
-    padding: 5px 12px;
+    min-height: 46px;
+    padding: 2px 10px;
   }
 
   .rmf-header-logo {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
   }
 
   .rmf-header-brand-copy strong {
