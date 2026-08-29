@@ -47,6 +47,8 @@ export const GET = apiHandler(async () => {
       id: l.id,
       principal: l.principal,
       totalReceivable: l.totalReceivable,
+      totalPayable: l.totalReceivable,
+      serviceChargePct: l.serviceChargePct,
       installmentAmount: l.installmentAmount,
       installmentCount: l.installmentCount,
       frequency: l.frequency,
@@ -58,6 +60,14 @@ export const GET = apiHandler(async () => {
       payments: l.payments,
     };
   });
+
+  // All loan-payment rows of this customer (newest first). The customer portal
+  // reads `data.payments` for the passbook ledger and the "paid today" check,
+  // where each entry is expected to carry a `createdAt` timestamp.
+  const payments = customer.loans
+    .flatMap((l) => l.payments)
+    .sort((a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime())
+    .map((p) => ({ ...p, createdAt: p.paidAt }));
 
   const totalDue = loans.reduce((s, l) => s + l.due, 0);
 
@@ -77,10 +87,28 @@ export const GET = apiHandler(async () => {
       guardian: customer.guardian,
       createdAt: customer.createdAt,
     },
+    // Same record in the exact shape the customer portal UI reads
+    // (`data.customer.*`) — keeps admin-entered data visible after login.
+    customer: {
+      id: customer.id,
+      code: "C-" + customer.id,
+      name: customer.name,
+      mobile: customer.mobile,
+      address: customer.address,
+      nid: customer.nid,
+      guardian: customer.guardian,
+      fatherName: customer.guardian,
+      photoUrl: customer.photoUrl,
+      area: customer.area,
+      isActive: customer.isActive,
+      createdAt: customer.createdAt,
+      savingBalance,
+    },
     savingBalance,
     totalDue,
     activeLoans: loans.filter((l) => l.status === "ACTIVE").length,
     loans,
+    payments,
     savingTx,
     collections,
     notifications,
