@@ -237,7 +237,7 @@ export default function HomeClient() {
 
           <div className="rmf-header-brand" aria-label="RMF Micro Finance">
             <img
-              src="/logo.png"
+              src="/rmf-logo.png"
               alt="RMF Micro Finance"
               className="rmf-header-logo"
             />
