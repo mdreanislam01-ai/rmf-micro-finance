@@ -132,7 +132,7 @@ export default function HomeClient() {
             <div className="rmf-name">RMF</div>
             <div className="rmf-sub">MICRO FINANCE</div>
             <div className="rmf-slogan">
-              {t("ছোট সহায়্য")}
+              {t("ছোট সাহায্য")}
               <br />
               {t("বড় স্বপ্নের পথে")}
             </div>
@@ -145,7 +145,7 @@ export default function HomeClient() {
 
         <section className="rmf-action-wrap">
           <div className="rmf-shop">
-            <img src="/home-shops.png" alt="" />
+            <img src="/home-shops.png" alt="RMF Micro Finance" />
           </div>
           <div className="rmf-action-col">
             <Link href="/apply" className="rmf-action-card">
