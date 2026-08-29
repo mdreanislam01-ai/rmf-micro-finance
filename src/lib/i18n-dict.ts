@@ -788,6 +788,8 @@ export const EN: Record<string, string> = {
   "সংগ্রহ": "Collected",
   "SMS": "SMS",
   "সম্পাদনা": "Edit",
+  "এডিট": "Edit",
+  "ডিলিট": "Delete",
   "মুছে ফেলুন": "Delete",
   "গ্রাহকের তথ্য সম্পাদনা": "Edit customer",
   "গ্রাহকের তথ্য আপডেট হয়েছে": "Customer updated",

@@ -69,7 +69,7 @@ export default function CustomersPage() {
     }, 800);
   }
 
-  async function createCustomer(e: React.FormEvent) {
+  async function createCustomer(e: FormEvent) {
     e.preventDefault();
     setSaving(true);
     setErr("");
@@ -377,82 +377,111 @@ export default function CustomersPage() {
             return (
               <div
                 key={c.id}
-                className="rounded-[20px] border border-[#d6e8e2] bg-gradient-to-br from-white to-[#f4fbf8] p-3.5 shadow-[0_5px_18px_rgba(24,80,65,.10)]"
+                className="rounded-[22px] bg-[#0b5740] p-3 shadow-[0_8px_22px_rgba(8,60,45,.28)]"
               >
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-[58px] h-[58px] shrink-0 rounded-[18px] bg-[#07875f] text-white grid place-items-center text-[26px] font-black">
-                      {initial}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <Link href={`/admin/customers/${c.id}`} className="block">
-                        <strong className="block text-[18px] font-extrabold text-[#18352e] truncate leading-tight">
-                          {c.name}
-                        </strong>
-                      </Link>
-                      <a href={callHref} className="mt-1 flex items-center gap-1.5 text-[13px] text-[#526861] font-semibold">
-                        <span className="text-[#07875f]">☎</span>
-                        <span className="font-mono">{c.mobile}</span>
-                      </a>
-                      <span className="mt-1.5 inline-block rounded-md bg-[#e0f4ed] px-2.5 py-0.5 text-[12px] font-bold text-[#087b5a]">
-                        {c.isActive === false ? t("নিষ্ক্রিয়") : t("সক্রিয় গ্রাহক")}
-                      </span>
-                    </div>
+                <div className="flex items-center gap-2.5">
+                  <div className="w-12 h-12 shrink-0 rounded-full bg-white text-[#0b5740] grid place-items-center text-[22px] font-black">
+                    {initial}
                   </div>
-
-                  <div className="grid grid-cols-3 rounded-[14px] bg-[#edf8f4] px-2 py-3">
-                    <div className="text-center border-r border-[#d8e8e3] px-1">
-                      <div className="text-[20px] leading-none">👜</div>
-                      <div className="text-[12px] text-[#61736e] mt-1">{t("ঋণ")}</div>
-                      <div className="text-[15px] font-extrabold text-[#18352e] mt-0.5">{money(loanPrincipal)}</div>
-                    </div>
-                    <div className="text-center border-r border-[#d8e8e3] px-1">
-                      <div className="text-[20px] leading-none">⬇️</div>
-                      <div className="text-[12px] text-[#61736e] mt-1">{t("সংগ্রহ")}</div>
-                      <div className="text-[15px] font-extrabold text-[#087f5c] mt-0.5">{money(collected)}</div>
-                    </div>
-                    <div className="text-center px-1">
-                      <div className="text-[20px] leading-none">👛</div>
-                      <div className="text-[12px] text-[#61736e] mt-1">{t("বকেয়া")}</div>
-                      <div className="text-[15px] font-extrabold text-[#df2525] mt-0.5">{money(remainingDue)}</div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-4 gap-2">
-                    <a
-                      href={callHref}
-                      className="h-[62px] rounded-[13px] border border-[#e3e9e7] bg-white shadow-[0_3px_10px_rgba(0,0,0,.07)] flex flex-col items-center justify-center gap-1 active:scale-95"
-                    >
-                      <span className="text-[22px] text-[#078b64] leading-none">☎</span>
-                      <span className="text-[12px] font-bold text-[#18352e]">{t("কল")}</span>
+                  <div className="min-w-0 flex-1">
+                    <Link href={`/admin/customers/${c.id}`} className="block">
+                      <strong className="block text-[16px] font-extrabold text-white truncate leading-tight">
+                        {c.name}
+                      </strong>
+                    </Link>
+                    <a href={callHref} className="mt-0.5 block text-[12px] text-white/75 font-semibold tracking-wide">
+                      {c.mobile}
                     </a>
-                    <a
-                      href={textHref}
-                      className="h-[62px] rounded-[13px] border border-[#e3e9e7] bg-white shadow-[0_3px_10px_rgba(0,0,0,.07)] flex flex-col items-center justify-center gap-1 active:scale-95"
-                    >
-                      <span className="text-[22px] text-[#1769dc] leading-none">💬</span>
-                      <span className="text-[12px] font-bold text-[#18352e]">{t("SMS")}</span>
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => openEdit(c)}
-                      className="h-[62px] rounded-[13px] border border-[#e3e9e7] bg-white shadow-[0_3px_10px_rgba(0,0,0,.07)] flex flex-col items-center justify-center gap-1 active:scale-95"
-                    >
-                      <span className="text-[22px] text-[#f28a16] leading-none">✎</span>
-                      <span className="text-[12px] font-bold text-[#18352e]">{t("সম্পাদনা")}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteId(c.id)}
-                      className="h-[62px] rounded-[13px] border border-[#e3e9e7] bg-white shadow-[0_3px_10px_rgba(0,0,0,.07)] flex flex-col items-center justify-center gap-1 active:scale-95"
-                    >
-                      <span className="text-[22px] text-[#df2222] leading-none">🗑</span>
-                      <span className="text-[12px] font-bold text-[#18352e]">{t("মুছে ফেলুন")}</span>
-                    </button>
                   </div>
                 </div>
+
+                <div className="mt-3 grid grid-cols-3">
+                  <div className="flex items-center gap-1.5 border-r border-white/15 pr-1.5">
+                    <span className="w-8 h-8 shrink-0 rounded-full bg-[#d7f3e6] text-[#0b7a55] grid place-items-center">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                        <rect x="3" y="8" width="18" height="12" rx="2" />
+                        <path d="M3 10h18" />
+                        <path d="M12 8V6a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2" />
+                      </svg>
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-[10px] text-white/70 leading-none">{t("ঋণ")}</div>
+                      <div className="text-[13px] font-extrabold text-white mt-0.5 truncate">{money(loanPrincipal)}</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 border-r border-white/15 px-1.5">
+                    <span className="w-8 h-8 shrink-0 rounded-full bg-[#d7f3e6] text-[#0b7a55] grid place-items-center">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                        <path d="M12 4v12" />
+                        <path d="M7 12l5 5 5-5" />
+                        <path d="M5 20h14" />
+                      </svg>
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-[10px] text-white/70 leading-none">{t("সংগ্রহ")}</div>
+                      <div className="text-[13px] font-extrabold text-white mt-0.5 truncate">{money(collected)}</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 pl-1.5">
+                    <span className="w-8 h-8 shrink-0 rounded-full bg-[#f6d0d0] text-[#d32f2f] grid place-items-center">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                        <rect x="3" y="8" width="18" height="12" rx="2" />
+                        <path d="M3 10h18" />
+                        <path d="M16 8V6a2 2 0 0 0-2-2h0a2 2 0 0 0-2 2" />
+                      </svg>
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-[10px] text-white/70 leading-none">{t("বকেয়া")}</div>
+                      <div className="text-[13px] font-extrabold text-[#ff8a8a] mt-0.5 truncate">{money(remainingDue)}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-4 gap-1.5">
+                  <a
+                    href={callHref}
+                    className="h-11 rounded-[12px] bg-[#17a56a] text-white flex items-center justify-center gap-1 active:scale-95"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                      <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 7a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.24 1z" />
+                    </svg>
+                    <span className="text-[11px] font-bold">{t("কল")}</span>
+                  </a>
+                  <a
+                    href={textHref}
+                    className="h-11 rounded-[12px] bg-[#1d6fe0] text-white flex items-center justify-center gap-1 active:scale-95"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                      <path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z" />
+                    </svg>
+                    <span className="text-[11px] font-bold">{t("SMS")}</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => openEdit(c)}
+                    className="h-11 rounded-[12px] bg-[#f08c16] text-white flex items-center justify-center gap-1 active:scale-95"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                    </svg>
+                    <span className="text-[11px] font-bold">{t("এডিট")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteId(c.id)}
+                    className="h-11 rounded-[12px] bg-[#e4453a] text-white flex items-center justify-center gap-1 active:scale-95"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M3 6h18" />
+                      <path d="M8 6V4h8v2" />
+                      <path d="M19 6l-1 14H6L5 6" />
+                    </svg>
+                    <span className="text-[11px] font-bold">{t("ডিলিট")}</span>
+                  </button>
+                </div>
               </div>
-            );
+                        );
           })
         )}
       </div>
