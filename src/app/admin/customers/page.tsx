@@ -1,10 +1,8 @@
 "use client";
 import { t } from "@/lib/i18n";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { waNum, waLink, telLink, fmtBD } from "@/lib/contact";
-import { contactPickerSupported, pickContactFromDevice } from "@/lib/pickContact";
-import { scoreColor } from "@/lib/num";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { telLink, smsLink } from "@/lib/contact";
 
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<any[]>([]);
@@ -26,7 +24,13 @@ export default function CustomersPage() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [saving, setSaving] = useState(false);
-  
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editMobile, setEditMobile] = useState("");
+  const [editSaving, setEditSaving] = useState(false);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
   // NID Scan & OCR UI State matching uploads/index.html
   const [nidImg, setNidImg] = useState<string | null>(null);
   const [ocrLoading, setOcrLoading] = useState(false);
@@ -44,7 +48,7 @@ export default function CustomersPage() {
   };
   useEffect(load, []);
 
-  function handleNidScan(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleNidScan(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     const url = URL.createObjectURL(file);
@@ -108,6 +112,53 @@ export default function CustomersPage() {
   }
 
   const money = (n: number) => "৳ " + Math.round(n || 0).toLocaleString();
+
+  function openEdit(c: any) {
+    setEditId(c.id);
+    setEditName(c.name || "");
+    setEditMobile(c.mobile || "");
+  }
+
+  async function saveEdit(e: FormEvent) {
+    e.preventDefault();
+    if (!editId) return;
+    setEditSaving(true);
+    setErr("");
+    try {
+      const res = await fetch(`/api/admin/customers/${editId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: editName.trim(), mobile: editMobile.trim() }),
+      });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error || t("গ্রাহকের তথ্য আপডেট হয়নি"));
+      setMsg(t("গ্রাহকের তথ্য আপডেট হয়েছে"));
+      setEditId(null);
+      load();
+    } catch (e: any) {
+      setErr(e.message);
+    } finally {
+      setEditSaving(false);
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deleteId) return;
+    setDeleting(true);
+    setErr("");
+    try {
+      const res = await fetch(`/api/admin/customers/${deleteId}`, { method: "DELETE" });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || t("গ্রাহক মুছে ফেলা যায়নি"));
+      setMsg(t("গ্রাহক মুছে ফেলা হয়েছে"));
+      setDeleteId(null);
+      load();
+    } catch (e: any) {
+      setErr(e.message);
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   const filtered = customers.filter((c) => {
     if (!q.trim()) return true;
@@ -302,7 +353,7 @@ export default function CustomersPage() {
         />
       </div>
 
-      {/* Customer Cards List matching Screen 2 Mockup */}
+      {/* Customer cards */}
       <div className="space-y-3">
         {filtered.length === 0 ? (
           <div className="bg-white rounded-2xl border border-[#e4eee9] p-8 text-center text-xs text-[#789089]">
@@ -312,60 +363,157 @@ export default function CustomersPage() {
           filtered.map((c) => {
             const activeLoan = (c.loans || []).find((l: any) => l.status === "ACTIVE") || (c.loans || [])[0];
             const loanPrincipal = activeLoan?.principal || 0;
-            const savingBal = c.savingBalance || 0;
-            const remainingDue = activeLoan ? Math.max(0, (activeLoan.totalPayable || (loanPrincipal * 1.1)) - (activeLoan.paid || 0)) : 0;
+            const collected = c.savingBalance || 0;
+            const remainingDue =
+              typeof c.totalDue === "number"
+                ? c.totalDue
+                : activeLoan
+                ? Math.max(0, (activeLoan.totalPayable || loanPrincipal * 1.1) - (activeLoan.paid || 0))
+                : 0;
+            const callHref = telLink(c.mobile);
+            const textHref = smsLink(c.mobile);
+            const initial = (c.name || "C").trim().charAt(0).toUpperCase();
 
             return (
-              <Link
+              <div
                 key={c.id}
-                href={`/admin/customers/${c.id}`}
-                className="bg-white rounded-3xl border border-[#e4eee9] hover:border-[#087f55] p-4 shadow-sm hover:shadow-md transition block group"
+                className="rounded-[20px] border border-[#d6e8e2] bg-gradient-to-br from-white to-[#f4fbf8] p-3.5 shadow-[0_5px_18px_rgba(24,80,65,.10)]"
               >
-                <div className="flex items-center justify-between pb-3 border-b border-[#edf3f0]">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-[#eaf8f2] text-[#087f55] grid place-items-center text-sm font-black shrink-0">
-                      {c.name ? c.name[0] : "র"}
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-[58px] h-[58px] shrink-0 rounded-[18px] bg-[#07875f] text-white grid place-items-center text-[26px] font-black">
+                      {initial}
                     </div>
-                    <div>
-                      <strong className="block text-sm font-extrabold text-[#17352d]">
-                        {c.name}
-                      </strong>
-                      <small className="block text-[11px] text-[#789089]">
-                        {c.code || `C-${String(c.id).padStart(5, "0")}`} • {c.mobile}
-                      </small>
+                    <div className="min-w-0 flex-1">
+                      <Link href={`/admin/customers/${c.id}`} className="block">
+                        <strong className="block text-[18px] font-extrabold text-[#18352e] truncate leading-tight">
+                          {c.name}
+                        </strong>
+                      </Link>
+                      <a href={callHref} className="mt-1 flex items-center gap-1.5 text-[13px] text-[#526861] font-semibold">
+                        <span className="text-[#07875f]">☎</span>
+                        <span className="font-mono">{c.mobile}</span>
+                      </a>
+                      <span className="mt-1.5 inline-block rounded-md bg-[#e0f4ed] px-2.5 py-0.5 text-[12px] font-bold text-[#087b5a]">
+                        {c.isActive === false ? t("নিষ্ক্রিয়") : t("সক্রিয় গ্রাহক")}
+                      </span>
                     </div>
                   </div>
-                  <span className="text-base text-[#789089] group-hover:text-[#087f55] group-hover:translate-x-0.5 transition">
-                    ›
-                  </span>
-                </div>
 
-                {/* 3-Column Metrics (Screen 2 Mockup) */}
-                <div className="grid grid-cols-3 gap-2 pt-3 text-center text-xs">
-                  <div>
-                    <span className="block text-[10px] text-[#789089] font-bold">{t("ঋণ")}</span>
-                    <strong className="block text-xs font-black text-[#17352d] mt-0.5">
-                      {money(loanPrincipal)}
-                    </strong>
+                  <div className="grid grid-cols-3 rounded-[14px] bg-[#edf8f4] px-2 py-3">
+                    <div className="text-center border-r border-[#d8e8e3] px-1">
+                      <div className="text-[20px] leading-none">👜</div>
+                      <div className="text-[12px] text-[#61736e] mt-1">{t("ঋণ")}</div>
+                      <div className="text-[15px] font-extrabold text-[#18352e] mt-0.5">{money(loanPrincipal)}</div>
+                    </div>
+                    <div className="text-center border-r border-[#d8e8e3] px-1">
+                      <div className="text-[20px] leading-none">⬇️</div>
+                      <div className="text-[12px] text-[#61736e] mt-1">{t("সংগ্রহ")}</div>
+                      <div className="text-[15px] font-extrabold text-[#087f5c] mt-0.5">{money(collected)}</div>
+                    </div>
+                    <div className="text-center px-1">
+                      <div className="text-[20px] leading-none">👛</div>
+                      <div className="text-[12px] text-[#61736e] mt-1">{t("বকেয়া")}</div>
+                      <div className="text-[15px] font-extrabold text-[#df2525] mt-0.5">{money(remainingDue)}</div>
+                    </div>
                   </div>
-                  <div>
-                    <span className="block text-[10px] text-[#789089] font-bold">{t("সঞ্চয়")}</span>
-                    <strong className="block text-xs font-black text-[#087f55] mt-0.5">
-                      {money(savingBal)}
-                    </strong>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-[#789089] font-bold">{t("বকেয়া")}</span>
-                    <strong className="block text-xs font-black text-[#b82e2e] mt-0.5">
-                      {money(remainingDue)}
-                    </strong>
+
+                  <div className="grid grid-cols-4 gap-2">
+                    <a
+                      href={callHref}
+                      className="h-[62px] rounded-[13px] border border-[#e3e9e7] bg-white shadow-[0_3px_10px_rgba(0,0,0,.07)] flex flex-col items-center justify-center gap-1 active:scale-95"
+                    >
+                      <span className="text-[22px] text-[#078b64] leading-none">☎</span>
+                      <span className="text-[12px] font-bold text-[#18352e]">{t("কল")}</span>
+                    </a>
+                    <a
+                      href={textHref}
+                      className="h-[62px] rounded-[13px] border border-[#e3e9e7] bg-white shadow-[0_3px_10px_rgba(0,0,0,.07)] flex flex-col items-center justify-center gap-1 active:scale-95"
+                    >
+                      <span className="text-[22px] text-[#1769dc] leading-none">💬</span>
+                      <span className="text-[12px] font-bold text-[#18352e]">{t("SMS")}</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(c)}
+                      className="h-[62px] rounded-[13px] border border-[#e3e9e7] bg-white shadow-[0_3px_10px_rgba(0,0,0,.07)] flex flex-col items-center justify-center gap-1 active:scale-95"
+                    >
+                      <span className="text-[22px] text-[#f28a16] leading-none">✎</span>
+                      <span className="text-[12px] font-bold text-[#18352e]">{t("সম্পাদনা")}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteId(c.id)}
+                      className="h-[62px] rounded-[13px] border border-[#e3e9e7] bg-white shadow-[0_3px_10px_rgba(0,0,0,.07)] flex flex-col items-center justify-center gap-1 active:scale-95"
+                    >
+                      <span className="text-[22px] text-[#df2222] leading-none">🗑</span>
+                      <span className="text-[12px] font-bold text-[#18352e]">{t("মুছে ফেলুন")}</span>
+                    </button>
                   </div>
                 </div>
-              </Link>
+              </div>
             );
           })
         )}
       </div>
+
+      {editId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-5" onClick={() => setEditId(null)}>
+          <form
+            onSubmit={saveEdit}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[430px] rounded-[20px] bg-white p-5 shadow-2xl space-y-3"
+          >
+            <h2 className="text-lg font-extrabold text-[#18352e]">{t("গ্রাহকের তথ্য সম্পাদনা")}</h2>
+            <div>
+              <label className="block text-[13px] text-[#667772] mb-1">{t("গ্রাহকের নাম")}</label>
+              <input
+                className="w-full rounded-[10px] border border-[#d5e2de] px-3 py-3 text-[15px] outline-none focus:border-[#087f55]"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-[13px] text-[#667772] mb-1">{t("মোবাইল নম্বর")}</label>
+              <input
+                className="w-full rounded-[10px] border border-[#d5e2de] px-3 py-3 text-[15px] font-mono outline-none focus:border-[#087f55]"
+                value={editMobile}
+                onChange={(e) => setEditMobile(e.target.value)}
+                inputMode="tel"
+                required
+              />
+            </div>
+            <div className="flex gap-2 pt-1">
+              <button type="button" onClick={() => setEditId(null)} className="flex-1 rounded-[10px] bg-[#edf2f0] py-3 text-sm font-extrabold text-[#334740]">
+                {t("বাতিল")}
+              </button>
+              <button type="submit" disabled={editSaving} className="flex-1 rounded-[10px] bg-[#07875f] py-3 text-sm font-extrabold text-white disabled:opacity-60">
+                {editSaving ? t("সংরক্ষণ হচ্ছে...") : t("সংরক্ষণ")}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {deleteId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-5" onClick={() => setDeleteId(null)}>
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-[430px] rounded-[20px] bg-white p-5 shadow-2xl space-y-3">
+            <h2 className="text-lg font-extrabold text-[#18352e]">{t("গ্রাহক মুছে ফেলবেন?")}</h2>
+            <p className="text-sm text-[#65756f]">
+              “{customers.find((x) => x.id === deleteId)?.name}” {t("গ্রাহককে তালিকা থেকে মুছে ফেলা হবে।")}
+            </p>
+            <div className="flex gap-2 pt-1">
+              <button type="button" onClick={() => setDeleteId(null)} className="flex-1 rounded-[10px] bg-[#edf2f0] py-3 text-sm font-extrabold text-[#334740]">
+                {t("বাতিল")}
+              </button>
+              <button type="button" onClick={confirmDelete} disabled={deleting} className="flex-1 rounded-[10px] bg-[#df2525] py-3 text-sm font-extrabold text-white disabled:opacity-60">
+                {deleting ? t("মুছে ফেলা হচ্ছে...") : t("মুছে ফেলুন")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

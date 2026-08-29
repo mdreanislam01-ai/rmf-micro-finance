@@ -80,3 +80,37 @@ export const PUT = apiHandler(async (req: Request, ctx: Ctx) => {
   const customer = await prisma.customer.update({ where: { id: ctx.params.id }, data });
   return ok({ success: true, customer });
 });
+
+/** Delete customer and related records */
+export const DELETE = apiHandler(async (_req: Request, ctx: Ctx) => {
+  await requireAdmin();
+  const id = ctx.params.id;
+  const existing = await prisma.customer.findUnique({ where: { id }, select: { id: true } });
+  if (!existing) throw new ApiError(404, "কাস্টমার পাওয়া যায়নি");
+
+  await prisma.$transaction(async (tx) => {
+    const loans = await tx.loan.findMany({ where: { customerId: id }, select: { id: true } });
+    const loanIds = loans.map((l) => l.id);
+    if (loanIds.length) {
+      await tx.loanPayment.deleteMany({ where: { loanId: { in: loanIds } } });
+      await tx.guarantor.deleteMany({ where: { loanId: { in: loanIds } } });
+    }
+    await tx.collection.deleteMany({ where: { customerId: id } });
+    await tx.savingTransaction.deleteMany({ where: { customerId: id } });
+    await tx.saving.deleteMany({ where: { customerId: id } });
+    await tx.loan.deleteMany({ where: { customerId: id } });
+    await tx.notification.deleteMany({ where: { customerId: id } });
+    await tx.onlinePayment.deleteMany({ where: { customerId: id } });
+    const tickets = await tx.supportTicket.findMany({ where: { customerId: id }, select: { id: true } });
+    if (tickets.length) {
+      await tx.ticketMessage.deleteMany({ where: { ticketId: { in: tickets.map((x) => x.id) } } });
+    }
+    await tx.supportTicket.deleteMany({ where: { customerId: id } });
+    await tx.loanApplication.deleteMany({ where: { customerId: id } });
+    await tx.payment.deleteMany({ where: { customerId: id } });
+    await tx.guarantor.deleteMany({ where: { customerId: id } });
+    await tx.customer.delete({ where: { id } });
+  });
+
+  return ok({ success: true });
+});

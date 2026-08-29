@@ -32,6 +32,14 @@ export function telLink(m: string): string {
   return n ? "tel:+" + n : "#";
 }
 
+/** Build an sms: link that opens the phone SMS app. */
+export function smsLink(m: string, body?: string): string {
+  const n = waNum(m);
+  if (!n) return "#";
+  const href = "sms:+" + n;
+  return body ? href + "?body=" + encodeURIComponent(body) : href;
+}
+
 /** Pretty local display: 01890-047742 */
 export function fmtBD(m: string): string {
   const d = (m || "").replace(/\D/g, "");
