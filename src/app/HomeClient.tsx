@@ -236,11 +236,11 @@ export default function HomeClient() {
           </a>
 
           <div className="rmf-header-brand" aria-label="RMF Micro Finance">
-            <HouseLogo />
-            <div className="rmf-header-brand-copy">
-              <strong>RMF</strong>
-              <span>MICRO FINANCE</span>
-            </div>
+            <img
+              src="/logo.png"
+              alt="RMF Micro Finance"
+              className="rmf-header-logo"
+            />
           </div>
 
           <div className="rmf-notification" aria-label={t("নোটিফিকেশন")}>
