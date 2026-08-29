@@ -30,6 +30,7 @@ export default function AdminDashboard() {
   const [error, setError] = useState("");
   const [busyReport, setBusyReport] = useState(false);
   const [recent, setRecent] = useState<any[]>([]);
+  const [showAllRecent, setShowAllRecent] = useState(false);
 
   useEffect(() => {
     fetch("/api/admin/stats")
@@ -159,44 +160,6 @@ export default function AdminDashboard() {
       </section>
 
       <section className="rounded-[20px] border border-[#dfebe7] bg-white p-4 shadow-[0_3px_12px_rgba(20,70,58,.05)]">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[15px] font-extrabold text-[#17352d]">⏱ {t("সাম্প্রতিক কার্যক্রম")}</h2>
-          <Link href="/admin/audit" className="text-[12px] font-bold text-[#07875f]">
-            {t("সব দেখুন →")}
-          </Link>
-        </div>
-        <div className="mt-1">
-          {recent.length === 0 ? (
-            <div className="py-8 text-center text-xs font-bold text-[#789089]">{t("কোনো লগ পাওয়া যায়নি")}</div>
-          ) : (
-            recent.map((item, idx) => {
-              const meta = activityMeta(item.action || "");
-              const title = item.actor || item.detail || item.action || t("সিস্টেম");
-              const initial = String(title).trim().charAt(0).toUpperCase() || "M";
-              return (
-                <div key={item.id || idx} className="flex items-center gap-2.5 py-2.5 border-b border-[#edf2f0] last:border-0">
-                  <div className="w-9 h-9 shrink-0 rounded-full bg-[#e9f7f1] text-[#07875f] grid place-items-center text-sm font-black">
-                    {initial}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[12px] font-extrabold text-[#17352d] truncate">{title}</div>
-                    <div className="text-[10px] text-[#85938f] mt-0.5">
-                      {new Date(item.createdAt || Date.now()).toLocaleTimeString(getLang() === "en" ? "en-GB" : "bn-BD", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}{" "}
-                      • {item.actor || t("সিস্টেম")}
-                    </div>
-                  </div>
-                  <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${meta.cls}`}>{meta.label}</span>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </section>
-
-      <section className="rounded-[20px] border border-[#dfebe7] bg-white p-4 shadow-[0_3px_12px_rgba(20,70,58,.05)]">
         <h2 className="text-[15px] font-extrabold text-[#17352d]">⚡ {t("দ্রুত অ্যাকশন")}</h2>
         <div className="mt-3 grid grid-cols-4 gap-2">
           <Link href="/admin/customers" className="min-h-[78px] rounded-[13px] border border-[#cfe8dd] bg-[#eef9f4] px-1.5 py-2.5 text-center">
@@ -240,6 +203,51 @@ export default function AdminDashboard() {
           >
             {busyReport ? t("প্রিন্ট ফাইল প্রস্তুত হচ্ছে...") : t("📄 PDF ডাউনলোড")}
           </button>
+        </div>
+      </section>
+
+      <section className="rounded-[20px] border border-[#dfebe7] bg-white p-4 shadow-[0_3px_12px_rgba(20,70,58,.05)]">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[15px] font-extrabold text-[#17352d]">⏱ {t("সাম্প্রতিক কার্যক্রম")}</h2>
+          {recent.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setShowAllRecent((v) => !v)}
+              aria-expanded={showAllRecent}
+              className="text-[12px] font-bold text-[#07875f]"
+            >
+              {showAllRecent ? t("কম দেখুন") : t("সব দেখুন →")}
+            </button>
+          )}
+        </div>
+        <div className="mt-1">
+          {recent.length === 0 ? (
+            <div className="py-8 text-center text-xs font-bold text-[#789089]">{t("কোনো লগ পাওয়া যায়নি")}</div>
+          ) : (
+            (showAllRecent ? recent : recent.slice(0, 1)).map((item, idx) => {
+              const meta = activityMeta(item.action || "");
+              const title = item.actor || item.detail || item.action || t("সিস্টেম");
+              const initial = String(title).trim().charAt(0).toUpperCase() || "M";
+              return (
+                <div key={item.id || idx} className="flex items-center gap-2.5 py-2.5 border-b border-[#edf2f0] last:border-0">
+                  <div className="w-9 h-9 shrink-0 rounded-full bg-[#e9f7f1] text-[#07875f] grid place-items-center text-sm font-black">
+                    {initial}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[12px] font-extrabold text-[#17352d] truncate">{title}</div>
+                    <div className="text-[10px] text-[#85938f] mt-0.5">
+                      {new Date(item.createdAt || Date.now()).toLocaleTimeString(getLang() === "en" ? "en-GB" : "bn-BD", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}{" "}
+                      • {item.actor || t("সিস্টেম")}
+                    </div>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${meta.cls}`}>{meta.label}</span>
+                </div>
+              );
+            })
+          )}
         </div>
       </section>
     </div>
