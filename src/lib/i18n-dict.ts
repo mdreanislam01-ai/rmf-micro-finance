@@ -394,6 +394,7 @@ export const EN: Record<string, string> = {
   "সাম্প্রতিক কার্যক্রম": "Recent activity",
   "সরাসরি রিয়েলটাইম অডিট হিস্টোরি": "Live audit history",
   "সব দেখুন →": "View all →",
+  "কম দেখুন": "Show less",
   "কুইক অ্যাকশন": "Quick actions",
   "গ্রাহক তালিকা": "Customer list",
   "ঋণ ব্যবস্থাপনা": "Loan management",
