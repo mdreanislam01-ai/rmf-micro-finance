@@ -88,20 +88,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="min-h-screen bg-[#f6faf8] text-[#17352d] flex flex-col md:flex-row pb-20 md:pb-0">
       <NavProgress />
 
-      <div className="md:hidden sticky top-0 z-40 bg-white border-b border-[#e4eee9] px-4 py-3 flex items-center justify-between shadow-xs print:hidden">
+      <div className="md:hidden sticky top-0 z-40 bg-[#07875f] px-4 py-3 flex items-center justify-between print:hidden">
         <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={() => setOpen(true)}
-            className="w-10 h-10 rounded-xl text-[#087f55] hover:bg-[#eaf8f2] flex items-center justify-center text-2xl font-bold"
+            className="w-10 h-10 rounded-xl text-white hover:bg-white/10 flex items-center justify-center text-[27px] font-bold"
             aria-label="Menu"
           >
             ☰
           </button>
           <div className="min-w-0">
-            <strong className="block text-base font-extrabold text-[#17352d] leading-tight truncate">
+            <strong className="block text-[21px] font-extrabold text-white leading-tight truncate">
               {getPageTitle()}
             </strong>
-            <span className="block text-[11px] text-[#789089]">{banglaDate}</span>
+            <span className="block text-[12px] text-white/85">{banglaDate}</span>
           </div>
         </div>
 
@@ -109,11 +109,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <LanguageToggle compact />
           <Link
             href="/admin/notifications"
-            className="w-9 h-9 rounded-xl border border-[#e4eee9] grid place-items-center text-base hover:bg-[#eaf8f2] text-[#5f7770]"
+            className="w-9 h-9 rounded-full border border-white/45 grid place-items-center text-base text-white hover:bg-white/10"
           >
             🔔
           </Link>
-          <div className="w-8 h-8 rounded-full bg-[#087f55] text-white grid place-items-center font-bold text-xs">
+          <div className="w-9 h-9 rounded-full bg-white text-[#07875f] grid place-items-center font-black text-xs">
             {session?.name ? session.name[0] : "A"}
           </div>
         </div>
@@ -213,22 +213,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       <main className="flex-1 min-w-0 max-w-6xl mx-auto w-full">
-        <header className="hidden md:flex h-[76px] bg-white border-b border-[#e4eee9] items-center justify-between px-8 sticky top-0 z-20">
+        <header className="hidden md:flex h-[76px] bg-[#07875f] items-center justify-between px-8 sticky top-0 z-20">
           <div>
-            <strong className="block text-xl font-black text-[#17352d]">{getPageTitle()}</strong>
-            <span className="block text-[11px] text-[#789089]">{banglaDate}</span>
+            <strong className="block text-xl font-black text-white">{getPageTitle()}</strong>
+            <span className="block text-[11px] text-white/85">{banglaDate}</span>
           </div>
 
           <div className="flex items-center gap-3">
             <LanguageToggle compact />
             <Link
               href="/admin/notifications"
-              className="w-10 h-10 rounded-xl border border-[#e4eee9] grid place-items-center text-base hover:bg-[#eaf8f2] text-[#5f7770]"
+              className="w-10 h-10 rounded-full border border-white/45 grid place-items-center text-base text-white hover:bg-white/10"
               title={t("নোটিফিকেশন")}
             >
               🔔
             </Link>
-            <div className="w-10 h-10 rounded-xl bg-[#087f55] text-white grid place-items-center font-bold text-sm shadow-sm">
+            <div className="w-10 h-10 rounded-full bg-white text-[#07875f] grid place-items-center font-black text-sm">
               {session?.name ? session.name[0] : "A"}
             </div>
           </div>
