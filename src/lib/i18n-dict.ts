@@ -457,6 +457,7 @@ export const EN: Record<string, string> = {
   "ভাষা": "Language",
   "বাংলা": "Bangla",
   "ইংরেজি": "English",
+  "ছোট সাহায্য": "Small help",
   "ছোট সহায়্য": "Small help",
   "নতুন খাতের অনলাইন আবেদন করুন": "Apply for a new account online",
   "আপনি কী করতে চান?": "What would you like to do?",

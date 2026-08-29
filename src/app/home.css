@@ -457,6 +457,14 @@ a.rmf-tile:active {
   margin-top: 10px;
 }
 
+.rmf-action-card,
+.rmf-tile,
+.rmf-lang,
+.rmf-iconbtn {
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
 @media (min-width: 700px) {
   .rmf-home-page {
     padding: 20px 0 32px;
