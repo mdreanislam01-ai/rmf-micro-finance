@@ -1,246 +1,388 @@
 "use client";
 
 import Link from "next/link";
-import { t, useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n";
 import "./home.css";
 
-const LOGIN_TILES = [
+type PortalIconName = "admin" | "collection" | "manager" | "reports";
+type InfoIconName = "mobile" | "shield" | "language" | "document";
+
+const LOGIN_TILES: Array<{
+  href: string;
+  title: string;
+  icon: PortalIconName;
+}> = [
   {
     href: "/admin/login?role=admin",
-    title: "অ্যাকাউন্ট লগইন",
-    desc: "সম্পূর্ণ অ্যাক্সেস ও নিয়ন্ত্রণ",
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <circle cx="12" cy="8" r="3.2" />
-        <path d="M5.5 19c1.2-3.2 3.3-4.8 6.5-4.8S17.8 15.8 19 19" strokeLinecap="round" />
-      </svg>
-    ),
+    title: "Admin Login",
+    icon: "admin",
   },
   {
     href: "/admin/login?role=field",
-    title: "কালেকশন অফিসার",
-    desc: "কিস্তি সংগ্রহ ও ফিল্ড কাজ",
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <rect x="3" y="6" width="18" height="12" rx="2" />
-        <path d="M3 10h18" />
-        <path d="M7 15h4" strokeLinecap="round" />
-      </svg>
-    ),
+    title: "Collection Officer",
+    icon: "collection",
   },
   {
     href: "/admin/login?role=manager",
-    title: "ম্যানেজার লগইন",
-    desc: "রিপোর্ট ও মনিটরিং",
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M4 19V10M10 19V6M16 19v-7M20 19H3" strokeLinecap="round" />
-      </svg>
-    ),
+    title: "Manager Login",
+    icon: "manager",
   },
   {
-    href: "/customer/login",
-    title: "কাস্টমার লগইন",
-    desc: "নিজের তথ্য দেখুন",
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M4 19V9l8-5 8 5v10" strokeLinejoin="round" />
-        <path d="M9 19v-6h6v6" />
-      </svg>
-    ),
+    href: "/admin/login?role=admin",
+    title: "Reports",
+    icon: "reports",
   },
 ];
 
-const INFO_TILES = [
+const INFO_TILES: Array<{
+  title: string;
+  description: string;
+  icon: InfoIconName;
+}> = [
   {
     title: "সহজ ব্যবহার",
-    desc: "সহজ ও দ্রুত অভিজ্ঞতা",
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <rect x="7" y="3" width="10" height="18" rx="2" />
-        <path d="M11 17h2" strokeLinecap="round" />
-      </svg>
-    ),
+    description: "সহজ ও দ্রুত অভিজ্ঞতা",
+    icon: "mobile",
   },
   {
     title: "নিরাপদ ডেটা",
-    desc: "এনক্রিপ্টেড ও সুরক্ষিত তথ্য",
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M12 3l8 3v6c0 5-3.4 8.4-8 9.5C7.4 20.4 4 17 4 12V6l8-3z" />
-        <path d="M9 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
+    description: "এনক্রিপ্টেড ও সুরক্ষিত তথ্য",
+    icon: "shield",
   },
   {
     title: "বাংলা ভাষা সাপোর্ট",
-    desc: "সহজ ভাষায় সেবা নিন",
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M4 14a8 8 0 0116 0" />
-        <path d="M8 14v1a4 4 0 008 0v-1" />
-        <circle cx="12" cy="7" r="2.2" />
-      </svg>
-    ),
+    description: "সহজ ভাষায় সেবা নিন",
+    icon: "language",
   },
   {
     title: "সব রিপোর্ট",
-    desc: "মোবাইল, ট্যাব ও ডেস্কটপে",
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <rect x="6" y="3" width="12" height="18" rx="2" />
-        <path d="M9 8h6M9 12h6M9 16h3" strokeLinecap="round" />
-      </svg>
-    ),
+    description: "মোবাইল, ট্যাব ও ডেস্কটপে",
+    icon: "document",
   },
 ];
 
-function ShopMark({ size = 42 }: { size?: number }) {
+function HouseLogo() {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
-      <rect x="12" y="28" width="40" height="24" rx="3" fill="#006b50" />
-      <path d="M8 28 L32 12 L56 28 Z" fill="#006b50" />
-      <rect x="18" y="34" width="10" height="8" rx="1" fill="#c8e86a" />
-      <rect x="36" y="34" width="10" height="18" rx="1" fill="#c8e86a" />
-      <text x="32" y="25" textAnchor="middle" fontSize="9" fontWeight="800" fill="#eaf8f2">
+    <svg className="rmf-house-logo" viewBox="0 0 78 72" aria-hidden="true">
+      <path d="M7 31 39 5l32 26h-8v34H15V31H7Z" fill="#068b45" />
+      <path d="M39 5 7 31h64L39 5Z" fill="#07994d" />
+      <path d="M25 40h13v12H25z" fill="#c8e647" />
+      <path d="M45 39h10v26H45z" fill="#c8e647" />
+      <path d="M49 45h6" stroke="#068b45" strokeWidth="2" />
+      <text x="39" y="26" textAnchor="middle" fill="#fff" fontSize="9" fontWeight="800">
         RMF
       </text>
     </svg>
   );
 }
 
+function MenuIcon() {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M4 8h24M4 16h24M4 24h24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function BellIcon() {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path
+        d="M7 23h18l-2.4-3.2v-7.1A6.7 6.7 0 0 0 16 6a6.7 6.7 0 0 0-6.6 6.7v7.1L7 23Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+      <path d="M13 26c.7 1.2 1.7 1.8 3 1.8s2.3-.6 3-1.8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M16 3v3" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function UserIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="16" r="9" fill="currentColor" />
+      <path d="M9.5 41c.9-10 6-15 14.5-15s13.6 5 14.5 15h-29Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M6 16h19M18 8l8 8-8 8" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function PortalIcon({ name }: { name: PortalIconName }) {
+  if (name === "admin") {
+    return (
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="15" r="9" fill="currentColor" />
+        <path d="M9 41c1-10.5 6-16 15-16s14 5.5 15 16H9Z" fill="currentColor" />
+      </svg>
+    );
+  }
+
+  if (name === "collection") {
+    return (
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M18 13v-3.5C18 7.6 19.6 6 21.5 6h5C28.4 6 30 7.6 30 9.5V13" fill="none" stroke="currentColor" strokeWidth="3.4" />
+        <rect x="6" y="13" width="36" height="27" rx="5" fill="currentColor" />
+        <path d="M6 24h36" stroke="#fff" strokeWidth="2.4" opacity=".8" />
+        <rect x="20" y="21" width="8" height="7" rx="2" fill="#fff" />
+      </svg>
+    );
+  }
+
+  if (name === "manager") {
+    return (
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M8 41h34" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        <rect x="11" y="24" width="7" height="14" rx="2" fill="currentColor" />
+        <rect x="21" y="12" width="7" height="26" rx="2" fill="currentColor" />
+        <rect x="31" y="18" width="7" height="20" rx="2" fill="currentColor" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M12 5h19l8 8v30H12a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4Z" fill="currentColor" />
+      <path d="M30 5v10h9" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinejoin="round" opacity=".9" />
+      <path d="M16 22h15M16 28h15M16 34h11" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function InfoIcon({ name }: { name: InfoIconName }) {
+  if (name === "mobile") {
+    return (
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="14" y="5" width="20" height="38" rx="5" fill="none" stroke="currentColor" strokeWidth="3.2" />
+        <path d="M21 10h6M22 37h4" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (name === "shield") {
+    return (
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 4 40 10v11c0 10-6.2 18.1-16 22C14.2 39.1 8 31 8 21V10l16-6Z" fill="none" stroke="currentColor" strokeWidth="3.1" strokeLinejoin="round" />
+        <path d="m16 23 5 5 11-12" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+
+  if (name === "language") {
+    return (
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M8 28v-4a16 16 0 0 1 32 0v4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        <rect x="5" y="24" width="8" height="13" rx="4" fill="none" stroke="currentColor" strokeWidth="3" />
+        <rect x="35" y="24" width="8" height="13" rx="4" fill="none" stroke="currentColor" strokeWidth="3" />
+        <path d="M35 37c-2 4-5.7 6-11 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="24" cy="43" r="2.5" fill="currentColor" />
+        <path d="M20 8c0 3 1.4 5 4 5s4-2 4-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="11" y="5" width="26" height="38" rx="4" fill="none" stroke="currentColor" strokeWidth="3.2" />
+      <path d="M18 15h12M18 22h12M18 29h12M18 36h7" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function ShieldCheckIcon() {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 3 27 7v8c0 7-4.2 11.7-11 14-6.8-2.3-11-7-11-14V7l11-4Z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="m11 16 3 3 7-8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="13" fill="currentColor" />
+      <path d="m9.5 16 4.2 4.2 8.8-9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function HeartIcon() {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 27S5 20.5 5 12.5A6.5 6.5 0 0 1 16 7.8a6.5 6.5 0 0 1 11 4.7C27 20.5 16 27 16 27Z" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export default function HomeClient() {
-  const { lang, setLang } = useLang();
+  const { lang, setLang, t } = useLang();
 
   return (
     <div className="rmf-home-page">
       <main className="rmf-homepage">
-        <section className="rmf-hero">
-          <div className="rmf-topbar">
-            <a href="#rmf-services" className="rmf-iconbtn" aria-label={t("মেনু")}>
-              ☰
-            </a>
-            <span className="rmf-iconbtn" aria-hidden>
-              🔔
-            </span>
+        <header className="rmf-topbar">
+          <a className="rmf-menu-button" href="#login-portals" aria-label={t("মেনু")}>
+            <MenuIcon />
+          </a>
+
+          <div className="rmf-header-brand" aria-label="RMF Micro Finance">
+            <HouseLogo />
+            <div className="rmf-header-brand-copy">
+              <strong>RMF</strong>
+              <span>MICRO FINANCE</span>
+            </div>
           </div>
 
-          <div className="rmf-brand">
-            <div className="rmf-logo">
-              <ShopMark />
-            </div>
-            <div className="rmf-name">RMF</div>
-            <div className="rmf-sub">MICRO FINANCE</div>
-            <div className="rmf-slogan">
-              {t("ছোট সাহায্য")}
-              <br />
-              {t("বড় স্বপ্নের পথে")}
-            </div>
-            <div className="rmf-heart">♥</div>
+          <div className="rmf-notification" aria-label={t("নোটিফিকেশন")}>
+            <BellIcon />
+            <span className="rmf-notification-badge">3</span>
           </div>
-          <div className="rmf-leaf" aria-hidden>
+        </header>
+
+        <section className="rmf-customer-hero" aria-labelledby="customer-login-title">
+          <span className="rmf-hero-leaf" aria-hidden="true">
             🌿
-          </div>
-        </section>
+          </span>
 
-        <section className="rmf-action-wrap">
-          <div className="rmf-shop">
-            <img src="/home-shops.png" alt="RMF Micro Finance" />
-          </div>
-          <div className="rmf-action-col">
-            <Link href="/apply" className="rmf-action-card">
-              <div className="rmf-action-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M4 6l8 6 8-6" />
-                  <rect x="4" y="6" width="16" height="12" rx="2" />
-                </svg>
-              </div>
-              <div className="rmf-action-title">{t("নতুন খাতের অনলাইন আবেদন করুন")}</div>
-              <div className="rmf-arrow">›</div>
+          <div className="rmf-customer-row">
+            <Link href="/customer/login" className="rmf-customer-card">
+              <span className="rmf-customer-avatar">
+                <UserIcon />
+              </span>
+              <span className="rmf-customer-copy">
+                <strong id="customer-login-title">Customer Login</strong>
+                <span>{t("গ্রাহক লগইন করুন")}</span>
+              </span>
+              <span className="rmf-customer-arrow" aria-hidden="true">
+                <ArrowIcon />
+              </span>
             </Link>
-            <div className="rmf-safe">🔒 {t("নিরাপদ, বিশ্বাসযোগ্য, আপনার পাশে")}</div>
+
+            <div className="rmf-shop-picture">
+              <img src="/home-shops.png" alt="Local shops" />
+            </div>
+          </div>
+
+          <div className="rmf-trust-strip" aria-label="Safe, trusted and always with you">
+            <div className="rmf-trust-item">
+              <ShieldCheckIcon />
+              <span>Safe &amp; Secure</span>
+            </div>
+            <div className="rmf-trust-item">
+              <CheckIcon />
+              <span>Trusted</span>
+            </div>
+            <div className="rmf-trust-item">
+              <HeartIcon />
+              <span>Always with you</span>
+            </div>
           </div>
         </section>
 
-        <section className="rmf-services" id="rmf-services">
-          <div className="rmf-kicker">RMF Micro Finance</div>
-          <div className="rmf-question">{t("আপনি কী করতে চান?")}</div>
-
-          <div className="rmf-grid">
+        <section className="rmf-main-content" id="login-portals">
+          <div className="rmf-login-grid">
             {LOGIN_TILES.map((tile) => (
-              <Link key={tile.href} href={tile.href} className="rmf-tile">
-                <div className="rmf-tile-icon">{tile.icon}</div>
-                <b>{t(tile.title)}</b>
-                <small>{t(tile.desc)}</small>
+              <Link key={tile.title} href={tile.href} className={`rmf-login-tile rmf-login-tile--${tile.icon}`}>
+                <span className="rmf-login-icon">
+                  <PortalIcon name={tile.icon} />
+                </span>
+                <strong>{tile.title}</strong>
               </Link>
             ))}
+          </div>
+
+          <div className="rmf-info-grid">
             {INFO_TILES.map((tile) => (
-              <div key={tile.title} className="rmf-tile">
-                <div className="rmf-tile-icon">{tile.icon}</div>
-                <b>{t(tile.title)}</b>
-                <small>{t(tile.desc)}</small>
-              </div>
+              <article key={tile.title} className="rmf-info-tile">
+                <span className="rmf-info-icon">
+                  <InfoIcon name={tile.icon} />
+                </span>
+                <strong>{t(tile.title)}</strong>
+                <p>{t(tile.description)}</p>
+              </article>
             ))}
           </div>
 
-          <div className="rmf-language">
-            <div className="rmf-language-title">Language Support</div>
-            <div className="rmf-lang-row">
+          <section className="rmf-language-panel" aria-labelledby="language-support-title">
+            <h2 id="language-support-title">
+              <span aria-hidden="true">✦</span> Language Support <span aria-hidden="true">✦</span>
+            </h2>
+
+            <div className="rmf-language-options">
               <button
                 type="button"
-                className={`rmf-lang${lang === "bn" ? " is-on" : ""}`}
+                className={`rmf-language-card rmf-language-card--bn${lang === "bn" ? " is-active" : ""}`}
                 onClick={() => setLang("bn")}
                 aria-pressed={lang === "bn"}
               >
-                <div className="rmf-lang-badge">অ</div>
-                <div>
+                <span className="rmf-language-badge">অ</span>
+                <span className="rmf-language-copy">
                   <strong>{t("বাংলা সাপোর্ট")}</strong>
-                  <span>{t("বাংলা ভাষায় ব্যবহার")}</span>
-                </div>
-                <em>›</em>
+                  <small>{t("বাংলা ভাষায় ব্যবহার")}</small>
+                </span>
+                <span className="rmf-language-arrow" aria-hidden="true">›</span>
               </button>
+
               <button
                 type="button"
-                className={`rmf-lang${lang === "en" ? " is-on" : ""}`}
+                className={`rmf-language-card rmf-language-card--en${lang === "en" ? " is-active" : ""}`}
                 onClick={() => setLang("en")}
                 aria-pressed={lang === "en"}
               >
-                <div className="rmf-lang-badge">A</div>
-                <div>
+                <span className="rmf-language-badge">A</span>
+                <span className="rmf-language-copy">
                   <strong>English Support</strong>
-                  <span>{lang === "en" ? "Use in English" : t("English সাপোর্ট")}</span>
-                </div>
-                <em>›</em>
+                  <small>{t("English সাপোর্ট")}</small>
+                </span>
+                <span className="rmf-language-arrow" aria-hidden="true">›</span>
               </button>
             </div>
-          </div>
+          </section>
         </section>
 
         <footer className="rmf-footer">
           <div className="rmf-footer-grid">
-            <div className="rmf-foot-item">
-              <div className="rmf-foot-logo">
-                <ShopMark size={28} />
-              </div>
-              MICRO FINANCE
+            <div className="rmf-footer-brand">
+              <span className="rmf-footer-logo">
+                <HouseLogo />
+              </span>
+              <strong>MICRO</strong>
+              <span>FINANCE</span>
             </div>
-            <div className="rmf-foot-item">
-              🌐
+
+            <div className="rmf-footer-item">
+              <span className="rmf-footer-symbol" aria-hidden="true">🌐</span>
               <strong>{t("ওয়েবসাইট")}</strong>
-              rmfbd.online
+              <a href="https://rmfbd.online">rmfbd.online</a>
             </div>
-            <div className="rmf-foot-item">
-              ☎
+
+            <div className="rmf-footer-item">
+              <span className="rmf-footer-symbol" aria-hidden="true">☎</span>
               <strong>{t("হটলাইন")}</strong>
-              09649997742
+              <a href="tel:09649997742">09649997742</a>
+              <a href="tel:01890047742">01890047742</a>
             </div>
-            <div className="rmf-foot-item">
-              ⌖
+
+            <div className="rmf-footer-item">
+              <span className="rmf-footer-symbol rmf-footer-star" aria-hidden="true">✦</span>
               <strong>{t("আমাদের ঠিকানা")}</strong>
-              {t("আপনার পাশে, সবসময়")}
+              <span>{t("আপনার পাশে, সবসময়")}</span>
             </div>
           </div>
-          <div className="rmf-copy">© {new Date().getFullYear()} RMF Micro Finance • {t("সর্বস্বত্ব সংরক্ষিত")}</div>
+
+          <div className="rmf-copyright">
+            © 2026 RMF Micro Finance <span aria-hidden="true">•</span> {t("সর্বস্বত্ব সংরক্ষিত")}
+          </div>
         </footer>
       </main>
     </div>
