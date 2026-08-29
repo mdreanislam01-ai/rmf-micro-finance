@@ -194,7 +194,7 @@ function CustomerDashboardContent() {
                 {c?.name || "গ্রাহক"}
               </strong>
               <span className="text-xs font-semibold text-[#087f5b] block">
-                কাস্টমার আইডি: {c?.code || `C-${String(c?.id || 101).padStart(5, "0")}`}
+                {c?.mobile}
               </span>
             </div>
           </div>
@@ -620,7 +620,7 @@ function CustomerDashboardContent() {
                 {c?.name}
               </strong>
               <small className="text-xs text-[#70827d]">
-                গ্রাহক আইডি: {c?.code || `C-${String(c?.id || 101).padStart(5, "0")}`}
+                {c?.mobile}
               </small>
             </div>
           </div>
@@ -830,9 +830,8 @@ function CustomerDashboardContent() {
               <div>
                 <h2 className="text-lg font-extrabold text-[#103c32]">{c?.name}</h2>
                 <p className="text-xs text-[#087f5b] font-bold">
-                  কাস্টমার আইডি: {c?.code || `C-${String(c?.id || 101).padStart(5, "0")}`}
+                  {c?.mobile}
                 </p>
-                <p className="text-xs text-[#70827d]">{c?.mobile}</p>
               </div>
             </div>
 
