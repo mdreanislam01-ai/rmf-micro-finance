@@ -68,8 +68,9 @@
 
 .rmf-header-logo {
   display: block;
-  width: 48px;
-  height: 48px;
+  height: 46px;
+  width: auto;
+  max-width: 160px;
   object-fit: contain;
 }
 
@@ -691,8 +692,9 @@
   }
 
   .rmf-header-logo {
-    width: 42px;
-    height: 42px;
+    height: 40px;
+    width: auto;
+    max-width: 140px;
   }
 
   .rmf-house-logo {
@@ -970,8 +972,9 @@
   }
 
   .rmf-header-logo {
-    width: 38px;
-    height: 38px;
+    height: 36px;
+    width: auto;
+    max-width: 124px;
   }
 
   .rmf-header-brand-copy strong {
