@@ -609,8 +609,6 @@ export const EN: Record<string, string> = {
   "ঋণ সম্পাদনা ফর্ম": "Loan edit form",
   "✓ আপডেট নিশ্চিত করুন": "✓ Confirm update",
   "✅ ঋণ সফলভাবে আপডেট করা হয়েছে": "✅ Loan updated successfully",
-  "পরিশোধিত": "Paid",
-  "বন্ধ": "Closed",
   "সম্পাদনায় লকড": "Locked for editing",
   "নতুন কালেকশন এন্ট্রি": "New collection entry",
   "নতুন গ্রান্টার ফরম": "New guarantor form",
