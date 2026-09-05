@@ -163,13 +163,71 @@ export default function SavingsPage() {
                   </div>
                 </div>
 
-                <strong
-                  className={`text-xs font-black ${
-                    x.type === "DEPOSIT" ? "text-[#087f55]" : "text-[#b82e2e]"
-                  }`}
-                >
-                  {x.type === "DEPOSIT" ? "+" : "-"} {money(x.amount)}
-                </strong>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <strong
+                    className={`text-xs font-black whitespace-nowrap ${
+                      x.type === "DEPOSIT" ? "text-[#087f55]" : "text-[#b82e2e]"
+                    }`}
+                  >
+                    {x.type === "DEPOSIT" ? "+" : "-"} {money(x.amount)}
+                  </strong>
+
+                  {/* Quick actions — Edit (green) & Delete (red) */}
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setForm({
+                          customerId: x.customer?.id || "",
+                          type: x.type,
+                          amount: String(x.amount),
+                          note: x.note || "",
+                        });
+                        setShowForm(true);
+                      }}
+                      title={t("সম্পাদনা")}
+                      aria-label={t("সম্পাদনা")}
+                      className="w-8 h-8 rounded-lg border border-[#087f55] text-[#087f55] grid place-items-center transition-colors hover:bg-[#eaf8f2] active:bg-[#d7f1e6]"
+                    >
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      title={t("মুছে ফেলা")}
+                      aria-label={t("মুছে ফেলা")}
+                      className="w-8 h-8 rounded-lg border border-[#b82e2e] text-[#b82e2e] grid place-items-center transition-colors hover:bg-[#fff0f0] active:bg-[#ffe4e4]"
+                    >
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        <line x1="10" y1="11" x2="10" y2="17" />
+                        <line x1="14" y1="11" x2="14" y2="17" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
               </div>
             ))
           )}
