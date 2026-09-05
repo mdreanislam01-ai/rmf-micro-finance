@@ -13,6 +13,7 @@ export default function SavingsPage() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [saving, setSaving] = useState(false);
+  const [menuId, setMenuId] = useState<string | null>(null);
 
   const load = () => {
     fetch("/api/admin/savings").then((r) => r.json()).then((d) => setTxs(d.transactions || []));
@@ -140,10 +141,12 @@ export default function SavingsPage() {
           {txs.length === 0 ? (
             <div className="text-center py-6 text-xs text-[#789089]">{t("কোন সঞ্চয় লেনদেন পাওয়া যায়নি")}</div>
           ) : (
-            txs.slice(0, 15).map((x) => (
+            txs.slice(0, 15).map((x, idx) => {
+              const isLast2 = idx >= Math.min(txs.length, 15) - 2;
+              return (
               <div
                 key={x.id}
-                className="flex items-center justify-between p-3.5 rounded-2xl bg-[#f6faf8] border border-[#e4eee9]"
+                className="flex items-center justify-between p-3.5 rounded-2xl bg-[#f6faf8] border border-[#e4eee9] relative"
               >
                 <div className="flex items-center gap-3">
                   <div
@@ -172,64 +175,87 @@ export default function SavingsPage() {
                     {x.type === "DEPOSIT" ? "+" : "-"} {money(x.amount)}
                   </strong>
 
-                  {/* Quick actions — Edit (green) & Delete (red) */}
-                  <div className="flex items-center gap-1.5">
+                  {/* Three-dot menu */}
+                  <div className="relative">
                     <button
                       type="button"
-                      onClick={() => {
-                        setForm({
-                          customerId: x.customer?.id || "",
-                          type: x.type,
-                          amount: String(x.amount),
-                          note: x.note || "",
-                        });
-                        setShowForm(true);
-                      }}
-                      title={t("সম্পাদনা")}
-                      aria-label={t("সম্পাদনা")}
-                      className="w-8 h-8 rounded-lg border border-[#087f55] text-[#087f55] grid place-items-center transition-colors hover:bg-[#eaf8f2] active:bg-[#d7f1e6]"
+                      onClick={() => setMenuId(menuId === x.id ? null : x.id)}
+                      className="w-8 h-8 rounded-lg grid place-items-center transition-colors text-[#526a64] hover:bg-[#eef3f1]"
                     >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <circle cx="12" cy="5" r="2" />
+                        <circle cx="12" cy="12" r="2" />
+                        <circle cx="12" cy="19" r="2" />
                       </svg>
                     </button>
-                    <button
-                      type="button"
-                      title={t("মুছে ফেলা")}
-                      aria-label={t("মুছে ফেলা")}
-                      className="w-8 h-8 rounded-lg border border-[#b82e2e] text-[#b82e2e] grid place-items-center transition-colors hover:bg-[#fff0f0] active:bg-[#ffe4e4]"
-                    >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <polyline points="3 6 5 6 21 6" />
-                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                        <line x1="10" y1="11" x2="10" y2="17" />
-                        <line x1="14" y1="11" x2="14" y2="17" />
-                      </svg>
-                    </button>
+
+                    {menuId === x.id && (
+                      <>
+                        {/* Overlay to close */}
+                        <div
+                          className="fixed inset-0 z-20"
+                          onClick={() => setMenuId(null)}
+                        />
+                        {/* Dropdown */}
+                        <div
+                          className={`absolute right-0 z-30 w-36 rounded-2xl bg-white border border-[#e4eee9] shadow-xl py-1.5 ${
+                            isLast2 ? "bottom-9" : "top-9"
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMenuId(null);
+                              setForm({
+                                customerId: x.customer?.id || "",
+                                type: x.type,
+                                amount: String(x.amount),
+                                note: x.note || "",
+                              });
+                              setShowForm(true);
+                            }}
+                            className="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-xs font-bold text-[#087f55] hover:bg-[#eaf8f2] transition-colors"
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+                            </svg>
+                            {t("এডিট")}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              setMenuId(null);
+                              const name = x.customer?.name || "গ্রাহক";
+                              const typeLabel = x.type === "DEPOSIT" ? t("সঞ্চয় জমা") : t("সঞ্চয় উত্তোলন");
+                              if (!confirm(`${name}-এর ${typeLabel} (৳${x.amount}) মুছে ফেলবেন?`)) return;
+                              try {
+                                const res = await fetch(`/api/admin/savings/${x.id}`, { method: "DELETE" });
+                                const d = await res.json();
+                                if (!res.ok) throw new Error(d.error || "মুছে ফেলা যায়নি");
+                                setMsg("✅ লেনদেন মুছে ফেলা হয়েছে");
+                                load();
+                              } catch (e: any) {
+                                setErr(e.message);
+                              }
+                            }}
+                            className="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-xs font-bold text-[#b82e2e] hover:bg-[#fff0f0] transition-colors"
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <polyline points="3 6 5 6 21 6" />
+                              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                              <line x1="10" y1="11" x2="10" y2="17" />
+                              <line x1="14" y1="11" x2="14" y2="17" />
+                            </svg>
+                            {t("ডিলিট")}
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>

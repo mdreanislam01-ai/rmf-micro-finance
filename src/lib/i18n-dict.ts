@@ -561,6 +561,8 @@ export const EN: Record<string, string> = {
   "কোন নতুন আবেদন জমা পড়েনি": "No new applications submitted",
   "কোন লেনদেন পাওয়া যায়নি": "No transactions found",
   "কোন সঞ্চয় লেনদেন পাওয়া যায়নি": "No savings transactions found",
+  "লেনদেনটি পাওয়া যায়নি": "Transaction not found",
+  "✅ লেনদেন মুছে ফেলা হয়েছে": "✅ Transaction deleted",
   "কোন সাপোর্ট টিকিট পাওয়া যায়নি": "No support tickets found",
   "কোনো কালেকশন পাওয়া যায়নি।": "No collections found.",
   "কোনো গ্রান্টার ডাটা পাওয়া যায়নি": "No guarantor data found",
