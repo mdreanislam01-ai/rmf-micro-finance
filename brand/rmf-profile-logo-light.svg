@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <defs>
+  <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0fa873"/>
+    <stop offset="0.55" stop-color="#087f5b"/>
+    <stop offset="1" stop-color="#065940"/>
+  </linearGradient>
+  <linearGradient id="deep" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#14483c"/>
+    <stop offset="1" stop-color="#07241e"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#f3b74a"/>
+    <stop offset="1" stop-color="#dd9a26"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.28" cy="0.18" r="0.85">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+    <stop offset="0.6" stop-color="#ffffff" stop-opacity="0.05"/>
+    <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+  
+  <rect width="1080" height="1080" fill="#f4faf7"/>
+  <rect width="1080" height="1080" fill="url(#glow)"/>
+  <path d="M 747.7 119.6 A 392 392 0 1 1 248.7 714.3" fill="none" stroke="#087f5b" stroke-width="7" stroke-linecap="round" opacity="0.18"/><path d="M 231.1 693.3 A 392 392 0 0 1 458.5 68.6" fill="none" stroke="#087f5b" stroke-width="7" stroke-linecap="round" opacity="0.18"/>
+  <path d="M 728.7 150.1 A 356 356 0 1 1 275.4 690.2" fill="none" stroke="#087f5b" stroke-width="3" stroke-linecap="round" opacity="0.099"/><path d="M 259.5 671.2 A 356 356 0 0 1 466.0 103.8" fill="none" stroke="#087f5b" stroke-width="3" stroke-linecap="round" opacity="0.099"/>
+
+  <!-- wordmark -->
+  <text x="540" y="556" text-anchor="middle" font-family="Montserrat-Black"
+        font-size="330" font-weight="900" letter-spacing="6" fill="#087f5b"
+        style="paint-order:stroke">RMF</text>
+
+  
+    <path d="M 344 672 C 462 662 566 646 660 612" fill="none" stroke="#dd9a26"
+          stroke-width="15" stroke-linecap="round"/>
+    <path d="M 706 594 L 653.2 586.2 L 673.5 636.3 Z"
+          fill="#dd9a26" stroke="#dd9a26" stroke-width="10" stroke-linejoin="round"/>
+
+  <!-- company name -->
+  <text x="540" y="790" text-anchor="middle" font-family="Montserrat-SemiBold"
+        font-size="58" font-weight="600" letter-spacing="5.5" fill="#103c32">Riva Micro Finance</text>
+
+  
+  
+</svg>
