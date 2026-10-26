@@ -1,65 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLang } from "@/lib/i18n";
 import "./home.css";
-
-type PortalIconName = "admin" | "collection" | "manager" | "reports";
-type InfoIconName = "mobile" | "shield" | "language" | "document";
-
-const LOGIN_TILES: Array<{
-  href: string;
-  title: string;
-  icon: PortalIconName;
-}> = [
-  {
-    href: "/admin/login?role=admin",
-    title: "Admin Login",
-    icon: "admin",
-  },
-  {
-    href: "/admin/login?role=field",
-    title: "Collection Officer",
-    icon: "collection",
-  },
-  {
-    href: "/admin/login?role=manager",
-    title: "Manager Login",
-    icon: "manager",
-  },
-  {
-    href: "/admin/login?role=admin",
-    title: "Reports",
-    icon: "reports",
-  },
-];
-
-const INFO_TILES: Array<{
-  title: string;
-  description: string;
-  icon: InfoIconName;
-}> = [
-  {
-    title: "সহজ ব্যবহার",
-    description: "সহজ ও দ্রুত অভিজ্ঞতা",
-    icon: "mobile",
-  },
-  {
-    title: "নিরাপদ ডেটা",
-    description: "এনক্রিপ্টেড ও সুরক্ষিত তথ্য",
-    icon: "shield",
-  },
-  {
-    title: "বাংলা ভাষা সাপোর্ট",
-    description: "সহজ ভাষায় সেবা নিন",
-    icon: "language",
-  },
-  {
-    title: "সব রিপোর্ট",
-    description: "মোবাইল, ট্যাব ও ডেস্কটপে",
-    icon: "document",
-  },
-];
 
 function HouseLogo() {
   return (
@@ -72,30 +14,6 @@ function HouseLogo() {
       <text x="39" y="26" textAnchor="middle" fill="#fff" fontSize="9" fontWeight="800">
         RMF
       </text>
-    </svg>
-  );
-}
-
-function MenuIcon() {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M4 8h24M4 16h24M4 24h24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function BellIcon() {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden="true">
-      <path
-        d="M7 23h18l-2.4-3.2v-7.1A6.7 6.7 0 0 0 16 6a6.7 6.7 0 0 0-6.6 6.7v7.1L7 23Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <path d="M13 26c.7 1.2 1.7 1.8 3 1.8s2.3-.6 3-1.8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M16 3v3" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -117,236 +35,99 @@ function ArrowIcon() {
   );
 }
 
-function PortalIcon({ name }: { name: PortalIconName }) {
-  if (name === "admin") {
-    return (
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="24" cy="15" r="9" fill="currentColor" />
-        <path d="M9 41c1-10.5 6-16 15-16s14 5.5 15 16H9Z" fill="currentColor" />
-      </svg>
-    );
-  }
-
-  if (name === "collection") {
-    return (
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M18 13v-3.5C18 7.6 19.6 6 21.5 6h5C28.4 6 30 7.6 30 9.5V13" fill="none" stroke="currentColor" strokeWidth="3.4" />
-        <rect x="6" y="13" width="36" height="27" rx="5" fill="currentColor" />
-        <path d="M6 24h36" stroke="#fff" strokeWidth="2.4" opacity=".8" />
-        <rect x="20" y="21" width="8" height="7" rx="2" fill="#fff" />
-      </svg>
-    );
-  }
-
-  if (name === "manager") {
-    return (
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M8 41h34" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-        <rect x="11" y="24" width="7" height="14" rx="2" fill="currentColor" />
-        <rect x="21" y="12" width="7" height="26" rx="2" fill="currentColor" />
-        <rect x="31" y="18" width="7" height="20" rx="2" fill="currentColor" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M12 5h19l8 8v30H12a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4Z" fill="currentColor" />
-      <path d="M30 5v10h9" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinejoin="round" opacity=".9" />
-      <path d="M16 22h15M16 28h15M16 34h11" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function InfoIcon({ name }: { name: InfoIconName }) {
-  if (name === "mobile") {
-    return (
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <rect x="14" y="5" width="20" height="38" rx="5" fill="none" stroke="currentColor" strokeWidth="3.2" />
-        <path d="M21 10h6M22 37h4" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
-      </svg>
-    );
-  }
-
-  if (name === "shield") {
-    return (
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M24 4 40 10v11c0 10-6.2 18.1-16 22C14.2 39.1 8 31 8 21V10l16-6Z" fill="none" stroke="currentColor" strokeWidth="3.1" strokeLinejoin="round" />
-        <path d="m16 23 5 5 11-12" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-
-  if (name === "language") {
-    return (
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M8 28v-4a16 16 0 0 1 32 0v4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-        <rect x="5" y="24" width="8" height="13" rx="4" fill="none" stroke="currentColor" strokeWidth="3" />
-        <rect x="35" y="24" width="8" height="13" rx="4" fill="none" stroke="currentColor" strokeWidth="3" />
-        <path d="M35 37c-2 4-5.7 6-11 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-        <circle cx="24" cy="43" r="2.5" fill="currentColor" />
-        <path d="M20 8c0 3 1.4 5 4 5s4-2 4-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 48 48" aria-hidden="true">
-      <rect x="11" y="5" width="26" height="38" rx="4" fill="none" stroke="currentColor" strokeWidth="3.2" />
-      <path d="M18 15h12M18 22h12M18 29h12M18 36h7" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function ShieldCheckIcon() {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M16 3 27 7v8c0 7-4.2 11.7-11 14-6.8-2.3-11-7-11-14V7l11-4Z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="m11 16 3 3 7-8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="13" fill="currentColor" />
-      <path d="m9.5 16 4.2 4.2 8.8-9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function HeartIcon() {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M16 27S5 20.5 5 12.5A6.5 6.5 0 0 1 16 7.8a6.5 6.5 0 0 1 11 4.7C27 20.5 16 27 16 27Z" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" />
-    </svg>
-  );
-}
+const PHONES = ["01890047742", "09649997742", "01334432534"];
 
 export default function HomeClient() {
-  const { lang, setLang, t } = useLang();
-
   return (
     <div className="rmf-home-page">
       <main className="rmf-homepage">
-        <header className="rmf-topbar">
-          <a className="rmf-menu-button" href="#login-portals" aria-label={t("মেনু")}>
-            <MenuIcon />
-          </a>
-
+        <header className="rmf-topbar rmf-topbar--clean">
           <div className="rmf-header-brand" aria-label="RMF Micro Finance">
-            <img
-              src="/rmf-logo.png"
-              alt="RMF Micro Finance"
-              className="rmf-header-logo"
-            />
-          </div>
-
-          <div className="rmf-notification" aria-label={t("নোটিফিকেশন")}>
-            <BellIcon />
-            <span className="rmf-notification-badge">3</span>
+            <img src="/rmf-logo.png" alt="RMF Micro Finance" className="rmf-header-logo" />
           </div>
         </header>
 
         <section className="rmf-customer-hero" aria-labelledby="customer-login-title">
-          <span className="rmf-hero-leaf" aria-hidden="true">
-            🌿
-          </span>
-
           <div className="rmf-customer-row">
-            <Link href="/customer/login" className="rmf-customer-card">
-              <span className="rmf-customer-avatar">
-                <UserIcon />
-              </span>
-              <span className="rmf-customer-copy">
-                <strong id="customer-login-title">Customer Login</strong>
-                <span>{t("গ্রাহক লগইন করুন")}</span>
-              </span>
-              <span className="rmf-customer-arrow" aria-hidden="true">
-                <ArrowIcon />
-              </span>
-            </Link>
-
+            <div>
+              <h1 className="rmf-hero-title">ক্ষুদ্র ব্যবসায়ীদের জন্য দ্রুত লোন ও সঞ্চয়</h1>
+              <p className="rmf-hero-sub">ছোট ব্যবসা এগিয়ে নিতে সহজ কিস্তি, স্বচ্ছ হিসাব আর নিয়মিত সঞ্চয়ের সুবিধা — এক জায়গায়।</p>
+              <Link href="/customer/login" className="rmf-customer-card">
+                <span className="rmf-customer-avatar">
+                  <UserIcon />
+                </span>
+                <span className="rmf-customer-copy">
+                  <strong id="customer-login-title">Customer Login</strong>
+                  <span>গ্রাহক লগইন করুন</span>
+                </span>
+                <span className="rmf-customer-arrow" aria-hidden="true">
+                  <ArrowIcon />
+                </span>
+              </Link>
+            </div>
             <div className="rmf-shop-picture">
               <img src="/home-shops.png" alt="Local shops" />
             </div>
           </div>
-
-          <div className="rmf-trust-strip" aria-label="Safe, trusted and always with you">
-            <div className="rmf-trust-item">
-              <ShieldCheckIcon />
-              <span>Safe &amp; Secure</span>
-            </div>
-            <div className="rmf-trust-item">
-              <CheckIcon />
-              <span>Trusted</span>
-            </div>
-            <div className="rmf-trust-item">
-              <HeartIcon />
-              <span>Always with you</span>
-            </div>
-          </div>
         </section>
 
-        <section className="rmf-main-content" id="login-portals">
-          <div className="rmf-login-grid">
-            {LOGIN_TILES.map((tile) => (
-              <Link key={tile.title} href={tile.href} className={`rmf-login-tile rmf-login-tile--${tile.icon}`}>
-                <span className="rmf-login-icon">
-                  <PortalIcon name={tile.icon} />
-                </span>
-                <strong>{tile.title}</strong>
-              </Link>
-            ))}
-          </div>
+        <section className="rmf-main-content">
+          <section className="rmf-about" aria-labelledby="about-title">
+            <h2 id="about-title">আমাদের সম্পর্কে</h2>
+            <p>
+              আরএমএফ মাইক্রো ফাইন্যান্স ক্ষুদ্র ব্যবসায়ীদের পাশে থাকে। দোকানদার, ছোট ব্যবসায়ী ও উদ্যোক্তাদের
+              আমরা খুব দ্রুত লোন প্রদান করি, যাতে ব্যবসার জরুরি প্রয়োজনে অপেক্ষা করতে না হয়।
+            </p>
+            <p>
+              কিস্তি পরিশোধে রয়েছে দৈনিক, সাপ্তাহিক ও মাসিক সুবিধা — ব্যবসার ধরন ও আয়ের সঙ্গে মিলিয়ে
+              সুবিধামতো কিস্তি বেছে নেওয়া যায়। লোনের হিসাব স্বচ্ছভাবে রাখা হয়, আর গ্রাহক নিজের লোন ও
+              সঞ্চয়ের তথ্য Customer Login থেকে দেখতে পারেন।
+            </p>
+            <p>
+              শুধু লোন নয়, সঞ্চয়ও আমাদের সেবার একটি বড় অংশ। চাইলে যে কেউ নিয়মিত সঞ্চয় জমা করতে পারেন
+              এবং ছোট ছোট জমা দিয়ে ভবিষ্যতের জন্য সঞ্চয় গড়ে তুলতে পারেন।
+            </p>
+            <p className="rmf-about-note">প্রতি শুক্রবার আমাদের কার্যক্রম বন্ধ থাকে।</p>
+          </section>
 
-          <div className="rmf-info-grid">
-            {INFO_TILES.map((tile) => (
-              <article key={tile.title} className="rmf-info-tile">
-                <span className="rmf-info-icon">
-                  <InfoIcon name={tile.icon} />
-                </span>
-                <strong>{t(tile.title)}</strong>
-                <p>{t(tile.description)}</p>
+          <section className="rmf-services" aria-labelledby="services-title">
+            <h2 id="services-title">আমাদের সেবা</h2>
+            <div className="rmf-service-grid">
+              <article className="rmf-service-card">
+                <strong>দ্রুত লোন</strong>
+                <p>ক্ষুদ্র ব্যবসায়ীদের জন্য দ্রুত লোন প্রদান।</p>
               </article>
-            ))}
-          </div>
-
-          <section className="rmf-language-panel" aria-labelledby="language-support-title">
-            <h2 id="language-support-title">
-              <span aria-hidden="true">✦</span> Language Support <span aria-hidden="true">✦</span>
-            </h2>
-
-            <div className="rmf-language-options">
-              <button
-                type="button"
-                className={`rmf-language-card rmf-language-card--bn${lang === "bn" ? " is-active" : ""}`}
-                onClick={() => setLang("bn")}
-                aria-pressed={lang === "bn"}
-              >
-                <span className="rmf-language-badge">অ</span>
-                <span className="rmf-language-copy">
-                  <strong>{t("বাংলা সাপোর্ট")}</strong>
-                  <small>{t("বাংলা ভাষায় ব্যবহার")}</small>
-                </span>
-                <span className="rmf-language-arrow" aria-hidden="true">›</span>
-              </button>
-
-              <button
-                type="button"
-                className={`rmf-language-card rmf-language-card--en${lang === "en" ? " is-active" : ""}`}
-                onClick={() => setLang("en")}
-                aria-pressed={lang === "en"}
-              >
-                <span className="rmf-language-badge">A</span>
-                <span className="rmf-language-copy">
-                  <strong>English Support</strong>
-                  <small>{t("English সাপোর্ট")}</small>
-                </span>
-                <span className="rmf-language-arrow" aria-hidden="true">›</span>
-              </button>
+              <article className="rmf-service-card">
+                <strong>দৈনিক / সাপ্তাহিক / মাসিক কিস্তি</strong>
+                <p>সুবিধামতো কিস্তির ধরন বেছে নেওয়ার সুযোগ।</p>
+              </article>
+              <article className="rmf-service-card">
+                <strong>সঞ্চয় জমা</strong>
+                <p>যে কেউ নিয়মিত সঞ্চয় জমা করতে পারেন।</p>
+              </article>
             </div>
+          </section>
+
+          <section className="rmf-contact" aria-labelledby="contact-title">
+            <h2 id="contact-title">যোগাযোগ</h2>
+            <p>
+              <strong>ঠিকানা:</strong> বশির ভিলা, শাপলা সড়ক, বাধাঘাট, পটুয়াখালী ৬৮০০
+            </p>
+            <p>
+              <a href="https://www.google.com/maps/search/?api=1&query=%E0%A6%AC%E0%A6%B6%E0%A6%BF%E0%A6%B0+%E0%A6%AD%E0%A6%BF%E0%A6%B2%E0%A6%BE%2C+%E0%A6%B6%E0%A6%BE%E0%A6%AA%E0%A6%B2%E0%A6%BE+%E0%A6%B8%E0%A6%A1%E0%A6%BC%E0%A6%95%2C+%E0%A6%AC%E0%A6%BE%E0%A6%A7%E0%A6%BE%E0%A6%98%E0%A6%BE%E0%A6%9F%2C+%E0%A6%AA%E0%A6%9F%E0%A7%81%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%96%E0%A6%BE%E0%A6%B2%E0%A7%80+%E0%A7%AC%E0%A7%AE%E0%A7%A6%E0%A7%A6" target="_blank" rel="noreferrer">
+                গুগল ম্যাপে ঠিকানা দেখুন
+              </a>
+            </p>
+            <ul className="rmf-phone-list">
+              {PHONES.map((phone) => (
+                <li key={phone}>
+                  <a href={`tel:${phone}`}>{phone}</a>
+                </li>
+              ))}
+            </ul>
+            <p>
+              <strong>ওয়েবসাইট:</strong> <a href="https://rmfbd.online">rmfbd.online</a>
+            </p>
           </section>
         </section>
 
@@ -359,30 +140,25 @@ export default function HomeClient() {
               <strong>MICRO</strong>
               <span>FINANCE</span>
             </div>
-
             <div className="rmf-footer-item">
               <span className="rmf-footer-symbol" aria-hidden="true">🌐</span>
-              <strong>{t("ওয়েবসাইট")}</strong>
+              <strong>ওয়েবসাইট</strong>
               <a href="https://rmfbd.online">rmfbd.online</a>
             </div>
-
             <div className="rmf-footer-item">
               <span className="rmf-footer-symbol" aria-hidden="true">☎</span>
-              <strong>{t("হটলাইন")}</strong>
-              <a href="tel:09649997742">09649997742</a>
-              <a href="tel:01890047742">01890047742</a>
+              <strong>হটলাইন</strong>
+              {PHONES.map((phone) => (
+                <a key={phone} href={`tel:${phone}`}>{phone}</a>
+              ))}
             </div>
-
             <div className="rmf-footer-item">
               <span className="rmf-footer-symbol rmf-footer-star" aria-hidden="true">✦</span>
-              <strong>{t("আমাদের ঠিকানা")}</strong>
-              <span>{t("আপনার পাশে, সবসময়")}</span>
+              <strong>আমাদের ঠিকানা</strong>
+              <span>বশির ভিলা, শাপলা সড়ক, বাধাঘাট, পটুয়াখালী ৬৮০০</span>
             </div>
           </div>
-
-          <div className="rmf-copyright">
-            © 2026 RMF Micro Finance <span aria-hidden="true">•</span> {t("সর্বস্বত্ব সংরক্ষিত")}
-          </div>
+          <div className="rmf-copyright">© 2026 RMF Micro Finance <span aria-hidden="true">•</span> সর্বস্বত্ব সংরক্ষিত</div>
         </footer>
       </main>
     </div>
