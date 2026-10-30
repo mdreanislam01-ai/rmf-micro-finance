@@ -13,7 +13,9 @@ name: Build Android APK
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - "arena/**" # ফিক্স করার সময় ব্রাঞ্চ থেকেও APK বিল্ড টেস্ট করা যায়
     tags: ["v*"]
   workflow_dispatch: {} # ম্যানুয়ালি রান করার সুবিধা
 
