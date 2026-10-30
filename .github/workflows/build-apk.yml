@@ -24,10 +24,33 @@ jobs:
     name: 🔨 Build APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # APK-কে Release asset হিসেবে দেওয়ার জন্য write দরকার (Actions storage
+    # quota ৫০০ MB ভরে গেলেও Release asset আলাদা জায়গায় থাকে)।
+    permissions:
+      contents: write
+      actions: write
 
     steps:
       - name: 📦 Checkout code
         uses: actions/checkout@v4
+
+      # Actions artifact quota (ফ্রি প্ল্যানে ৫০০ MB) ভরে গেলে upload স্টেপ
+      # ব্যর্থ হয়। তাই প্রতিবার পুরনো artifact মুছে ফেলা হচ্ছে (সর্বশেষ ৩টি
+      # রাখা হয়) — ব্যর্থ হলেও বিল্ড চলবে।
+      - name: 🧹 Purge old artifacts (keep latest 3)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "/repos/${{ github.repository }}/actions/artifacts?per_page=100" \
+            --jq '[.artifacts[] | select(.expired|not)] | sort_by(.created_at) | reverse | .[3:] | .[].id' \
+            > /tmp/old_artifacts.txt || true
+          while read -r id; do
+            if [ -n "$id" ]; then
+              echo "deleting artifact $id"
+              gh api -X DELETE "/repos/${{ github.repository }}/actions/artifacts/$id" || true
+            fi
+          done < /tmp/old_artifacts.txt
 
       - name: 🟢 Setup Node.js 20
         uses: actions/setup-node@v4
@@ -112,13 +135,34 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk RMF-Micro-Finance-${VERSION_NAME}.apk
 
-      # APK → GitHub Actions Artifacts (৯০ দিন সংরক্ষিত)
+      # APK → GitHub Actions Artifacts (৩ দিন সংরক্ষিত)
+      # quota ভরে গেলে এই স্টেপ ব্যর্থ হবে না (continue-on-error) — APK নিচের
+      # Release asset থেকেও পাওয়া যাবে।
       - name: 💾 Upload APK artifact
         uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: rmf-micro-finance-apk
           path: RMF-Micro-Finance-*.apk
-          if-no-files-found: error
+          retention-days: 3
+          if-no-files-found: warn
+
+      # ⭐ Release asset — Actions storage quota-র আওতায় পড়ে না। প্রতিটি বিল্ড
+      # "apk-latest" রিলিজে গিয়ে জমা হয়, তাই সবসময় একই লিংক থেকে APK ডাউনলোড।
+      - name: 🚀 Publish APK to release (apk-latest)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="apk-latest"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" RMF-Micro-Finance-*.apk --clobber
+          else
+            gh release create "$TAG" RMF-Micro-Finance-*.apk \
+              --title "RMF Micro Finance — APK (latest build)" \
+              --latest=false \
+              --notes "Auto build • branch: $GITHUB_REF_NAME • commit: $GITHUB_SHA"
+          fi
 
       # ট্যাগ push করলে (যেমন: v1.0.0) অটোমেটিক GitHub Release তৈরি
       - name: 🚀 Create GitHub Release (on tag)
