@@ -39,8 +39,28 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: 🤖 Setup Android SDK
-        uses: android-actions/setup-android@v3
+      # ⚠️ android-actions/setup-android@v3 অক্টোবর ২০২৬ থেকে নতুন
+      # ubuntu-latest রানারে ভাঙা (sdkmanager --licenses-এ exit 1 করায় বিল্ড
+      # ১৫ সেকেন্ডেই ফেল হচ্ছিল)। GitHub-এর রানারে Android SDK আগেই ইনস্টল
+      # থাকে, তাই অ্যাকশনটি বাদ দিয়ে রানারের নিজের SDK ব্যবহার করা হচ্ছে।
+      - name: 🤖 Android SDK (রানারে প্রি-ইনস্টলড)
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "Android SDK: $SDK"
+          ls "$SDK" || true
+          # লাইসেন্স গ্রহণ (ব্যর্থ হলেও বিল্ড থামবে না — রানারের ইমেজে আগেই গৃহীত)
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          # দরকারি প্যাকেজ (আগেই থাকলে ডাউনলোড হবে না)
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+          echo "--- platforms ---"
+          ls "$SDK/platforms" || true
+          echo "--- build-tools ---"
+          ls "$SDK/build-tools" || true
 
       - name: 📥 Install dependencies
         run: npm install --no-audit --no-fund
