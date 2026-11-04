@@ -1,154 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import "./home.css";
+import { RMF_LOGIN_REFERENCE_IMAGE } from "@/lib/rmfLoginReference";
 
-function UserIcon() {
-  return (
-    <svg viewBox="0 0 48 48" aria-hidden="true">
-      <circle cx="24" cy="16" r="9" fill="currentColor" />
-      <path d="M9.5 41c.9-10 6-15 14.5-15s13.6 5 14.5 15h-29Z" fill="currentColor" />
-    </svg>
-  );
-}
-
-function ArrowIcon() {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M6 16h19M18 8l8 8-8 8" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-const PHONES = ["01899047742", "09649997742", "01334432534"];
+const MAP_URL = "https://maps.app.goo.gl/pmRVxYeGyA1xGxFHA";
+const FACEBOOK_URL = "https://www.facebook.com/share/1DVYSmgi59/";
 
 export default function HomeClient() {
   return (
-    <div className="rmf-home-page">
-      <main className="rmf-homepage">
-        <header className="rmf-topbar rmf-topbar--clean">
-          <div className="rmf-header-brand" aria-label="RMF Micro Finance">
-            <img src="/rmf-logo.png" alt="RMF Micro Finance" className="rmf-header-logo" />
+    <main className="min-h-screen bg-gradient-to-b from-[#f4fff9] via-[#e9f8f1] to-[#f4faf7] py-6 px-4">
+      {/* Reference design — the image itself, with working hotspots over its buttons */}
+      <div className="max-w-md w-full mx-auto relative rounded-[28px] overflow-hidden border border-[#dceae5] shadow-[0_8px_24px_rgba(15,74,59,.09)]">
+        <img src={RMF_LOGIN_REFERENCE_IMAGE} alt="RMF Micro Finance" className="w-full block" />
+        <Link href="/customer/login" aria-label="কাস্টমার লগইন" title="কাস্টমার লগইন" className="absolute focus:outline-none focus:ring-2 focus:ring-white/80 rounded-full" style={{ left: "6.8%", top: "33.7%", width: "43.7%", height: "7.2%" }} />
+        <Link href="/apply" aria-label="আবেদন করুন" title="আবেদন করুন" className="absolute focus:outline-none focus:ring-2 focus:ring-white/80 rounded-full" style={{ left: "51.1%", top: "33.7%", width: "44.3%", height: "7.2%" }} />
+        <a href={MAP_URL} target="_blank" rel="noreferrer" aria-label="আমাদের অবস্থান" title="আমাদের অবস্থান" className="absolute focus:outline-none focus:ring-2 focus:ring-white/80 rounded-2xl" style={{ left: "1.8%", top: "41.7%", width: "24.3%", height: "10.8%" }} />
+        <a href={FACEBOOK_URL} target="_blank" rel="noreferrer" aria-label="ফেসবুক পেজ" title="ফেসবুক পেজ" className="absolute focus:outline-none focus:ring-2 focus:ring-white/80 rounded-2xl" style={{ left: "26.2%", top: "41.7%", width: "23.7%", height: "10.8%" }} />
+        <a href="https://wa.me/8801890047742" target="_blank" rel="noreferrer" aria-label="হোয়াটসঅ্যাপ" title="হোয়াটসঅ্যাপ" className="absolute focus:outline-none focus:ring-2 focus:ring-white/80 rounded-2xl" style={{ left: "50.0%", top: "41.7%", width: "23.6%", height: "10.8%" }} />
+        <a href="tel:+8801890047742" aria-label="সরাসরি কল করুন 01890047742" title="সরাসরি কল করুন 01890047742" className="absolute focus:outline-none focus:ring-2 focus:ring-white/80 rounded-2xl" style={{ left: "73.7%", top: "41.7%", width: "24.8%", height: "10.8%" }} />
+        <a href={MAP_URL} target="_blank" rel="noreferrer" aria-label="View on Google Maps" title="View on Google Maps" className="absolute focus:outline-none focus:ring-2 focus:ring-white/80 rounded-full" style={{ left: "57.6%", top: "89.2%", width: "32.2%", height: "4.3%" }} />
+      </div>
+
+      {/* Contact strip — numbers, address, Facebook, Map */}
+      <div className="max-w-md w-full mx-auto mt-4 bg-white rounded-[24px] border border-[#dceae5] shadow-[0_8px_24px_rgba(15,74,59,.09)] p-5">
+        <h3 className="text-sm font-extrabold text-[#103c32] text-center mb-3">যোগাযোগ</h3>
+        <div className="flex flex-col gap-2.5 text-sm">
+          <a href="tel:+8801890047742" className="flex items-center gap-2.5 font-bold text-[#173b34] hover:text-[#087f5b]">
+            <span className="w-8 h-8 shrink-0 rounded-full bg-[#e9f8f1] flex items-center justify-center text-[#087f5b]">📞</span>
+            01890047742
+          </a>
+          <a href="tel:+8809649997742" className="flex items-center gap-2.5 font-bold text-[#173b34] hover:text-[#087f5b]">
+            <span className="w-8 h-8 shrink-0 rounded-full bg-[#e9f8f1] flex items-center justify-center text-[#087f5b]">📞</span>
+            09649997742
+          </a>
+          <div className="flex items-start gap-2.5 font-bold text-[#173b34]">
+            <span className="w-8 h-8 shrink-0 rounded-full bg-[#e9f8f1] flex items-center justify-center text-[#087f5b]">📍</span>
+            <span>বশির ভিলা শাপলা সড়ক বাধ ঘাট পটুয়াখালী</span>
           </div>
-        </header>
-
-        <section className="rmf-customer-hero" aria-labelledby="customer-login-title">
-          <div className="rmf-customer-row">
-            <div>
-              <h1 className="rmf-hero-title">ক্ষুদ্র ব্যবসায়ীদের জন্য দ্রুত লোন ও সঞ্চয়</h1>
-              <p className="rmf-hero-sub">ছোট ব্যবসা এগিয়ে নিতে সহজ কিস্তি, স্বচ্ছ হিসাব আর নিয়মিত সঞ্চয়ের সুবিধা — এক জায়গায়।</p>
-              <Link href="/customer/login" className="rmf-customer-card">
-                <span className="rmf-customer-avatar">
-                  <UserIcon />
-                </span>
-                <span className="rmf-customer-copy">
-                  <strong id="customer-login-title">Customer Login</strong>
-                  <span>গ্রাহক লগইন করুন</span>
-                </span>
-                <span className="rmf-customer-arrow" aria-hidden="true">
-                  <ArrowIcon />
-                </span>
-              </Link>
-            </div>
-            <div className="rmf-shop-picture">
-              <img src="/home-shops.png" alt="Local shops" />
-            </div>
+          <div className="flex gap-2 pt-1">
+            <a href={FACEBOOK_URL} target="_blank" rel="noreferrer" className="flex-1 text-center rounded-xl bg-[#1877f2] text-white py-2.5 text-xs font-extrabold">Facebook পেজ</a>
+            <a href={MAP_URL} target="_blank" rel="noreferrer" className="flex-1 text-center rounded-xl bg-[#087f5b] text-white py-2.5 text-xs font-extrabold">Google Maps</a>
           </div>
-        </section>
-
-        <section className="rmf-main-content">
-          <section className="rmf-about" aria-labelledby="about-title">
-            <h2 id="about-title">আমাদের সম্পর্কে</h2>
-            <p>
-              আরএমএফ মাইক্রো ফাইন্যান্স ক্ষুদ্র ব্যবসায়ীদের পাশে থাকে। দোকানদার, ছোট ব্যবসায়ী ও উদ্যোক্তাদের
-              আমরা খুব দ্রুত লোন প্রদান করি, যাতে ব্যবসার জরুরি প্রয়োজনে অপেক্ষা করতে না হয়।
-            </p>
-            <p>
-              কিস্তি পরিশোধে রয়েছে দৈনিক, সাপ্তাহিক ও মাসিক সুবিধা — ব্যবসার ধরন ও আয়ের সঙ্গে মিলিয়ে
-              সুবিধামতো কিস্তি বেছে নেওয়া যায়। লোনের হিসাব স্বচ্ছভাবে রাখা হয়, আর গ্রাহক নিজের লোন ও
-              সঞ্চয়ের তথ্য Customer Login থেকে দেখতে পারেন।
-            </p>
-            <p>
-              শুধু লোন নয়, সঞ্চয়ও আমাদের সেবার একটি বড় অংশ। চাইলে যে কেউ নিয়মিত সঞ্চয় জমা করতে পারেন
-              এবং ছোট ছোট জমা দিয়ে ভবিষ্যতের জন্য সঞ্চয় গড়ে তুলতে পারেন।
-            </p>
-            <p className="rmf-about-note">প্রতি শুক্রবার আমাদের কার্যক্রম বন্ধ থাকে।</p>
-          </section>
-
-          <section className="rmf-services" aria-labelledby="services-title">
-            <h2 id="services-title">আমাদের সেবা</h2>
-            <div className="rmf-service-grid">
-              <article className="rmf-service-card">
-                <strong>দ্রুত লোন</strong>
-                <p>ক্ষুদ্র ব্যবসায়ীদের জন্য দ্রুত লোন প্রদান।</p>
-              </article>
-              <article className="rmf-service-card">
-                <strong>দৈনিক / সাপ্তাহিক / মাসিক কিস্তি</strong>
-                <p>সুবিধামতো কিস্তির ধরন বেছে নেওয়ার সুযোগ।</p>
-              </article>
-              <article className="rmf-service-card">
-                <strong>সঞ্চয় জমা</strong>
-                <p>যে কেউ নিয়মিত সঞ্চয় জমা করতে পারেন।</p>
-              </article>
-            </div>
-          </section>
-
-          <section className="rmf-contact" aria-labelledby="contact-title">
-            <h2 id="contact-title">যোগাযোগ</h2>
-            <p>
-              <strong>ঠিকানা:</strong> বশির ভিলা শাপলা সড়ক বাধ ঘাট পটুয়াখালী ৮৬০০
-            </p>
-            <p>
-              <a href="https://maps.app.goo.gl/3ts9fkEPyT3Gsj4Z8" target="_blank" rel="noreferrer">
-                গুগল ম্যাপে ঠিকানা দেখুন
-              </a>
-            </p>
-            <ul className="rmf-phone-list">
-              {PHONES.map((phone) => (
-                <li key={phone}>
-                  <a href={`tel:${phone}`}>{phone}</a>
-                </li>
-              ))}
-            </ul>
-            <p>
-              <strong>ওয়েবসাইট:</strong> <a href="https://rmfbd.online">rmfbd.online</a>
-            </p>
-            <p className="rmf-social-links">
-              <a href="https://www.facebook.com/share/1Jf9MxRL63/" target="_blank" rel="noreferrer">Facebook পেজ দেখুন</a>
-            </p>
-          </section>
-        </section>
-
-        <footer className="rmf-footer">
-          <div className="rmf-footer-grid">
-            <div className="rmf-footer-brand">
-              <img src="/rmf-logo.png" alt="RMF - Riva Micro Finance" className="rmf-footer-logo-image" />
-              <strong>RMF</strong>
-              <span>Riva Micro Finance</span>
-            </div>
-            <div className="rmf-footer-item">
-              <span className="rmf-footer-symbol" aria-hidden="true">🌐</span>
-              <strong>ওয়েবসাইট</strong>
-              <a href="https://rmfbd.online">rmfbd.online</a>
-            </div>
-            <div className="rmf-footer-item">
-              <span className="rmf-footer-symbol" aria-hidden="true">☎</span>
-              <strong>হটলাইন</strong>
-              {PHONES.map((phone) => (
-                <a key={phone} href={`tel:${phone}`}>{phone}</a>
-              ))}
-              <a href="https://www.facebook.com/share/1Jf9MxRL63/" target="_blank" rel="noreferrer">Facebook</a>
-            </div>
-            <div className="rmf-footer-item">
-              <span className="rmf-footer-symbol rmf-footer-star" aria-hidden="true">✦</span>
-              <strong>আমাদের ঠিকানা</strong>
-              <span>বশির ভিলা শাপলা সড়ক বাধ ঘাট পটুয়াখালী ৮৬০০</span>
-              <a href="https://maps.app.goo.gl/3ts9fkEPyT3Gsj4Z8" target="_blank" rel="noreferrer">Google Maps</a>
-            </div>
-          </div>
-          <div className="rmf-copyright">© 2026 RMF Micro Finance <span aria-hidden="true">•</span> সর্বস্বত্ব সংরক্ষিত</div>
-        </footer>
-      </main>
-    </div>
+        </div>
+      </div>
+    </main>
   );
 }
