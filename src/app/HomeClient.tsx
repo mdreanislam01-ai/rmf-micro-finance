@@ -3,21 +3,6 @@
 import Link from "next/link";
 import "./home.css";
 
-function HouseLogo() {
-  return (
-    <svg className="rmf-house-logo" viewBox="0 0 78 72" aria-hidden="true">
-      <path d="M7 31 39 5l32 26h-8v34H15V31H7Z" fill="#068b45" />
-      <path d="M39 5 7 31h64L39 5Z" fill="#07994d" />
-      <path d="M25 40h13v12H25z" fill="#c8e647" />
-      <path d="M45 39h10v26H45z" fill="#c8e647" />
-      <path d="M49 45h6" stroke="#068b45" strokeWidth="2" />
-      <text x="39" y="26" textAnchor="middle" fill="#fff" fontSize="9" fontWeight="800">
-        RMF
-      </text>
-    </svg>
-  );
-}
-
 function UserIcon() {
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -35,7 +20,7 @@ function ArrowIcon() {
   );
 }
 
-const PHONES = ["01890047742", "09649997742", "01334432534"];
+const PHONES = ["01899047742", "09649997742", "01334432534"];
 
 export default function HomeClient() {
   return (
@@ -137,11 +122,9 @@ export default function HomeClient() {
         <footer className="rmf-footer">
           <div className="rmf-footer-grid">
             <div className="rmf-footer-brand">
-              <span className="rmf-footer-logo">
-                <HouseLogo />
-              </span>
-              <strong>MICRO</strong>
-              <span>FINANCE</span>
+              <img src="/rmf-logo.png" alt="RMF - Riva Micro Finance" className="rmf-footer-logo-image" />
+              <strong>RMF</strong>
+              <span>Riva Micro Finance</span>
             </div>
             <div className="rmf-footer-item">
               <span className="rmf-footer-symbol" aria-hidden="true">🌐</span>
