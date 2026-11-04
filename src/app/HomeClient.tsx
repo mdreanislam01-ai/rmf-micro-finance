@@ -111,10 +111,10 @@ export default function HomeClient() {
           <section className="rmf-contact" aria-labelledby="contact-title">
             <h2 id="contact-title">যোগাযোগ</h2>
             <p>
-              <strong>ঠিকানা:</strong> বশির ভিলা, শাপলা সড়ক, বাধাঘাট, পটুয়াখালী ৬৮০০
+              <strong>ঠিকানা:</strong> বশির ভিলা শাপলা সড়ক বাধ ঘাট পটুয়াখালী ৮৬০০
             </p>
             <p>
-              <a href="https://www.google.com/maps/search/?api=1&query=%E0%A6%AC%E0%A6%B6%E0%A6%BF%E0%A6%B0+%E0%A6%AD%E0%A6%BF%E0%A6%B2%E0%A6%BE%2C+%E0%A6%B6%E0%A6%BE%E0%A6%AA%E0%A6%B2%E0%A6%BE+%E0%A6%B8%E0%A6%A1%E0%A6%BC%E0%A6%95%2C+%E0%A6%AC%E0%A6%BE%E0%A6%A7%E0%A6%BE%E0%A6%98%E0%A6%BE%E0%A6%9F%2C+%E0%A6%AA%E0%A6%9F%E0%A7%81%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%96%E0%A6%BE%E0%A6%B2%E0%A7%80+%E0%A7%AC%E0%A7%AE%E0%A7%A6%E0%A7%A6" target="_blank" rel="noreferrer">
+              <a href="https://www.google.com/maps/search/?api=1&query=%E0%A6%AC%E0%A6%B6%E0%A6%BF%E0%A6%B0%20%E0%A6%AD%E0%A6%BF%E0%A6%B2%E0%A6%BE%20%E0%A6%B6%E0%A6%BE%E0%A6%AA%E0%A6%B2%E0%A6%BE%20%E0%A6%B8%E0%A6%A1%E0%A6%BC%E0%A6%95%20%E0%A6%AC%E0%A6%BE%E0%A6%A7%20%E0%A6%98%E0%A6%BE%E0%A6%9F%20%E0%A6%AA%E0%A6%9F%E0%A7%81%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%96%E0%A6%BE%E0%A6%B2%E0%A7%80%20%E0%A7%AE%E0%A7%AC%E0%A7%A6%E0%A7%A6" target="_blank" rel="noreferrer">
                 গুগল ম্যাপে ঠিকানা দেখুন
               </a>
             </p>
@@ -155,7 +155,7 @@ export default function HomeClient() {
             <div className="rmf-footer-item">
               <span className="rmf-footer-symbol rmf-footer-star" aria-hidden="true">✦</span>
               <strong>আমাদের ঠিকানা</strong>
-              <span>বশির ভিলা, শাপলা সড়ক, বাধাঘাট, পটুয়াখালী ৬৮০০</span>
+              <span>বশির ভিলা শাপলা সড়ক বাধ ঘাট পটুয়াখালী ৮৬০০</span>
             </div>
           </div>
           <div className="rmf-copyright">© 2026 RMF Micro Finance <span aria-hidden="true">•</span> সর্বস্বত্ব সংরক্ষিত</div>
