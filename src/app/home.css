@@ -1171,3 +1171,93 @@
     font-size: 23px;
   }
 }
+
+
+/* RMF premium customer homepage refresh */
+.rmf-home-page { background: #f0fdfa; }
+.rmf-homepage { max-width: 920px; border-color: #d7eee5; box-shadow: 0 18px 55px rgba(0,82,56,.09); }
+.rmf-topbar--clean { min-height: 82px; background: linear-gradient(180deg,#fff 0%,#f8fffc 100%); border-bottom: 1px solid #e4f2ec; }
+.rmf-header-logo { height: 58px; max-width: 190px; }
+.rmf-customer-hero {
+  padding: 38px 36px;
+  background:
+    radial-gradient(circle at 88% 18%,rgba(255,255,255,.88) 0 4%,transparent 22%),
+    radial-gradient(circle at 8% 100%,rgba(153,226,190,.38),transparent 32%),
+    linear-gradient(120deg,#e4f8ee 0%,#f3fffa 54%,#d9f5e8 100%);
+}
+.rmf-customer-row { grid-template-columns:minmax(0,1fr) 210px; gap:26px; }
+.rmf-hero-title { font-size:clamp(25px,3.2vw,34px); letter-spacing:-.4px; line-height:1.35; }
+.rmf-hero-sub { max-width:560px; color:#45665a; font-size:17px; line-height:1.8; }
+.rmf-customer-card {
+  max-width:490px; min-height:104px; padding:17px 20px; gap:15px;
+  border:1px solid #cfe9dc; border-radius:22px;
+  box-shadow:0 12px 28px rgba(0,108,67,.12);
+}
+.rmf-customer-avatar { width:62px;height:62px; }
+.rmf-customer-copy strong { font-size:21px; }
+.rmf-customer-copy>span { margin-top:6px;font-size:15px; }
+.rmf-customer-arrow { width:48px;height:48px; }
+.rmf-shop-picture { width:205px;height:205px;border:7px solid white;box-shadow:0 15px 34px rgba(0,89,55,.16); }
+.rmf-main-content { padding:38px 34px 24px; }
+.rmf-about,.rmf-services,.rmf-contact { max-width:100%; margin-bottom:34px; }
+.rmf-about h2,.rmf-services h2,.rmf-contact h2 {
+  display:flex;align-items:center;gap:11px;margin-bottom:17px;font-size:24px;
+}
+.rmf-about h2:before,.rmf-services h2:before,.rmf-contact h2:before {
+  content:"";width:5px;height:27px;border-radius:8px;background:#07965a;
+}
+.rmf-about p,.rmf-contact p { color:#425c51;font-size:16px;line-height:1.85; }
+.rmf-service-grid { gap:16px; }
+.rmf-service-card {
+  min-height:138px;padding:21px;border:1px solid #d6eee2;border-radius:20px;
+  background:linear-gradient(145deg,#fff,#f2fbf6);box-shadow:0 7px 20px rgba(0,83,55,.045);
+}
+.rmf-service-card strong { font-size:17px; }
+.rmf-service-card p { font-size:14px;line-height:1.7; }
+.rmf-contact {
+  padding:25px 25px 20px;border:1px solid #d7eee4;border-radius:22px;
+  background:linear-gradient(145deg,#f8fffb,#effaf5);
+}
+.rmf-phone-list a,.rmf-contact a,.rmf-footer a {
+  display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+}
+.rmf-contact a:hover,.rmf-footer a:hover { text-decoration:underline; }
+.rmf-social-links a {
+  padding:10px 15px;border-radius:12px;background:#e8f5ff;color:#0866c2;
+}
+.rmf-footer { padding:30px 26px 22px;background:#f0faf5; }
+.rmf-footer-grid { border-color:#d9eee4;box-shadow:0 8px 24px rgba(0,80,53,.045); }
+.rmf-footer-item>a { margin-top:7px; }
+@media(max-width:600px) {
+ .rmf-homepage { border-left:0;border-right:0; }
+ .rmf-topbar--clean { min-height:68px;padding:8px 14px; }
+ .rmf-header-logo { height:48px;max-width:165px; }
+ .rmf-customer-hero { padding:25px 17px 22px; }
+ .rmf-customer-row { grid-template-columns:minmax(0,1fr) 104px;gap:10px; }
+ .rmf-hero-title { font-size:22px; }
+ .rmf-hero-sub { font-size:14px;line-height:1.65; }
+ .rmf-customer-card { min-height:94px;padding:12px 9px;gap:8px;border-radius:17px; }
+ .rmf-customer-avatar { width:44px;height:44px; }
+ .rmf-customer-avatar svg { width:29px;height:29px; }
+ .rmf-customer-copy strong { font-size:15px;white-space:normal; }
+ .rmf-customer-copy>span { font-size:11px; }
+ .rmf-customer-arrow { width:34px;height:34px; }
+ .rmf-customer-arrow svg { width:21px;height:21px; }
+ .rmf-shop-picture { width:104px;height:104px;border-width:4px; }
+ .rmf-main-content { padding:27px 16px 20px; }
+ .rmf-about h2,.rmf-services h2,.rmf-contact h2 { font-size:21px; }
+ .rmf-about p,.rmf-contact p { font-size:14px; }
+ .rmf-service-card { min-height:0;padding:18px; }
+ .rmf-contact { padding:20px 16px 15px; }
+ .rmf-phone-list { gap:10px 14px; }
+ .rmf-footer { padding:23px 12px 17px; }
+ .rmf-footer-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px;padding:19px 9px; }
+}
+@media(max-width:390px) {
+ .rmf-customer-row { grid-template-columns:minmax(0,1fr) 88px; }
+ .rmf-shop-picture { width:88px;height:88px; }
+ .rmf-customer-card { gap:6px;padding:10px 7px; }
+ .rmf-customer-avatar { width:38px;height:38px; }
+ .rmf-customer-copy strong { font-size:13px; }
+ .rmf-customer-arrow { width:30px;height:30px; }
+}
