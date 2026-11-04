@@ -1,7 +1,6 @@
 "use client";
 import { t } from "@/lib/i18n";
 import LanguageToggle from "@/components/LanguageToggle";
-import { RMF_LOGIN_REFERENCE_IMAGE } from "@/lib/rmfLoginReference";
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -653,18 +652,6 @@ export default function CustomerLoginClient({
         <span className="font-extrabold text-lg text-[#103c32]">{t("কাস্টমার লগইন")}</span>
         <LanguageToggle compact />
       </header>
-
-      {/* Reference design — the image itself, with working hotspots over its buttons */}
-      <div className="max-w-md w-full mx-auto relative rounded-[28px] overflow-hidden border border-[#dceae5] shadow-[0_8px_24px_rgba(15,74,59,.09)]">
-        <img src={RMF_LOGIN_REFERENCE_IMAGE} alt="RMF Micro Finance" className="w-full block" />
-        <a href="#rmf-login-form" aria-label="কাস্টমার লগইন" title="কাস্টমার লগইন" className="absolute focus:outline-none [-webkit-tap-highlight-color:transparent] rounded-full" style={{ left: "6.8%", top: "33.7%", width: "43.7%", height: "7.2%" }} />
-        <a href="/apply" aria-label="আবেদন করুন" title="আবেদন করুন" className="absolute focus:outline-none [-webkit-tap-highlight-color:transparent] rounded-full" style={{ left: "51.1%", top: "33.7%", width: "44.3%", height: "7.2%" }} />
-        <a href="https://maps.app.goo.gl/pmRVxYeGyA1xGxFHA" target="_blank" rel="noreferrer" aria-label="আমাদের অবস্থান" title="আমাদের অবস্থান" className="absolute focus:outline-none [-webkit-tap-highlight-color:transparent] rounded-2xl" style={{ left: "1.8%", top: "41.7%", width: "24.3%", height: "10.8%" }} />
-        <a href="https://www.facebook.com/share/1DVYSmgi59/" target="_blank" rel="noreferrer" aria-label="ফেসবুক পেজ" title="ফেসবুক পেজ" className="absolute focus:outline-none [-webkit-tap-highlight-color:transparent] rounded-2xl" style={{ left: "26.2%", top: "41.7%", width: "23.7%", height: "10.8%" }} />
-        <a href="https://wa.me/8801890047742" target="_blank" rel="noreferrer" aria-label="হোয়াটসঅ্যাপ" title="হোয়াটসঅ্যাপ" className="absolute focus:outline-none [-webkit-tap-highlight-color:transparent] rounded-2xl" style={{ left: "50.0%", top: "41.7%", width: "23.6%", height: "10.8%" }} />
-        <a href="tel:+8801890047742" aria-label="সরাসরি কল করুন 01890047742" title="সরাসরি কল করুন 01890047742" className="absolute focus:outline-none [-webkit-tap-highlight-color:transparent] rounded-2xl" style={{ left: "73.7%", top: "41.7%", width: "24.8%", height: "10.8%" }} />
-        <a href="https://maps.app.goo.gl/pmRVxYeGyA1xGxFHA" target="_blank" rel="noreferrer" aria-label="View on Google Maps" title="View on Google Maps" className="absolute focus:outline-none [-webkit-tap-highlight-color:transparent] rounded-full" style={{ left: "57.6%", top: "89.2%", width: "32.2%", height: "4.3%" }} />
-      </div>
 
       {/* Main Card */}
       <div id="rmf-login-form" className="max-w-md w-full mx-auto bg-white rounded-[28px] border border-[#dceae5] shadow-[0_8px_24px_rgba(15,74,59,.09)] p-6 sm:p-8 my-auto">
