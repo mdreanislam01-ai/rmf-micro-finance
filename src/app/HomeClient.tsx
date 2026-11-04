@@ -73,6 +73,25 @@ function ChatIcon({ className = "w-6 h-6" }: { className?: string }) {
   );
 }
 
+function UserIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6H4z" />
+    </svg>
+  );
+}
+
+function ApplyIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="5" y="5" width="14" height="16" rx="2" />
+      <path d="M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+      <path d="M9 13l2 2 4-4" />
+    </svg>
+  );
+}
+
 function CheckIcon() {
   return (
     <span className="w-5 h-5 shrink-0 rounded-full bg-[#16a34a] text-white flex items-center justify-center text-[11px] font-black">✓</span>
@@ -158,11 +177,11 @@ export default function HomeClient() {
               <li className="flex items-center gap-2.5"><CheckIcon />সুবিধাজনক কিস্তির ব্যবস্থা</li>
             </ul>
             <div className="mt-7 flex flex-col sm:flex-row gap-3">
-              <Link href="/customer/login" className={`flex-1 sm:flex-none sm:min-w-[220px] min-h-[52px] bg-[#15803d] hover:bg-[#166534] text-white rounded-full px-6 flex items-center justify-center gap-2 font-black text-base shadow-md ${TAP}`}>
-                <span>👤</span> কাস্টমার লগইন <span aria-hidden="true">→</span>
+              <Link href="/customer/login" className={`flex-1 sm:flex-none sm:min-w-[220px] min-h-[52px] bg-gradient-to-r from-[#22c55e] to-[#15803d] hover:from-[#16a34a] hover:to-[#166534] text-white rounded-full px-5 flex items-center justify-center gap-2.5 font-black text-base shadow-md shadow-green-900/20 ${TAP}`}>
+                <span className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center"><UserIcon className="w-5 h-5" /></span> কাস্টমার লগইন <span aria-hidden="true">→</span>
               </Link>
-              <Link href="/apply" className={`flex-1 sm:flex-none sm:min-w-[220px] min-h-[52px] bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-full px-6 flex items-center justify-center gap-2 font-black text-base shadow-md ${TAP}`}>
-                <span>📝</span> আবেদন করুন <span aria-hidden="true">→</span>
+              <Link href="/apply" className={`flex-1 sm:flex-none sm:min-w-[220px] min-h-[52px] bg-gradient-to-r from-[#3b82f6] to-[#1e40af] hover:from-[#2563eb] hover:to-[#1e3a8a] text-white rounded-full px-5 flex items-center justify-center gap-2.5 font-black text-base shadow-md shadow-blue-900/20 ${TAP}`}>
+                <span className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center"><ApplyIcon className="w-5 h-5" /></span> আবেদন করুন <span aria-hidden="true">→</span>
               </Link>
             </div>
           </div>
@@ -250,12 +269,35 @@ export default function HomeClient() {
               <a href="tel:+8809649997742" className={`min-h-[44px] px-4 rounded-full bg-[#e9f8f1] text-[#087f5b] font-black text-sm flex items-center gap-2 ${TAP}`}>📞 09649997742</a>
             </div>
           </div>
-          <div className="bg-[#dbeafe] rounded-3xl border border-[#bfdbfe] p-5 md:p-6 shadow-sm flex flex-col">
-            <span className="w-12 h-12 rounded-full bg-white text-[#dc2626] flex items-center justify-center shadow"><PinIcon /></span>
-            <p className="mt-3 text-[15px] font-bold text-[#173b34] leading-snug">বশির ভিলা শাপলা সড়ক বাধ ঘাট, পটুয়াখালী</p>
-            <a href={MAP_URL} target="_blank" rel="noreferrer" className={`mt-auto pt-4 flex items-center justify-center gap-2 bg-white rounded-full min-h-[48px] px-4 text-sm font-black text-[#173b34] shadow-sm ${TAP}`}>
-              <span className="text-[#4285f4] font-black">G</span> View on Google Maps
-            </a>
+          <div className="bg-white rounded-3xl border border-[#dceae5] overflow-hidden shadow-sm flex flex-col">
+            <div className="relative">
+              <svg viewBox="0 0 400 210" className="w-full h-auto block" role="img" aria-label="ম্যাপ প্রিভিউ">
+                <rect width="400" height="210" fill="#eef4ec" />
+                <rect x="0" y="0" width="150" height="95" fill="#d1fae5" />
+                <rect x="240" y="130" width="160" height="80" fill="#dbeafe" />
+                <path d="M0 118 H400" stroke="#ffffff" strokeWidth="12" />
+                <path d="M0 118 H400" stroke="#cbd5e1" strokeWidth="2" strokeDasharray="14 10" />
+                <path d="M175 0 V210" stroke="#ffffff" strokeWidth="9" />
+                <path d="M60 210 C 130 160, 210 175, 290 120 S 380 60, 400 45" stroke="#93c5fd" strokeWidth="7" fill="none" />
+                <rect x="215" y="25" width="75" height="50" fill="#ffffff" stroke="#e2e8f0" />
+                <rect x="300" y="150" width="80" height="45" fill="#ffffff" stroke="#e2e8f0" />
+              </svg>
+              <span className="absolute left-3 top-3 bg-white/95 rounded-full shadow px-3 py-1.5 text-xs font-black text-[#173b34] flex items-center gap-1.5">
+                <span className="text-[#dc2626]"><PinIcon className="w-4 h-4" /></span> বশির ভিলা, পটুয়াখালী
+              </span>
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                <span className="relative flex items-center justify-center">
+                  <span className="absolute w-14 h-14 rounded-full bg-red-500/20 animate-ping" />
+                  <span className="relative text-[#dc2626] drop-shadow"><PinIcon className="w-12 h-12" /></span>
+                </span>
+              </span>
+            </div>
+            <div className="p-4 md:p-5 flex items-center justify-between gap-3">
+              <p className="text-sm font-bold text-[#173b34] leading-snug">বশির ভিলা শাপলা সড়ক<br />বাধ ঘাট, পটুয়াখালী</p>
+              <a href={MAP_URL} target="_blank" rel="noreferrer" className={`shrink-0 min-h-[46px] px-4 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-sm font-black flex items-center gap-2 shadow-md ${TAP}`}>
+                <span className="text-white"><PinIcon className="w-4 h-4" /></span> View on Google Maps
+              </a>
+            </div>
           </div>
         </section>
       </main>
