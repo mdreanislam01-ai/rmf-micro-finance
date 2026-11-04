@@ -1261,3 +1261,8 @@
  .rmf-customer-copy strong { font-size:13px; }
  .rmf-customer-arrow { width:30px;height:30px; }
 }
+
+.rmf-footer-logo-image { display:block;width:88px;height:auto;max-height:72px;object-fit:contain;margin:0 auto 8px; }
+.rmf-footer-brand strong { display:block;font-size:22px;letter-spacing:1.5px;color:#087b4b; }
+.rmf-footer-brand>span:last-child { display:block;font-size:12px;color:#547166; }
+@media(max-width:600px) { .rmf-footer-logo-image { width:72px;max-height:58px; } }
