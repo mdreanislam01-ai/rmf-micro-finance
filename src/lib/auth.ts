@@ -16,7 +16,7 @@ import bcrypt from "bcryptjs";
  */
 
 const SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "rmf-fallback-secret-change-me-please-0123456789"
+  process.env.JWT_SECRET || ""
 );
 
 export const ADMIN_COOKIE = "rmf_admin";

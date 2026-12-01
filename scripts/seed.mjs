@@ -28,10 +28,13 @@ const DEFAULTS = {
 
 async function main() {
   // Only the current owner account is seeded.
-  const email = (process.env.ADMIN_EMAIL || "mdreanislam01@gmail.com").toLowerCase().trim();
-  const password = process.env.ADMIN_PASSWORD || "Mdrean.10RMF";
-  const name = process.env.ADMIN_NAME || "Md Rean Islam";
-  const phone = "01890047742";
+  const email = (process.env.ADMIN_EMAIL || "").toLowerCase().trim();
+  const password = process.env.ADMIN_PASSWORD || "";
+  const name = process.env.ADMIN_NAME || "Admin";
+  const phone = process.env.ADMIN_PHONE || "";
+  if (!email || !password) {
+    throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD must be set (see .env.example)");
+  }
   const passwordHash = await bcrypt.hash(password, 10);
 
   try {
