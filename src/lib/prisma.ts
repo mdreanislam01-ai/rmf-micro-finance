@@ -1,8 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 
-// Production Neon (pooled). Env vars always win if Vercel/host sets them.
-const NEON_POOLED =
-  "postgresql://neondb_owner:npg_xV1azdNhy0Df@ep-sweet-cherry-aykdndun-pooler.c-5.us-east-2.aws.neon.tech/neondb?sslmode=require&pgbouncer=true&connect_timeout=15";
+// Database URL comes from the environment only (Vercel env vars).
+// No hardcoded fallback: a missing DATABASE_URL fails loudly.
 
 // Normalize database connection environment variables
 const dbUrl =
@@ -10,8 +9,11 @@ const dbUrl =
   process.env.POSTGRES_PRISMA_URL ||
   process.env.POSTGRES_URL ||
   process.env.POSTGRES_URL_NON_POOLING ||
-  process.env.PRISMA_DATABASE_URL ||
-  NEON_POOLED;
+  process.env.PRISMA_DATABASE_URL;
+
+if (!dbUrl) {
+  throw new Error("DATABASE_URL is not set");
+}
 
 process.env.DATABASE_URL = dbUrl;
 process.env.POSTGRES_PRISMA_URL = dbUrl;
