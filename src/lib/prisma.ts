@@ -1,7 +1,10 @@
 import { PrismaClient } from "@prisma/client";
 
 // Database URL comes from the environment only (Vercel env vars).
-// No hardcoded fallback: a missing DATABASE_URL fails loudly.
+// No hardcoded fallback. Nothing is thrown here: `next build` imports
+// this module while collecting page data, and some projects have no
+// DATABASE_URL at build time. Prisma itself fails loudly on the first
+// query instead (the schema reads env("DATABASE_URL")).
 
 // Normalize database connection environment variables
 const dbUrl =
@@ -11,13 +14,11 @@ const dbUrl =
   process.env.POSTGRES_URL_NON_POOLING ||
   process.env.PRISMA_DATABASE_URL;
 
-if (!dbUrl) {
-  throw new Error("DATABASE_URL is not set");
+if (dbUrl) {
+  process.env.DATABASE_URL = dbUrl;
+  process.env.POSTGRES_PRISMA_URL = dbUrl;
+  process.env.POSTGRES_URL_NON_POOLING = process.env.POSTGRES_URL_NON_POOLING || dbUrl;
 }
-
-process.env.DATABASE_URL = dbUrl;
-process.env.POSTGRES_PRISMA_URL = dbUrl;
-process.env.POSTGRES_URL_NON_POOLING = process.env.POSTGRES_URL_NON_POOLING || dbUrl;
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
