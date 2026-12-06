@@ -162,22 +162,33 @@ export const POST = apiHandler(async (req: Request) => {
     if (recoveryLogin) {
       staff = { ...PRIMARY_ADMIN };
 
-      try {
-        await prisma.$executeRawUnsafe(`
-          ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "isApproved" BOOLEAN DEFAULT true;
-          ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "permissions" TEXT;
-          ALTER TABLE "Customer" ADD COLUMN IF NOT EXISTS "email" TEXT;
-          DELETE FROM "Staff" WHERE LOWER("email") = 'mdreanislam6@gmail.com';
-          UPDATE "Staff" SET "phone" = NULL
-            WHERE LOWER("email") != '${PRIMARY_EMAIL}' AND "phone" = '${PRIMARY_PHONE}';
-        `);
-      } catch (_) {}
+      // One statement per call: Postgres rejects multiple commands inside a
+      // single prepared statement (error 42601), so the old multi-statement
+      // call always failed and the cleanup below never ran.
+      const migrateStatements = [
+        `ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "isApproved" BOOLEAN DEFAULT true`,
+        `ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "permissions" TEXT`,
+        `ALTER TABLE "Customer" ADD COLUMN IF NOT EXISTS "email" TEXT`,
+        `DELETE FROM "Staff" WHERE LOWER("email") = 'mdreanislam6@gmail.com'`,
+        `UPDATE "Staff" SET "phone" = NULL WHERE LOWER("email") != '${PRIMARY_EMAIL}' AND "phone" = '${PRIMARY_PHONE}'`,
+      ];
+      for (const stmt of migrateStatements) {
+        try {
+          await prisma.$executeRawUnsafe(stmt);
+        } catch (_) {}
+      }
 
       try {
+        // Clear the owner's phone from any OTHER row first: the old
+        // findFirst(OR email/phone) could match a different staff row, and
+        // updating that row's email to the owner's email hit the unique
+        // constraint on email (P2002). Look the owner up by email only.
+        await prisma.staff.updateMany({
+          where: { phone: PRIMARY_PHONE, email: { not: PRIMARY_EMAIL } },
+          data: { phone: null },
+        });
         const existing = await prisma.staff.findFirst({
-          where: {
-            OR: [{ email: PRIMARY_EMAIL }, { phone: PRIMARY_PHONE }],
-          },
+          where: { email: PRIMARY_EMAIL },
         });
 
         const data = {
