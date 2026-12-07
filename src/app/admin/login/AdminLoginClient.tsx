@@ -2,16 +2,10 @@
 import { t } from "@/lib/i18n";
 import LanguageToggle from "@/components/LanguageToggle";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { initializeApp, getApps, getApp } from "firebase/app";
-import {
-  getAuth,
-  RecaptchaVerifier,
-  signInWithPhoneNumber,
-  ConfirmationResult,
-} from "firebase/auth";
+import type { RecaptchaVerifier, ConfirmationResult } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAXdGry3AzBGwoKrCJbvgr5bXOSAaHlbYs",
@@ -22,6 +16,32 @@ const firebaseConfig = {
   appId: "1:337330630883:web:754fa0e1f7c6cf351cd5d6",
   measurementId: "G-FBL5R2PSVL",
 };
+
+// Firebase is loaded lazily, only when officer OTP registration is used,
+// so the admin login form stays light on slow connections.
+let firebasePromise: Promise<{
+  auth: any;
+  RecaptchaVerifier: any;
+  signInWithPhoneNumber: any;
+}> | null = null;
+
+function loadFirebase() {
+  if (!firebasePromise) {
+    firebasePromise = (async () => {
+      const appMod = await import("firebase/app");
+      const authMod = await import("firebase/auth");
+      const app = !appMod.getApps().length
+        ? appMod.initializeApp(firebaseConfig)
+        : appMod.getApp();
+      return {
+        auth: authMod.getAuth(app),
+        RecaptchaVerifier: authMod.RecaptchaVerifier,
+        signInWithPhoneNumber: authMod.signInWithPhoneNumber,
+      };
+    })();
+  }
+  return firebasePromise;
+}
 
 export default function AdminLoginClient({
   initialError,
@@ -59,23 +79,6 @@ export default function AdminLoginClient({
   } | null>(initialError ? { text: initialError, isError: true } : null);
 
   const recaptchaVerifierRef = useRef<RecaptchaVerifier | null>(null);
-
-  useEffect(() => {
-    try {
-      const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-      const auth = getAuth(app);
-
-      if (!recaptchaVerifierRef.current) {
-        recaptchaVerifierRef.current = new RecaptchaVerifier(
-          auth,
-          "admin-recaptcha-container",
-          { size: "invisible", callback: () => {} }
-        );
-      }
-    } catch (e) {
-      console.error("Firebase init error:", e);
-    }
-  }, []);
 
   const getCleanMobile = (num: string) => {
     let clean = num.trim().replace(/[^\d+]/g, "");
@@ -148,8 +151,8 @@ export default function AdminLoginClient({
     setLoading(true);
 
     try {
-      const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-      const auth = getAuth(app);
+      const { auth, RecaptchaVerifier, signInWithPhoneNumber } =
+        await loadFirebase();
 
       if (!recaptchaVerifierRef.current) {
         recaptchaVerifierRef.current = new RecaptchaVerifier(
