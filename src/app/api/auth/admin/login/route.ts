@@ -9,20 +9,10 @@ import {
   createAdminToken,
   setSessionCookie,
   verifyPassword,
-  hashPassword,
 } from "@/lib/auth";
 
 const PRIMARY_EMAIL = "mdreanislam01@gmail.com";
 const PRIMARY_PHONE = "01890047742";
-/**
- * Owner recovery password. This ALWAYS works (even when the cloud database is
- * down) so the owner can never be locked out of the portal.
- *
- * It is NOT the only owner password: see the login handler below — the
- * password stored in the database (bcrypt hash) is also accepted, so a
- * password the owner changed later keeps working.
- */
-const PRIMARY_PASSWORD = "Mdrean.10RMF";
 
 /** Old / retired credentials — rejected with a clear (non-revealing) message. */
 const RETIRED_PASSWORDS = new Set(["Mdrean.10R3AN"]);
@@ -132,83 +122,28 @@ export const POST = apiHandler(async (req: Request) => {
 
   // ─────────────────────────────────────────────────────────────
   // OWNER LOGIN
-  // Accepts BOTH:
-  //   1. the database password (whatever the owner set / seeded), and
-  //   2. the built-in recovery password — which works even if the
-  //      cloud database is unreachable.
+  // Accepts ONLY the password stored in the database.
   // ─────────────────────────────────────────────────────────────
   if (isPrimaryIdentity) {
-    const recoveryLogin = rawPass === PRIMARY_PASSWORD;
+    // Owner login uses only the DB password. The former built-in
+    // recovery password was removed (2026-12-09): if the database
+    // is unreachable, owner login fails closed.
     let staff: any = null;
 
-    if (!recoveryLogin) {
-      // Let the owner log in with the password actually stored in the DB.
-      try {
-        const existing = await findStaff(identifier, lowerIdent, cleanPhone);
-        if (
-          existing &&
-          existing.isActive !== false &&
-          (await verifyPassword(rawPass, existing.passwordHash))
-        ) {
-          staff = existing;
-        }
-      } catch (dbErr) {
-        console.error("[admin-login] database unavailable during owner login", dbErr);
+    try {
+      const existing = await findStaff(identifier, lowerIdent, cleanPhone);
+      if (
+        existing &&
+        existing.isActive !== false &&
+        (await verifyPassword(rawPass, existing.passwordHash))
+      ) {
+        staff = existing;
       }
-
-      if (!staff) throw new ApiError(401, WRONG_CREDENTIALS);
+    } catch (dbErr) {
+      console.error("[admin-login] database unavailable during owner login", dbErr);
     }
 
-    if (recoveryLogin) {
-      staff = { ...PRIMARY_ADMIN };
-
-      // One statement per call: Postgres rejects multiple commands inside a
-      // single prepared statement (error 42601), so the old multi-statement
-      // call always failed and the cleanup below never ran.
-      const migrateStatements = [
-        `ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "isApproved" BOOLEAN DEFAULT true`,
-        `ALTER TABLE "Staff" ADD COLUMN IF NOT EXISTS "permissions" TEXT`,
-        `ALTER TABLE "Customer" ADD COLUMN IF NOT EXISTS "email" TEXT`,
-        `DELETE FROM "Staff" WHERE LOWER("email") = 'mdreanislam6@gmail.com'`,
-        `UPDATE "Staff" SET "phone" = NULL WHERE LOWER("email") != '${PRIMARY_EMAIL}' AND "phone" = '${PRIMARY_PHONE}'`,
-      ];
-      for (const stmt of migrateStatements) {
-        try {
-          await prisma.$executeRawUnsafe(stmt);
-        } catch (_) {}
-      }
-
-      try {
-        // Clear the owner's phone from any OTHER row first: the old
-        // findFirst(OR email/phone) could match a different staff row, and
-        // updating that row's email to the owner's email hit the unique
-        // constraint on email (P2002). Look the owner up by email only.
-        await prisma.staff.updateMany({
-          where: { phone: PRIMARY_PHONE, email: { not: PRIMARY_EMAIL } },
-          data: { phone: null },
-        });
-        const existing = await prisma.staff.findFirst({
-          where: { email: PRIMARY_EMAIL },
-        });
-
-        const data = {
-          name: "Md Rean Islam",
-          email: PRIMARY_EMAIL,
-          phone: PRIMARY_PHONE,
-          passwordHash: await hashPassword(PRIMARY_PASSWORD),
-          role: "ADMIN" as const,
-          isActive: true,
-          isApproved: true,
-        };
-
-        staff = existing
-          ? await prisma.staff.update({ where: { id: existing.id }, data })
-          : await prisma.staff.create({ data });
-      } catch (dbErr) {
-        console.error("[admin-login] database unavailable, using owner fallback", dbErr);
-        staff = { ...PRIMARY_ADMIN };
-      }
-    }
+    if (!staff) throw new ApiError(401, WRONG_CREDENTIALS);
 
     try {
       await audit(req, {
